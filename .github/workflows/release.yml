@@ -30,6 +30,7 @@ jobs:
         run: |
           export VERSION_CODE=$((10 + GITHUB_RUN_NUMBER))
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then export VERSION_NAME="${GITHUB_REF_NAME#v}"; else export VERSION_NAME="0.0.$GITHUB_RUN_NUMBER"; fi
+          chmod +x gradlew
           ./gradlew assembleDebug
       - name: Publish the release
         if: github.ref_type == 'tag'
