@@ -22,15 +22,10 @@ jobs:
       # The same signing key as the app already on the phone, so an update keeps its data.
       - name: Restore the signing key
         run: |
-          mkdir -p ~/.android
-          echo "$DEBUG_KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
+          echo "$DEBUG_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/debug.keystore"
+          echo "DEBUG_KEYSTORE_FILE=$RUNNER_TEMP/debug.keystore" >> "$GITHUB_ENV"
         env:
           DEBUG_KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
-      - name: Show which key is used
-        run: |
-          echo "ANDROID_USER_HOME=$ANDROID_USER_HOME ANDROID_SDK_HOME=$ANDROID_SDK_HOME"
-          ls -l ~/.android
-          keytool -list -keystore ~/.android/debug.keystore -storepass android | grep -E "SHA-256|Alias|Entry"
       - name: Build
         run: |
           export VERSION_CODE=$((10 + GITHUB_RUN_NUMBER))

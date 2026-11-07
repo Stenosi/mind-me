@@ -18,6 +18,19 @@ android {
         versionName = System.getenv("VERSION_NAME") ?: "0.1.0"
     }
 
+    signingConfigs {
+        // The release workflow points this at the key kept in GitHub's secrets, so every build is signed like the app
+        // already on the phone. Without it (a build on this PC) the usual debug key is used.
+        getByName("debug") {
+            System.getenv("DEBUG_KEYSTORE_FILE")?.let {
+                storeFile = file(it)
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
