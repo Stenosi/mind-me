@@ -1,5 +1,6 @@
 package com.saveforlater.app.ui.home
 
+import com.saveforlater.app.ui.components.LocalPrivacy
 import com.saveforlater.app.ui.components.withNameFmt
 
 import com.saveforlater.app.util.plural
@@ -198,11 +199,14 @@ fun HomeScreen(viewModel: HomeViewModel, onOpenCollection: (String) -> Unit, onO
 
         items(state.collections, key = { it.collection.id }) { entry ->
             val col = entry.collection
+            val privacy = LocalPrivacy.current
+            // A private collection that is closed shows no count and no "new" mark, and cannot be shared.
+            val veiled = privacy.closed && col.isPrivate
             Box(Modifier.animateItem(placementSpec = com.saveforlater.app.ui.components.ReorderSpec)) {
             RadialMenu(
                 actions = buildList {
                     if (!col.isSystem) add(RadialAction(Icons.Outlined.Edit, s(R.string.edit)) { editTarget = col })
-                    add(
+                    if (!veiled) add(
                         RadialAction(Icons.Outlined.Share, s(R.string.share)) {
                             scope.launch { shareTarget = col to viewModel.itemsIn(col.id) }
                         },
@@ -214,20 +218,20 @@ fun HomeScreen(viewModel: HomeViewModel, onOpenCollection: (String) -> Unit, onO
                 preview = {
                     CollectionTile(
                         name = col.name,
-                        countLabel = plural(R.plurals.saves_short, entry.itemCount),
+                        countLabel = if (veiled) s(R.string.private_label) else plural(R.plurals.saves_short, entry.itemCount),
                         color = Color(col.color),
                         icon = IconCatalog.get(col.icon),
-                        isNew = entry.pendingCount > 0,
+                        isNew = entry.pendingCount > 0 && !veiled,
                         modifier = Modifier.fillMaxSize(),
                     )
                 },
             ) { card, gesture ->
                 CollectionTile(
                     name = col.name,
-                    countLabel = plural(R.plurals.saves_short, entry.itemCount),
+                    countLabel = if (veiled) s(R.string.private_label) else plural(R.plurals.saves_short, entry.itemCount),
                     color = Color(col.color),
                     icon = IconCatalog.get(col.icon),
-                    isNew = entry.pendingCount > 0,
+                    isNew = entry.pendingCount > 0 && !veiled,
                     modifier = card,
                     contentModifier = gesture,
                     onClick = { onOpenCollection(col.id) },
@@ -242,7 +246,7 @@ fun HomeScreen(viewModel: HomeViewModel, onOpenCollection: (String) -> Unit, onO
         NewCollectionSheet(
             initial = target,
             onDismiss = { editTarget = null },
-            onCreate = { name, color, icon -> viewModel.updateCollection(target.id, name, color, icon) },
+            onCreate = { name, color, icon, isPrivate -> viewModel.updateCollection(target.id, name, color, icon, isPrivate) },
         )
     }
 
@@ -275,7 +279,7 @@ fun HomeScreen(viewModel: HomeViewModel, onOpenCollection: (String) -> Unit, onO
     if (showNewCollection) {
         NewCollectionSheet(
             onDismiss = { showNewCollection = false },
-            onCreate = { name, color, icon -> viewModel.createCollection(name, color, icon) },
+            onCreate = { name, color, icon, _ -> viewModel.createCollection(name, color, icon) },
         )
     }
 

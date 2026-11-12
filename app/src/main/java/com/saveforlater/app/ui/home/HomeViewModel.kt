@@ -69,8 +69,8 @@ class HomeViewModel(private val repository: Repository, private val preferences:
         viewModelScope.launch { repository.createCollection(name, color, icon) }
     }
 
-    fun updateCollection(id: String, name: String, color: Int, icon: String) {
-        viewModelScope.launch { repository.updateCollection(id, name, color, icon) }
+    fun updateCollection(id: String, name: String, color: Int, icon: String, isPrivate: Boolean) {
+        viewModelScope.launch { repository.updateCollection(id, name, color, icon, isPrivate) }
     }
 
     suspend fun itemsIn(collectionId: String) = repository.itemsOnce(collectionId)

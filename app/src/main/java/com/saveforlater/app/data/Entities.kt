@@ -20,6 +20,8 @@ data class CollectionEntity(
     val icon: String,
     @ColumnInfo(name = "parent_id") val parentId: String? = null,
     @ColumnInfo(name = "is_pinned") val isPinned: Boolean = false,
+    /** A private collection asks for the fingerprint or screen lock to be opened (unless the whole app is locked already). */
+    @ColumnInfo(name = "is_private") val isPrivate: Boolean = false,
     @ColumnInfo(name = "is_system") val isSystem: Boolean = false,
     @ColumnInfo(name = "sort_order") val sortOrder: Int = 0,
     @ColumnInfo(name = "created_at") val createdAt: Long,

@@ -7,6 +7,8 @@ import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.biometric.BiometricManager
+import com.saveforlater.app.ui.components.LocalPrivacy
+import com.saveforlater.app.ui.components.PrivacyUi
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK
 import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
 import androidx.biometric.BiometricPrompt
@@ -106,6 +108,7 @@ class MainActivity : FragmentActivity() {
         super.onStop()
         unlocked = false
         autoPrompted = false
+        (application as SaveForLaterApp).container.privacy.unlocked.value = false
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -127,7 +130,15 @@ class MainActivity : FragmentActivity() {
                 val idArg = listOf(navArgument("id") { type = NavType.StringType })
 
                 val cloudConnected by container.driveAuth.connectedState.collectAsStateWithLifecycle()
-                CompositionLocalProvider(LocalOverlayHost provides overlays) {
+                val privacyClosed by container.privacy.closed.collectAsStateWithLifecycle(initialValue = true)
+                val privacyUi = PrivacyUi(
+                    closed = privacyClosed,
+                    appLockOn = appLock,
+                    canAuthenticate = ::canUseAppLock,
+                    authenticate = ::authenticate,
+                    unlock = { authenticate(s(R.string.unlock_private_collections)) { container.privacy.unlocked.value = true } },
+                )
+                CompositionLocalProvider(LocalOverlayHost provides overlays, LocalPrivacy provides privacyUi) {
                     // Pulling down on any screen syncs with the cloud (when an account is connected).
                     SyncPullRefresh(enabled = cloudConnected, onRefresh = container.autoSync::refresh, modifier = Modifier.fillMaxSize()) {
                         NavHost(
@@ -153,7 +164,7 @@ class MainActivity : FragmentActivity() {
                             }
                             composable(Routes.SEARCH) {
                                 val vm: SearchViewModel = viewModel(
-                                    factory = viewModelFactory { initializer { SearchViewModel(container.repository) } },
+                                    factory = viewModelFactory { initializer { SearchViewModel(container.repository, container.privacy.closed) } },
                                 )
                                 SearchScreen(
                                     vm,

@@ -142,7 +142,7 @@ class SyncTracker(context: Context, private val db: AppDatabase) {
         const val TAG = "tag"
         const val ITEM_TAG = "item_tag"
 
-        val COLLECTION_FIELDS = listOf("name", "color", "icon", "parentId", "isPinned", "sortOrder")
+        val COLLECTION_FIELDS = listOf("name", "color", "icon", "parentId", "isPinned", "isPrivate", "sortOrder")
         val ITEM_FIELDS = listOf(
             "kind", "url", "filePath", "mime", "size", "title", "description", "thumbnailUrl", "thumbnailLocal",
             "favicon", "siteName", "author", "notes", "collectionId", "isPinned", "pinnedAt", "isOpen", "isPending",

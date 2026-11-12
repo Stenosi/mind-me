@@ -358,4 +358,19 @@
     <string name="documents">Documenti</string>
     <string name="other_files">Altri file</string>
     <string name="music">Musica</string>
+    <string name="private_label">Privata</string>
+    <string name="this_collection_is_private">Questa collezione è privata</string>
+    <string name="private_unlock_hint">Usa l\'impronta o il blocco schermo per aprirla.</string>
+    <string name="private_collection">Collezione privata</string>
+    <string name="private_collection_hint">Per aprirla serve l\'impronta o il blocco schermo. Finché è chiusa, i suoi salvataggi non compaiono nella ricerca.</string>
+    <string name="private_collection_app_lock_on">Il blocco dell\'app è attivo e protegge già tutto. Questo interruttore conta se spegni il blocco dell\'app.</string>
+    <string name="make_collection_public">Rendi pubblica questa collezione</string>
+    <string name="unlock_private_collections">Sblocca le collezioni private</string>
+    <string name="private_guide_title">Collezioni private</string>
+    <string name="private_guide_summary">Tieni una collezione dietro la tua impronta</string>
+    <string name="private_guide_intro">Una collezione privata si apre solo dopo l\'impronta o il blocco schermo. Se l\'intera app è già bloccata, quel blocco la protegge già e l\'interruttore della collezione non serve.</string>
+    <string name="private_guide_step1">Tieni premuta una collezione nella schermata Home e scorri su Modifica.</string>
+    <string name="private_guide_step2">Attiva Collezione privata e tocca Salva modifiche. Serve un\'impronta, un PIN o una sequenza impostati sul telefono.</string>
+    <string name="private_guide_step3">Nella Home la collezione mostra Privata al posto del conteggio. Aprirla chiede l\'impronta o il blocco schermo, una volta finché non esci dall\'app.</string>
+    <string name="private_guide_step4">Finché è chiusa, i suoi salvataggi non compaiono nella ricerca e nella sua pagina gli screenshot sono bloccati. Per renderla di nuovo pubblica, modificala e spegni l\'interruttore (chiede anche l\'impronta).</string>
 </resources>

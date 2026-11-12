@@ -30,6 +30,7 @@ class AppContainer(app: Application) {
     private val database = AppDatabase.build(app)
     val fileStore = FileStore(app)
     val preferences = AppPreferences(app)
+    val privacy = com.saveforlater.app.ui.components.PrivacyGate(preferences.appLock)
     val sync = SyncTracker(app, database)
     val backup = Backup(app, database, sync)
     val driveAuth = DriveAuth(app)

@@ -71,13 +71,13 @@ class Repository(
     }
 
     /** Changes name, colour and icon of a collection in one go. The system "Unsorted" collection stays as it is. */
-    suspend fun updateCollection(id: String, name: String, color: Int, icon: String) {
+    suspend fun updateCollection(id: String, name: String, color: Int, icon: String, isPrivate: Boolean) {
         val current = db.collections().get(id) ?: return
         if (current.isSystem) return
         db.collections().update(
-            current.copy(name = name.trim().take(NAME_MAX), color = color, icon = icon, updatedAt = System.currentTimeMillis()),
+            current.copy(name = name.trim().take(NAME_MAX), color = color, icon = icon, isPrivate = isPrivate, updatedAt = System.currentTimeMillis()),
         )
-        sync.touch(SyncTracker.COLLECTION, id, listOf("name", "color", "icon"))
+        sync.touch(SyncTracker.COLLECTION, id, listOf("name", "color", "icon", "isPrivate"))
     }
 
     /** The saves of a collection as they are right now. */

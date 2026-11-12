@@ -48,6 +48,9 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
     buildFeatures {
         compose = true
         buildConfig = true
@@ -74,6 +77,9 @@ dependencies {
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.ui)
     implementation(libs.jsoup)
+    testImplementation("junit:junit:4.13.2")
+    // The real org.json: the one in the Android jar only has empty stubs when tests run on the PC.
+    testImplementation("org.json:json:20231013")
     implementation(libs.play.services.auth)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)

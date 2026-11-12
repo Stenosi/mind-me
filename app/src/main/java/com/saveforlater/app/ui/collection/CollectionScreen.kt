@@ -126,6 +126,9 @@ import com.saveforlater.app.ui.theme.NeoPalette
 import com.saveforlater.app.ui.usesLetterPlaceholder
 import com.saveforlater.app.ui.usesSiteCover
 import com.saveforlater.app.ui.components.SiteCover
+import com.saveforlater.app.ui.components.LocalPrivacy
+import com.saveforlater.app.ui.components.PrivateLockedPane
+import com.saveforlater.app.ui.components.SecureWindowWhile
 import com.saveforlater.app.util.placeholderInitial
 
 @Composable
@@ -151,6 +154,30 @@ fun CollectionScreen(
     // Back leaves selection mode first, and only then the screen.
     BackHandler(enabled = state.selecting) { viewModel.cancelSelecting() }
 
+    val privacy = LocalPrivacy.current
+    // A private collection stays closed (its saves not even composed) until the fingerprint or screen lock is given.
+    val lockedHere = privacy.closed && collection?.isPrivate == true
+    SecureWindowWhile(enabled = collection?.isPrivate == true && !privacy.appLockOn)
+    if (lockedHere) {
+        Column(Modifier.fillMaxSize().background(c.background).windowInsetsPadding(WindowInsets.statusBars)) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                NeoIconButton(Icons.AutoMirrored.Filled.ArrowBack, s(R.string.back), onClick = onBack)
+                Text(
+                    collection?.name.orEmpty(),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = c.ink,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            PrivateLockedPane(onUnlock = privacy.unlock)
+        }
+    } else
     Column(
         Modifier
             .fillMaxSize()

@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.CloudDone
 import androidx.compose.material.icons.outlined.CreateNewFolder
 import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material.icons.outlined.Share
@@ -136,6 +137,19 @@ private fun guides() = listOf(
             s(R.string.tap_the_pin_on_a_save_or_turn_on_pin_w),
             s(R.string.open_a_save_to_clear_its_new_badge),
             s(R.string.use_the_sort_option_in_the_collection),
+        ),
+    ),
+    Guide(
+        section = s(R.string.guides_finding),
+        icon = Icons.Outlined.Lock,
+        title = s(R.string.private_guide_title),
+        summary = s(R.string.private_guide_summary),
+        intro = s(R.string.private_guide_intro),
+        steps = listOf(
+            s(R.string.private_guide_step1),
+            s(R.string.private_guide_step2),
+            s(R.string.private_guide_step3),
+            s(R.string.private_guide_step4),
         ),
     ),
     Guide(

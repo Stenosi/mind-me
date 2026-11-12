@@ -27,7 +27,7 @@ Riferimento funzionale: `SPEC.md`. Riferimento visivo: `../tuckii-apk/screens/` 
     - immagini e video salvati da file: verificare che la copertina si generi sempre (video: fotogramma, ora a 1 secondo; PDF: prima pagina), anche per formati insoliti
     - pulsante Refresh e riprova automatica all'avvio per i link rimasti senza copertina; salvare la copertina in locale così resta anche offline
     - da tenere presente: rispetto dei diritti e dei termini dei siti (niente scraping aggressivo, solo i metadati pubblici che l'utente può vedere)
-10c. **Collezioni private protette** (idea, da strutturare): una collezione che si apre solo dopo aver confermato la propria identità. Cosa offre Android di serie, senza librerie di terze parti:
+10c. **Collezioni private protette** — **Fatto (2026-11-12, da provare sul telefono; non ancora in release)**: interruttore "Collezione privata" nel foglio Modifica (menu radiale); se il blocco dell'app e attivo quello della collezione non conta, altrimenti si apre solo con impronta/blocco schermo (una volta finche si resta nell'app); chiusa mostra "Privata" al posto del conteggio, niente nella ricerca, niente Condividi, schermate protette da screenshot nella sua pagina; spegnere l'interruttore chiede l'impronta. Fatto anche: pagina di un salvataggio privato rimasta aperta (ora chiusa), conteggi dei tag (non contano). Cifratura vera (Keystore): deciso di non farla per ora. Resta: l'estensione non conosce il flag. Idea originale: una collezione che si apre solo dopo aver confermato la propria identità. Cosa offre Android di serie, senza librerie di terze parti:
     - **BiometricPrompt** (libreria `androidx.biometric`): impronta, volto o altro sensore biometrico, con ripiego sul PIN, sulla sequenza o sulla password dello schermo del telefono (`DEVICE_CREDENTIAL`). Nessun dato biometrico passa dall'app: Android risponde solo "riuscito" o "non riuscito"
     - **Android Keystore**: chiave crittografica legata all'autenticazione, per cifrare davvero i contenuti delle collezioni private (non solo nasconderli). Opzione più sicura, ma più lavoro: va cifrato il database di quelle collezioni e i file copiati
     - **FLAG_SECURE**: impedisce screenshot e anteprima nella schermata dei recenti mentre si guarda una collezione privata
@@ -53,7 +53,7 @@ Riferimento funzionale: `SPEC.md`. Riferimento visivo: `../tuckii-apk/screens/` 
     - **chiavi API**: mai dentro l'app; se serve un servizio online, passare da un backend o da Firebase con controllo dell'app (App Check)
     - costi e limiti d'uso se un giorno l'app sarà pubblica, e cosa succede quando la quota finisce (l'app deve continuare a funzionare senza AI)
     Da decidere dopo la ricerca: quali funzioni valgono lo sforzo, se partire con quelle sul dispositivo e se aggiungere una guida in How To
-14. Test automatici (Room, MetadataFetcher, kindFor, normalizeUrl) e verifica con R8/release
+14. Test automatici dell'app: **fatti i primi 18** (2026-11-12, `app/src/test`, si lanciano con `./gradlew :app:testDebugUnitTest`): indirizzi (normalizeUrl, hostOf, extractFirstUrl, extractLinkList), tipo di file (kindFor, FileGroup), filtri Social/Musica, record di sincronizzazione (andata e ritorno, campo `isPrivate` assente nei dati vecchi, ogni campo sincronizzato e scritto nel record). **Restano**: Room e migrazioni (serve esportare gli schemi e provarli sul telefono), MetadataFetcher con pagine finte, SyncEngine con un Drive finto
 
 ## Idee future (scelte fatte, ma in un futuro lontano)
 - **Estensione per Chrome**: per aggiungere alla propria raccolta i media trovati online (link, immagini, video) direttamente dal browser del PC
@@ -125,3 +125,6 @@ Condivisione di un testo con più link, uno per riga, verso l'app: ogni link div
 ## 2026-11-11
 - Share sheet: uno swipe che parte dalla lista delle collezioni non chiude piu la sheet (CollectionPicker.onTouching + confirmValueChange in ShareScreen). Da provare; poi OK a push/release dato dall utente.
 - Estensione: bottone impostazioni a sinistra; recupero info piu veloce: pausa tra pagine 10->6 s, tra gruppi 60->40 s (limiti 5/gruppo, 20/pressione, 40/giorno invariati). Ricaricare l estensione con il tasto di ricarica.
+
+## Guide How To da migliorare (idea, 2026-11-12)
+- Rendere le guide piu chiare mostrando pezzi di interfaccia ricreati (per esempio il foglio Modifica con l'interruttore evidenziato, la tessera di una collezione privata) e/o animazioni vettoriali che ricreano i passaggi (tocco, pressione lunga, scorrimento sul menu radiale). Da decidere: componenti Compose riusati dall'app (sempre fedeli allo stile) contro animazioni Lottie/vettoriali disegnate a parte; una guida alla volta, partendo da quelle piu difficili (menu radiale, collezioni private, sincronizzazione).

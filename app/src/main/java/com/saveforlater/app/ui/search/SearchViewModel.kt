@@ -39,13 +39,13 @@ private val MUSIC_HOSTS = listOf(
 )
 
 /** A link to a music service (a streaming platform, a music store or a music community). */
-private fun isMusicLink(url: String?): Boolean {
+internal fun isMusicLink(url: String?): Boolean {
     val host = hostOf(url)?.lowercase() ?: return false
     return host.startsWith("music.amazon.") || MUSIC_HOSTS.any { host == it || host.endsWith(".$it") }
 }
 
 /** A link to a social network (the host is one of SOCIAL_HOSTS or a subdomain of one). */
-private fun isSocialLink(url: String?): Boolean {
+internal fun isSocialLink(url: String?): Boolean {
     val host = hostOf(url)?.lowercase() ?: return false
     return SOCIAL_HOSTS.any { host == it || host.endsWith(".$it") }
 }
@@ -85,7 +85,7 @@ data class SearchUiState(
  * notes, site, author or one of its tags; a collection when every word is found in its name; a tag when every word is
  * found in its name. Capital letters and accents are ignored.
  */
-class SearchViewModel(private val repository: Repository) : ViewModel() {
+class SearchViewModel(private val repository: Repository, privateClosed: kotlinx.coroutines.flow.Flow<Boolean>) : ViewModel() {
 
     private val query = MutableStateFlow("")
     private val view = MutableStateFlow(SearchView.OVERVIEW)
@@ -97,7 +97,23 @@ class SearchViewModel(private val repository: Repository) : ViewModel() {
         repository.topLevelCollections,
         repository.tagsWithCount,
         repository.itemTagNames,
-    ) { items, collections, tags, itemTags -> Data(items, collections, tags, itemTags) }
+        privateClosed,
+    ) { items, collections, tags, itemTags, closed ->
+        // While the private collections are closed, their saves do not show anywhere in the search.
+        val hidden = if (closed) collections.filter { it.collection.isPrivate }.map { it.collection.id }.toSet() else emptySet()
+        if (hidden.isEmpty()) {
+            Data(items, collections, tags, itemTags)
+        } else {
+            // The saves of closed private collections do not count anywhere: not in the lists, not in the tag numbers, and a
+            // tag used only by them is not shown at all.
+            val hiddenIds = items.filter { it.collectionId in hidden }.map { it.id }.toSet()
+            val shownTags = tags.mapNotNull { t ->
+                val inHidden = itemTags.count { it.tagId == t.tag.id && it.itemId in hiddenIds }
+                if (inHidden == 0) t else if (t.count - inHidden <= 0) null else t.copy(count = t.count - inHidden)
+            }
+            Data(items.filter { it.id !in hiddenIds }, collections, shownTags, itemTags.filter { it.itemId !in hiddenIds })
+        }
+    }
 
     private data class Data(
         val items: List<ItemEntity>,

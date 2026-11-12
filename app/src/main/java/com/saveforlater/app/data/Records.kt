@@ -15,12 +15,12 @@ class Records(private val filesDir: File) {
 
     fun collectionToJson(c: CollectionEntity) = JSONObject()
         .put("id", c.id).put("name", c.name).put("color", c.color).put("icon", c.icon)
-        .put("parentId", c.parentId ?: JSONObject.NULL).put("isPinned", c.isPinned).put("isSystem", c.isSystem)
+        .put("parentId", c.parentId ?: JSONObject.NULL).put("isPinned", c.isPinned).put("isPrivate", c.isPrivate).put("isSystem", c.isSystem)
         .put("sortOrder", c.sortOrder).put("createdAt", c.createdAt).put("updatedAt", c.updatedAt)
 
     fun collectionFromJson(o: JSONObject) = CollectionEntity(
         id = o.getString("id"), name = o.getString("name"), color = o.getInt("color"), icon = o.getString("icon"),
-        parentId = o.optStringOrNull("parentId"), isPinned = o.optBoolean("isPinned"), isSystem = o.optBoolean("isSystem"),
+        parentId = o.optStringOrNull("parentId"), isPinned = o.optBoolean("isPinned"), isPrivate = o.optBoolean("isPrivate"), isSystem = o.optBoolean("isSystem"),
         sortOrder = o.optInt("sortOrder"), createdAt = o.getLong("createdAt"), updatedAt = o.getLong("updatedAt"),
     )
 

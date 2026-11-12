@@ -359,4 +359,19 @@
     <string name="documents">Documents</string>
     <string name="other_files">Other files</string>
     <string name="music">Music</string>
+    <string name="private_label">Private</string>
+    <string name="this_collection_is_private">This collection is private</string>
+    <string name="private_unlock_hint">Use your fingerprint or screen lock to open it.</string>
+    <string name="private_collection">Private collection</string>
+    <string name="private_collection_hint">Opening it asks for your fingerprint or screen lock. Its saves stay out of the search while it is closed.</string>
+    <string name="private_collection_app_lock_on">The app lock is on and already protects everything. This switch counts if you turn the app lock off.</string>
+    <string name="make_collection_public">Make this collection public</string>
+    <string name="unlock_private_collections">Unlock private collections</string>
+    <string name="private_guide_title">Private collections</string>
+    <string name="private_guide_summary">Keep a collection behind your fingerprint</string>
+    <string name="private_guide_intro">A private collection opens only after your fingerprint or screen lock. If the whole app is already locked, that lock covers it and the collection\'s own switch is not needed.</string>
+    <string name="private_guide_step1">Press and hold a collection on the home screen and slide onto Edit.</string>
+    <string name="private_guide_step2">Turn on Private collection and tap Save changes. You need a fingerprint, PIN or pattern set on the phone.</string>
+    <string name="private_guide_step3">On the home screen the collection shows Private instead of its count. Opening it asks for your fingerprint or screen lock, once until you leave the app.</string>
+    <string name="private_guide_step4">While it is closed its saves do not appear in the search, and screenshots are blocked on its page. To make it public again, edit it and turn the switch off (this asks for your fingerprint too).</string>
 </resources>

@@ -38,13 +38,19 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import com.saveforlater.app.data.Repository
 import com.saveforlater.app.ui.IconCatalog
 import com.saveforlater.app.ui.components.NeoButton
+import com.saveforlater.app.ui.components.NeoToggle
+import com.saveforlater.app.ui.components.NeoDialog
+import com.saveforlater.app.ui.components.LocalPrivacy
 import com.saveforlater.app.ui.components.NeoIconButton
 import com.saveforlater.app.ui.components.NeoBottomSheet
 import com.saveforlater.app.ui.components.NeoTextField
@@ -56,7 +62,7 @@ import com.saveforlater.app.ui.theme.onCollectionColor
 @Composable
 fun NewCollectionSheet(
     onDismiss: () -> Unit,
-    onCreate: (name: String, color: Int, icon: String) -> Unit,
+    onCreate: (name: String, color: Int, icon: String, isPrivate: Boolean) -> Unit,
     /** When given, the sheet edits this collection instead of creating a new one. */
     initial: com.saveforlater.app.data.CollectionEntity? = null,
 ) {
@@ -71,6 +77,12 @@ fun NewCollectionSheet(
     }
     var iconKey by rememberSaveable { mutableStateOf(initial?.icon ?: IconCatalog.DEFAULT_KEY) }
     var iconsExpanded by rememberSaveable { mutableStateOf(false) }
+    var isPrivate by rememberSaveable { mutableStateOf(initial?.isPrivate ?: false) }
+    val privacy = LocalPrivacy.current
+    var showNoLock by remember { mutableStateOf(false) }
+    // While a collection is private its name, colour and icon cannot be changed: make it public first.
+    val frozen = initial?.isPrivate == true && isPrivate
+    val accent = NeoPalette.Collection[colorIndex]
 
     NeoBottomSheet(onDismiss = onDismiss) { close ->
         Column(
@@ -94,12 +106,16 @@ fun NewCollectionSheet(
                 SectionLabel(s(R.string.name))
                 SectionLabel("${name.length}/${Repository.NAME_MAX}")
             }
-            NeoTextField(
-                value = name,
-                onValueChange = { name = it.take(Repository.NAME_MAX) },
-                placeholder = s(R.string.e_g_travel_design_inspiration),
-            )
+            LockedWhen(frozen) {
+                NeoTextField(
+                    value = name,
+                    onValueChange = { name = it.take(Repository.NAME_MAX) },
+                    placeholder = s(R.string.e_g_travel_design_inspiration),
+                )
+            }
 
+            LockedWhen(frozen) {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             SectionLabel(s(R.string.color))
             // All three rows are shown, 9 colours each.
             NeoPalette.Collection.chunked(NeoPalette.COLLECTION_COLUMNS).forEachIndexed { row, colors ->
@@ -121,7 +137,6 @@ fun NewCollectionSheet(
             }
 
             SectionLabel(s(R.string.icon))
-            val accent = NeoPalette.Collection[colorIndex]
             // Collapsed: the first 23 icons plus a "..." tile that reveals the other two rows.
             val showAll = iconsExpanded || IconCatalog.isHiddenWhenCollapsed(iconKey)
             val shown: List<Pair<String, ImageVector>?> =
@@ -159,9 +174,29 @@ fun NewCollectionSheet(
                 }
             }
 
+            }
+            }
+
+            // Only when editing: a collection can be made private (or public again) from here.
+            if (initial != null && !initial.isSystem) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(s(R.string.private_collection), style = MaterialTheme.typography.titleMedium, color = c.ink, modifier = Modifier.weight(1f))
+                    NeoToggle(isPrivate, {
+                        val enable = !isPrivate
+                        when {
+                            // Turning it on needs a screen lock or fingerprint on the phone.
+                            enable && !privacy.canAuthenticate() -> showNoLock = true
+                            // Turning it off needs the fingerprint or screen lock, so nobody else can open the collection up.
+                            !enable && !privacy.appLockOn -> privacy.authenticate(s(R.string.make_collection_public)) { isPrivate = false }
+                            else -> isPrivate = enable
+                        }
+                    })
+                }
+            }
+
             NeoButton(
                 onClick = {
-                    onCreate(name.trim(), accent.toArgb(), iconKey)
+                    onCreate(name.trim(), accent.toArgb(), iconKey, isPrivate)
                     close()
                 },
                 enabled = name.isNotBlank(),
@@ -169,6 +204,31 @@ fun NewCollectionSheet(
             ) {
                 Text(if (initial == null) s(R.string.create_collection) else s(R.string.save_changes), style = MaterialTheme.typography.labelLarge)
             }
+        }
+    }
+
+    if (showNoLock) {
+        NeoDialog(
+            title = s(R.string.no_screen_lock_set),
+            message = s(R.string.to_lock_the_app_first_set_a_fingerprin),
+            onDismiss = { showNoLock = false },
+        )
+    }
+}
+
+/** Shows [content] dimmed and out of reach of touches while [locked]. */
+@Composable
+private fun LockedWhen(locked: Boolean, content: @Composable () -> Unit) {
+    Box(Modifier.alpha(if (locked) 0.45f else 1f)) {
+        content()
+        if (locked) {
+            Box(
+                Modifier.matchParentSize().pointerInput(Unit) {
+                    awaitPointerEventScope {
+                        while (true) awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
+                    }
+                },
+            )
         }
     }
 }

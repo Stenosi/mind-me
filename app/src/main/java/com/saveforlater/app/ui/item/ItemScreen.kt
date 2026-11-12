@@ -1,5 +1,8 @@
 package com.saveforlater.app.ui.item
 
+import com.saveforlater.app.ui.components.LocalPrivacy
+import com.saveforlater.app.ui.components.PrivateLockedPane
+import com.saveforlater.app.ui.components.SecureWindowWhile
 import com.saveforlater.app.ui.components.withNameFmt
 
 import com.saveforlater.app.util.plural
@@ -155,9 +158,24 @@ fun ItemScreen(viewModel: ItemViewModel, onBack: () -> Unit) {
     val tagDelete = rememberTagDeleteState()
     val scope = rememberCoroutineScope()
 
+    val privacy = LocalPrivacy.current
+    val privateHere = state.collection?.isPrivate == true
+    SecureWindowWhile(enabled = privateHere && !privacy.appLockOn)
+
     if (item == null) {
         // Deleted or not yet loaded.
         Box(Modifier.fillMaxSize().background(c.background))
+        return
+    }
+
+    // The page of a save in a private collection stays closed too, even when it was left open before the app was put away.
+    if (privacy.closed && privateHere) {
+        Column(Modifier.fillMaxSize().background(c.background).windowInsetsPadding(WindowInsets.statusBars)) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                NeoIconButton(Icons.AutoMirrored.Filled.ArrowBack, s(R.string.back), onClick = onBack)
+            }
+            PrivateLockedPane(onUnlock = privacy.unlock)
+        }
         return
     }
 
