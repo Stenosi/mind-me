@@ -225,3 +225,110 @@ private fun TagDeleteDialog(flight: TagFlight, onConfirm: () -> Unit, onDismiss:
         LandingSlot(flight)
     }
 }
+
+// ---------------------------------------------------------------- a tapped tag settling into place
+
+/**
+ * A tag label travelling between its place in the tag cloud and its place as the open tag (next to the back arrow):
+ * forward when a tag is tapped, backward when the open tag is closed. The screen keeps [target] up to date with the
+ * place the label is heading for and hides the real labels until the flight ends.
+ */
+@Stable
+class TagSettle(
+    val tagId: String,
+    val name: String,
+    val color: Color,
+    val count: Int,
+    /** The label's bounds in the window when the flight starts. */
+    val origin: Rect,
+    /** Tilt of the label at the start and at the end (the cloud tilts its labels a little, the open tag is level). */
+    val startTilt: Float,
+    val endTilt: Float,
+) {
+    var target by mutableStateOf<Rect?>(null)
+}
+
+/** The tag that is settling, if any. Shared by the places of a screen that show a tag cloud and an open tag. */
+@Stable
+class TagSettleState {
+    var settle by mutableStateOf<TagSettle?>(null)
+
+    /** True for the label that is on its way, so the screen can hide the real one. */
+    fun isSettling(tagId: String) = settle?.tagId == tagId
+
+    /** Where the open tag's label is now, kept up to date by the screen, so closing the tag can fly from there. */
+    var headBounds: Rect? = null
+
+    /** A tag was tapped in the cloud: it flies to the open tag's place. */
+    fun begin(tagId: String, name: String, color: Color, count: Int, bounds: Rect) {
+        if (settle != null) return
+        settle = TagSettle(tagId, name, color, count, bounds, startTilt = START_TILT, endTilt = 0f)
+    }
+
+    /** The open tag is being closed: it flies back to its place in the cloud. Does nothing if its place is not known. */
+    fun beginReturn(tagId: String, name: String, color: Color, count: Int) {
+        val from = headBounds ?: return
+        if (settle != null) return
+        settle = TagSettle(tagId, name, color, count, from, startTilt = 0f, endTilt = START_TILT)
+    }
+
+    /** A real label (in the cloud, or the open tag) reports where it is; it only matters for the label that is flying. */
+    fun updateTarget(tagId: String, bounds: Rect) {
+        settle?.takeIf { it.tagId == tagId }?.target = bounds
+    }
+}
+
+@Composable
+fun rememberTagSettleState() = remember { TagSettleState() }
+
+/** Draws the settling label above the screen. Put it after the screen's content. */
+@Composable
+fun TagSettleLayer(state: TagSettleState) {
+    val settle = state.settle ?: return
+    Overlay { SettleFlight(settle, onFinished = { state.settle = null }) }
+}
+
+private const val SETTLE_MS = 380
+private const val SETTLE_ARC_DP = 28
+private const val SETTLE_LIFT = 0.1f
+
+@Composable
+private fun SettleFlight(settle: TagSettle, onFinished: () -> Unit) {
+    val density = LocalDensity.current
+    // 0 = where it was tapped, 1 = in its place.
+    val travel = remember { Animatable(0f) }
+    var windowOrigin by remember { mutableStateOf(Offset.Zero) }
+
+    LaunchedEffect(Unit) {
+        travel.animateTo(1f, tween(SETTLE_MS, easing = FastOutSlowInEasing))
+        onFinished()
+    }
+
+    val t = travel.value
+    // The place is only known once the open tag has been laid out; until then the label stays where it was.
+    val end = settle.target?.center ?: settle.origin.center
+    val arc = with(density) { SETTLE_ARC_DP.dp.toPx() } * sin(PI.toFloat() * t)
+    val position = lerp(settle.origin.center, end, t) - Offset(0f, arc)
+    val scale = 1f + SETTLE_LIFT * sin(PI.toFloat() * t)
+    val tilt = lerp(settle.startTilt, settle.endTilt, t)
+
+    Box(Modifier.fillMaxSize().onGloballyPositioned { windowOrigin = it.positionInWindow() }) {
+        TagLabel(
+            name = settle.name,
+            color = settle.color,
+            count = settle.count,
+            tilt = tilt,
+            modifier = Modifier
+                .offset {
+                    IntOffset(
+                        (position.x - windowOrigin.x - settle.origin.width / 2f).roundToInt(),
+                        (position.y - windowOrigin.y - settle.origin.height / 2f).roundToInt(),
+                    )
+                }
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                },
+        )
+    }
+}

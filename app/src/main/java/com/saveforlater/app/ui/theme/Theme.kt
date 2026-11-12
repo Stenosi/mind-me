@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -30,12 +31,43 @@ object NeoPalette {
     val Lime = Color(0xFFB5E04A)
     val Danger = Color(0xFFE5405E)
 
-    /** The 16 colours offered for collections. */
+    /**
+     * The 27 colours offered for collections: 3 rows of 9, picked by hand. Each column is a family (red, orange, yellow,
+     * green, aqua, blue, violet, pink, greys); from the top row the colours are soft, vivid and deep, and they differ in
+     * character (rosato, rosso, bordeaux), not only in lightness. The middle row is the original vivid palette.
+     */
     val Collection = listOf(
-        Color(0xFFF5C518), Pink, Purple, Blue, Color(0xFF00C9A7), Color(0xFF5DBA40), Lime, Orange,
-        Color(0xFFF2DEB0), Color(0xFFC9C9C9), Color(0xFF7A93B0), Color(0xFFD07BBF),
-        Color(0xFFB07D52), Color(0xFF1A1A1A), Color(0xFFFF6B6B), Color(0xFF6C63FF),
+        // soft
+        Color(0xFFFF9B9B), Color(0xFFFFB88C), Color(0xFFFFE79A), Lime, Color(0xFF8DEBD2),
+        Color(0xFF9BD1FF), Color(0xFFD3BCFF), Color(0xFFFFC1D8), Color(0xFFDDDFE4),
+        // vivid
+        Color(0xFFFF5C5C), Orange, Yellow, Color(0xFF5DBA40), Color(0xFF00C9A7),
+        Blue, Purple, Pink, Color(0xFF8B93A1),
+        // deep
+        Color(0xFF8E1B34), Color(0xFFB5481C), Color(0xFFB7820F), Color(0xFF1E6B3C), Color(0xFF0B6B73),
+        Color(0xFF213A8F), Color(0xFF5A2A82), Color(0xFFB8205F), Color(0xFF24272D),
     )
+
+    /** Columns of [Collection] (the picker shows it as 3 rows of this many). */
+    const val COLLECTION_COLUMNS = 9
+
+    /** The colour a new collection starts with: the vivid yellow. */
+    val CollectionDefault = Yellow
+
+    /** Colours a tag without its own colour is given (picked from its name). They are the first eight of the old collection palette. */
+    val TagDefaults = listOf(
+        Color(0xFFF5C518), Pink, Purple, Blue, Color(0xFF00C9A7), Color(0xFF5DBA40), Lime, Orange,
+    )
+}
+
+/** Icons and check marks drawn on a collection colour turn light when the colour's lightness (CIE L*, 0 to 100) is below this. */
+const val ICON_LIGHT_BELOW_LSTAR = 60.0
+
+/** The colour for an icon or a check mark on [fill] (a collection colour): white on dark colours, near black on light ones. */
+fun onCollectionColor(fill: Color): Color {
+    val y = fill.luminance().toDouble()
+    val f = if (y > 0.008856) Math.cbrt(y) else 7.787 * y + 16.0 / 116.0
+    return if (116.0 * f - 16.0 < ICON_LIGHT_BELOW_LSTAR) Color.White else Color(0xFF111111)
 }
 
 /**

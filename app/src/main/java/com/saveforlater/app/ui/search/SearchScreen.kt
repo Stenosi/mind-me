@@ -30,7 +30,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.items as gridItems
+import com.saveforlater.app.ui.components.PairedHeights
+import com.saveforlater.app.ui.components.ReorderSpec
+import com.saveforlater.app.ui.components.rememberPairedHeights
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.saveforlater.app.ui.collection.shareItems
@@ -46,6 +53,8 @@ import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.automirrored.outlined.DriveFileMove
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -60,6 +69,10 @@ import androidx.compose.material.icons.outlined.AccessTime
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.MusicNote
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.People
 import androidx.compose.material.icons.outlined.InsertDriveFile
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.MenuBook
@@ -121,6 +134,7 @@ fun SearchScreen(viewModel: SearchViewModel, onBack: () -> Unit, onOpenCollectio
     val c = Neo.colors
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val tagDelete = rememberTagDeleteState()
+    val tagSettle = com.saveforlater.app.ui.components.rememberTagSettleState()
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
@@ -163,41 +177,45 @@ fun SearchScreen(viewModel: SearchViewModel, onBack: () -> Unit, onOpenCollectio
         )
         Box(Modifier.fillMaxWidth().height(c.borderWidth).background(if (c.isDark) c.border else Color(0xFF111111)))
 
-        LazyColumn(
-            Modifier.weight(1f),
+        val heights = rememberPairedHeights()
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(2),
+            modifier = Modifier.weight(1f),
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 32.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            item(key = "library") {
+            fullItem("library") {
                 LibraryCard(state, onShow = viewModel::showView, onOverview = viewModel::overview)
             }
 
             if (state.searching) {
-                searchResults(state, viewModel, tagDelete, onOpenCollection, menu)
+                searchResults(heights, state, viewModel, tagDelete, tagSettle, onOpenCollection, menu)
             } else {
                 when (state.view) {
                     SearchView.OVERVIEW -> overview(state, menu)
                     SearchView.COLLECTIONS -> collectionsList(state.collections, onOpenCollection)
                     SearchView.SAVES -> {
-                        item(key = "filters") { FilterPills(state, viewModel::setFilter) }
-                        saveGrid(state.saves, menu)
+                        fullItem("filters") { FilterPills(state, viewModel::setFilter) }
+                        saveGrid(state.saves, menu, heights)
                     }
                     SearchView.PINNED -> {
                         if (state.pinned.isEmpty()) {
-                            item(key = "no-pinned") {
+                            fullItem("no-pinned") {
                                 EmptyState(Icons.Outlined.PushPin, s(R.string.no_pinned_saves_yet))
                             }
                         } else {
-                            saveGrid(state.pinned, menu)
+                            saveGrid(state.pinned, menu, heights)
                         }
                     }
-                    SearchView.TAGS -> tagsView(state, viewModel, tagDelete, menu)
+                    SearchView.TAGS -> tagsView(heights, state, viewModel, tagDelete, tagSettle, menu)
                 }
             }
         }
     }
 
     TagDeleteLayer(tagDelete, onConfirm = viewModel::deleteTag)
+    com.saveforlater.app.ui.components.TagSettleLayer(tagSettle)
 
     moving?.let { target ->
         MoveSheet(
@@ -387,10 +405,10 @@ private fun Stat(icon: ImageVector, value: Int, label: String, selected: Boolean
 
 // ---------------------------------------------------------------- sections
 
-private fun androidx.compose.foundation.lazy.LazyListScope.overview(state: SearchUiState, menu: ItemMenu) {
+private fun androidx.compose.foundation.lazy.grid.LazyGridScope.overview(state: SearchUiState, menu: ItemMenu) {
     if (state.recent.isNotEmpty()) {
-        item(key = "recent-title") { SectionTitle(Icons.Outlined.AccessTime, s(R.string.recently_saved)) }
-        item(key = "recent-row") {
+        fullItem("recent-title") { SectionTitle(Icons.Outlined.AccessTime, s(R.string.recently_saved)) }
+        fullItem("recent-row") {
             // The row runs to the edges of the screen: it is widened past the list's side padding.
             LazyRow(
                 Modifier.fullBleed(),
@@ -403,15 +421,15 @@ private fun androidx.compose.foundation.lazy.LazyListScope.overview(state: Searc
             }
         }
     }
-    item(key = "hint") { EmptyState(Icons.Outlined.Search, s(R.string.type_something_to_search), big = true) }
+    fullItem("hint") { EmptyState(Icons.Outlined.Search, s(R.string.type_something_to_search), big = true) }
 }
 
-private fun androidx.compose.foundation.lazy.LazyListScope.collectionsList(collections: List<CollectionWithCount>, onOpen: (String) -> Unit) {
+private fun androidx.compose.foundation.lazy.grid.LazyGridScope.collectionsList(collections: List<CollectionWithCount>, onOpen: (String) -> Unit) {
     if (collections.isEmpty()) {
-        item(key = "no-collections") { EmptyState(Icons.Outlined.Folder, s(R.string.no_results_found)) }
+        fullItem("no-collections") { EmptyState(Icons.Outlined.Folder, s(R.string.no_results_found)) }
         return
     }
-    items(collections.chunked(2), key = { row -> "c" + row.first().collection.id }) { row ->
+    gridItems(collections.chunked(2), key = { row -> "c" + row.first().collection.id }, span = { GridItemSpan(maxLineSpan) }) { row ->
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             row.forEach { entry ->
                 CollectionTile(
@@ -429,52 +447,94 @@ private fun androidx.compose.foundation.lazy.LazyListScope.collectionsList(colle
     }
 }
 
-private fun androidx.compose.foundation.lazy.LazyListScope.saveGrid(saves: List<SearchItem>, menu: ItemMenu) {
-    items(saves.chunked(2), key = { row -> "s" + row.first().item.id }) { row ->
-        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            row.forEach { entry -> MenuCard(entry, menu, Modifier.weight(1f)) }
-            if (row.size == 1) Spacer(Modifier.weight(1f))
+/** Two cards per row, as before; each card glides to its new place when the list changes (a filter, a pin, a deletion). */
+private fun androidx.compose.foundation.lazy.grid.LazyGridScope.saveGrid(saves: List<SearchItem>, menu: ItemMenu, heights: PairedHeights) {
+    itemsIndexed(saves, key = { _, entry -> "s" + entry.item.id }) { index, entry ->
+        val partnerId = saves.getOrNull(index xor 1)?.item?.id?.let { "s$it" }
+        Box(Modifier.animateItem(placementSpec = ReorderSpec).then(heights.modifier("s" + entry.item.id, entry, partnerId))) {
+            MenuCard(entry, menu, Modifier)
         }
     }
 }
 
+/** A grid item that takes the whole width (titles, the filter bar, empty states). */
+private fun androidx.compose.foundation.lazy.grid.LazyGridScope.fullItem(key: Any, content: @Composable androidx.compose.foundation.lazy.grid.LazyGridItemScope.() -> Unit) {
+    item(key = key, span = { GridItemSpan(maxLineSpan) }, content = content)
+}
+
 @OptIn(ExperimentalLayoutApi::class)
-private fun androidx.compose.foundation.lazy.LazyListScope.tagsView(
+private fun androidx.compose.foundation.lazy.grid.LazyGridScope.tagsView(
+    heights: PairedHeights,
     state: SearchUiState,
     viewModel: SearchViewModel,
     tagDelete: com.saveforlater.app.ui.components.TagDeleteState,
+    tagSettle: com.saveforlater.app.ui.components.TagSettleState,
     menu: ItemMenu,
 ) {
     val selected = state.tags.firstOrNull { it.tag.id == state.selectedTagId }
     if (selected == null) {
-        item(key = "tags-title") { SectionTitle(Icons.Outlined.Sell, s(R.string.tags)) }
+        fullItem("tags-title") { SectionTitle(Icons.Outlined.Sell, s(R.string.tags)) }
         if (state.tags.isEmpty()) {
-            item(key = "no-tags") { EmptyState(Icons.Outlined.Sell, s(R.string.no_tags_yet)) }
+            fullItem("no-tags") { EmptyState(Icons.Outlined.Sell, s(R.string.no_tags_yet)) }
         } else {
-            item(key = "tags-flow") { TagCloud(state, viewModel, tagDelete) }
+            fullItem("tags-flow") { TagCloud(state, viewModel, tagDelete, tagSettle) }
         }
     } else {
-        item(key = "tag-head") {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                NeoIconButton(Icons.Filled.ChevronLeft, s(R.string.back), onClick = { viewModel.selectTag(null) })
-                TagLabel(
-                    name = selected.tag.name,
-                    color = tagColor(selected.tag),
-                    count = selected.count,
-                    tilt = 0f,
-                    modifier = Modifier.graphicsLayer { alpha = if (tagDelete.isFlying(selected.tag.id)) 0f else 1f },
-                    onLongPress = { bounds -> tagDelete.begin(selected.tag.id, selected.tag.name, tagColor(selected.tag), selected.count, bounds) },
-                )
-            }
-        }
-        item(key = "tag-saves-title") { SectionTitle(Icons.Outlined.BookmarkBorder, s(R.string.saves)) }
-        saveGrid(state.saves, menu)
+        openTagSection(heights, state, viewModel, tagDelete, tagSettle, menu, selected)
     }
+}
+
+/** An opened tag: a back arrow with the tag, then every save that carries it. Shown by the Tags view and by search results. */
+@OptIn(ExperimentalLayoutApi::class)
+private fun androidx.compose.foundation.lazy.grid.LazyGridScope.openTagSection(
+    heights: PairedHeights,
+    state: SearchUiState,
+    viewModel: SearchViewModel,
+    tagDelete: com.saveforlater.app.ui.components.TagDeleteState,
+    tagSettle: com.saveforlater.app.ui.components.TagSettleState,
+    menu: ItemMenu,
+    selected: com.saveforlater.app.data.TagWithCount,
+) {
+    fullItem("tag-head") {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            NeoIconButton(
+                Icons.Filled.ChevronLeft,
+                s(R.string.back),
+                onClick = {
+                    // The label flies back to its place in the cloud while the list changes under it.
+                    tagSettle.beginReturn(selected.tag.id, selected.tag.name, tagColor(selected.tag), selected.count)
+                    viewModel.selectTag(null)
+                },
+            )
+            TagLabel(
+                name = selected.tag.name,
+                color = tagColor(selected.tag),
+                count = selected.count,
+                tilt = 0f,
+                modifier = Modifier
+                    .graphicsLayer { alpha = if (tagDelete.isFlying(selected.tag.id) || tagSettle.isSettling(selected.tag.id)) 0f else 1f }
+                    // The tapped label flies here (and flies back from here): it needs to know where this place is.
+                    .onGloballyPositioned {
+                        val bounds = it.boundsInWindow()
+                        tagSettle.headBounds = bounds
+                        tagSettle.updateTarget(selected.tag.id, bounds)
+                    },
+                onLongPress = { bounds -> tagDelete.begin(selected.tag.id, selected.tag.name, tagColor(selected.tag), selected.count, bounds) },
+            )
+        }
+    }
+    fullItem("tag-saves-title") { SectionTitle(Icons.Outlined.BookmarkBorder, s(R.string.saves)) }
+    saveGrid(state.saves, menu, heights)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun TagCloud(state: SearchUiState, viewModel: SearchViewModel, tagDelete: com.saveforlater.app.ui.components.TagDeleteState) {
+private fun TagCloud(
+    state: SearchUiState,
+    viewModel: SearchViewModel,
+    tagDelete: com.saveforlater.app.ui.components.TagDeleteState,
+    tagSettle: com.saveforlater.app.ui.components.TagSettleState,
+) {
     FlowRow(
         Modifier.fillMaxWidth().padding(top = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally),
@@ -483,13 +543,18 @@ private fun TagCloud(state: SearchUiState, viewModel: SearchViewModel, tagDelete
         state.tags.forEach { entry ->
             Box(
                 Modifier
-                    .graphicsLayer { alpha = if (tagDelete.isFlying(entry.tag.id)) 0f else 1f }
-                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { viewModel.selectTag(entry.tag.id) },
+                    .graphicsLayer { alpha = if (tagDelete.isFlying(entry.tag.id) || tagSettle.isSettling(entry.tag.id)) 0f else 1f }
+                    .onGloballyPositioned { tagSettle.updateTarget(entry.tag.id, it.boundsInWindow()) },
             ) {
                 TagLabel(
                     name = entry.tag.name,
                     color = tagColor(entry.tag),
                     count = entry.count,
+                    onClick = { bounds ->
+                        // The label flies from here to its place beside the back arrow while the list changes under it.
+                        tagSettle.begin(entry.tag.id, entry.tag.name, tagColor(entry.tag), entry.count, bounds)
+                        viewModel.selectTag(entry.tag.id)
+                    },
                     onLongPress = { bounds -> tagDelete.begin(entry.tag.id, entry.tag.name, tagColor(entry.tag), entry.count, bounds) },
                 )
             }
@@ -498,28 +563,36 @@ private fun TagCloud(state: SearchUiState, viewModel: SearchViewModel, tagDelete
 }
 
 @OptIn(ExperimentalLayoutApi::class)
-private fun androidx.compose.foundation.lazy.LazyListScope.searchResults(
+private fun androidx.compose.foundation.lazy.grid.LazyGridScope.searchResults(
+    heights: PairedHeights,
     state: SearchUiState,
     viewModel: SearchViewModel,
     tagDelete: com.saveforlater.app.ui.components.TagDeleteState,
+    tagSettle: com.saveforlater.app.ui.components.TagSettleState,
     onOpenCollection: (String) -> Unit,
     menu: ItemMenu,
 ) {
+    // A tag tapped in the results: it is shown with every save that carries it, and the back arrow returns to the results.
+    val openTag = state.tags.firstOrNull { it.tag.id == state.selectedTagId }
+    if (openTag != null) {
+        openTagSection(heights, state, viewModel, tagDelete, tagSettle, menu, openTag)
+        return
+    }
     if (state.collections.isEmpty() && state.tags.isEmpty() && state.saves.isEmpty()) {
-        item(key = "none") { EmptyState(Icons.Outlined.Search, s(R.string.no_results_found), big = true) }
+        fullItem("none") { EmptyState(Icons.Outlined.Search, s(R.string.no_results_found), big = true) }
         return
     }
     if (state.collections.isNotEmpty()) {
-        item(key = "r-col-title") { SectionTitle(Icons.Outlined.Folder, s(R.string.collections)) }
+        fullItem("r-col-title") { SectionTitle(Icons.Outlined.Folder, s(R.string.collections)) }
         collectionsList(state.collections, onOpenCollection)
     }
     if (state.tags.isNotEmpty()) {
-        item(key = "r-tag-title") { SectionTitle(Icons.Outlined.Sell, s(R.string.tags)) }
-        item(key = "r-tags") { TagCloud(state, viewModel, tagDelete) }
+        fullItem("r-tag-title") { SectionTitle(Icons.Outlined.Sell, s(R.string.tags)) }
+        fullItem("r-tags") { TagCloud(state, viewModel, tagDelete, tagSettle) }
     }
     if (state.saves.isNotEmpty()) {
-        item(key = "r-save-title") { SectionTitle(Icons.Outlined.BookmarkBorder, s(R.string.saves)) }
-        saveGrid(state.saves, menu)
+        fullItem("r-save-title") { SectionTitle(Icons.Outlined.BookmarkBorder, s(R.string.saves)) }
+        saveGrid(state.saves, menu, heights)
     }
 }
 
@@ -552,16 +625,20 @@ private fun FilterPills(state: SearchUiState, onPick: (SaveFilter) -> Unit) {
     val c = Neo.colors
     val items = listOf(
         Triple(SaveFilter.ALL, null as ImageVector?, s(R.string.all)),
-        Triple(SaveFilter.LINKS, Icons.Outlined.Link, s(R.string.links)),
-        Triple(SaveFilter.IMAGES, Icons.Outlined.Image, s(R.string.images)),
+        Triple(SaveFilter.PHOTOS, Icons.Outlined.Image, s(R.string.photos)),
         Triple(SaveFilter.VIDEOS, Icons.Outlined.PlayArrow, s(R.string.videos)),
-        Triple(SaveFilter.FILES, Icons.Outlined.InsertDriveFile, s(R.string.files)),
+        Triple(SaveFilter.MUSIC, Icons.Outlined.MusicNote, s(R.string.music)),
+        Triple(SaveFilter.SOCIAL, Icons.Outlined.People, s(R.string.social)),
+        Triple(SaveFilter.WEB, Icons.Outlined.Language, s(R.string.web)),
+        Triple(SaveFilter.DOCUMENTS, Icons.Outlined.Description, s(R.string.documents)),
+        Triple(SaveFilter.OTHER, Icons.Outlined.InsertDriveFile, s(R.string.other_files)),
     ).filter { (filter, _, _) -> filter == SaveFilter.ALL || (state.filterCounts[filter] ?: 0) > 0 }
     LazyRow(Modifier.fullBleed(), horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(horizontal = 20.dp)) {
         items(items, key = { it.first }) { (filter, icon, label) ->
             val on = state.filter == filter
             Row(
                 Modifier
+                    .animateItem(placementSpec = ReorderSpec)
                     .clip(RoundedCornerShape(14.dp))
                     .background(if (on) c.accent else c.surface)
                     .border(if (on) c.borderWidth else 1.5.dp, if (on) c.border else c.inkMuted.copy(alpha = 0.4f), RoundedCornerShape(14.dp))

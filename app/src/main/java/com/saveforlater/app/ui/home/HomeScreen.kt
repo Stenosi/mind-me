@@ -198,6 +198,7 @@ fun HomeScreen(viewModel: HomeViewModel, onOpenCollection: (String) -> Unit, onO
 
         items(state.collections, key = { it.collection.id }) { entry ->
             val col = entry.collection
+            Box(Modifier.animateItem(placementSpec = com.saveforlater.app.ui.components.ReorderSpec)) {
             RadialMenu(
                 actions = buildList {
                     if (!col.isSystem) add(RadialAction(Icons.Outlined.Edit, s(R.string.edit)) { editTarget = col })
@@ -231,6 +232,7 @@ fun HomeScreen(viewModel: HomeViewModel, onOpenCollection: (String) -> Unit, onO
                     contentModifier = gesture,
                     onClick = { onOpenCollection(col.id) },
                 )
+            }
             }
         }
     }

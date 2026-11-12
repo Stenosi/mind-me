@@ -1,5 +1,8 @@
 package com.saveforlater.app.ui.search
 
+import com.saveforlater.app.ui.FileGroup
+import com.saveforlater.app.ui.fileGroup
+import com.saveforlater.app.util.hostOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.saveforlater.app.data.CollectionWithCount
@@ -21,7 +24,31 @@ import kotlinx.coroutines.launch
 enum class SearchView { OVERVIEW, COLLECTIONS, SAVES, PINNED, TAGS }
 
 /** Pills above the list of all saves. */
-enum class SaveFilter { ALL, LINKS, IMAGES, VIDEOS, FILES }
+enum class SaveFilter { ALL, PHOTOS, VIDEOS, MUSIC, SOCIAL, WEB, DOCUMENTS, OTHER }
+
+private val DOCUMENT_GROUPS = setOf(FileGroup.DOCUMENTS, FileGroup.SPREADSHEETS, FileGroup.PRESENTATIONS, FileGroup.EBOOKS)
+
+private val SOCIAL_HOSTS = listOf(
+    "instagram.com", "threads.net", "threads.com", "tiktok.com", "x.com", "twitter.com", "facebook.com", "fb.com", "fb.watch",
+    "reddit.com", "pinterest.com", "pin.it", "linkedin.com", "snapchat.com", "bsky.app", "tumblr.com", "mastodon.social", "t.me", "discord.com",
+)
+
+private val MUSIC_HOSTS = listOf(
+    "spotify.com", "spoti.fi", "music.youtube.com", "soundcloud.com", "music.apple.com", "deezer.com", "deezer.page.link", "tidal.com",
+    "bandcamp.com", "last.fm", "audiomack.com", "mixcloud.com", "pandora.com", "napster.com", "qobuz.com", "shazam.com", "genius.com",
+)
+
+/** A link to a music service (a streaming platform, a music store or a music community). */
+private fun isMusicLink(url: String?): Boolean {
+    val host = hostOf(url)?.lowercase() ?: return false
+    return host.startsWith("music.amazon.") || MUSIC_HOSTS.any { host == it || host.endsWith(".$it") }
+}
+
+/** A link to a social network (the host is one of SOCIAL_HOSTS or a subdomain of one). */
+private fun isSocialLink(url: String?): Boolean {
+    val host = hostOf(url)?.lowercase() ?: return false
+    return SOCIAL_HOSTS.any { host == it || host.endsWith(".$it") }
+}
 
 /** A save together with the name and colour of the collection it is in (shown as a badge on its card). */
 data class SearchItem(
@@ -106,15 +133,19 @@ class SearchViewModel(private val repository: Repository) : ViewModel() {
 
         fun pass(item: ItemEntity, f: SaveFilter) = when (f) {
             SaveFilter.ALL -> true
-            SaveFilter.LINKS -> item.kind == ItemKind.LINK && !item.isVideo
-            SaveFilter.IMAGES -> item.kind == ItemKind.IMAGE
-            SaveFilter.VIDEOS -> item.isVideo
-            SaveFilter.FILES -> item.kind != ItemKind.LINK && item.kind != ItemKind.IMAGE && !item.isVideo
+            SaveFilter.PHOTOS -> item.kind == ItemKind.IMAGE
+            SaveFilter.VIDEOS -> item.kind == ItemKind.VIDEO // saved video files only: a reel is a link, so it sits under Social
+            SaveFilter.MUSIC -> item.kind == ItemKind.AUDIO || (item.kind == ItemKind.LINK && isMusicLink(item.url))
+            SaveFilter.SOCIAL -> item.kind == ItemKind.LINK && !isMusicLink(item.url) && isSocialLink(item.url)
+            SaveFilter.WEB -> item.kind == ItemKind.LINK && !isMusicLink(item.url) && !isSocialLink(item.url)
+            SaveFilter.DOCUMENTS -> item.kind != ItemKind.LINK && item.fileGroup() in DOCUMENT_GROUPS
+            SaveFilter.OTHER -> item.kind != ItemKind.LINK && item.kind != ItemKind.IMAGE && item.kind != ItemKind.AUDIO && !item.isVideo && item.fileGroup() !in DOCUMENT_GROUPS
         }
 
+        // A tapped tag wins over the typed words: it shows every save that carries it, even while searching.
         val base = when {
-            searching -> data.items.filter(::matches)
             tagItemIds != null -> data.items.filter { it.id in tagItemIds }
+            searching -> data.items.filter(::matches)
             else -> data.items
         }
         val counts = SaveFilter.entries.associateWith { fl -> base.count { pass(it, fl) } }

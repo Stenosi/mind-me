@@ -61,6 +61,8 @@ private val TagShape = GenericShape { size, _ ->
  *
  * [onRemove] makes a close icon appear; tapping it detaches the tag. [onLongPress] fires when any part of the
  * label (the close icon included) is held, with the label's bounds in the window so a caller can animate from it.
+ * [onClick] fires on a tap anywhere else, with the label's bounds in the window. It has to be given here and not as a click on a parent: a label that handles
+ * long presses also takes the taps, so a parent would never see them.
  */
 @Composable
 fun TagLabel(
@@ -70,6 +72,7 @@ fun TagLabel(
     count: Int? = null,
     onRemove: (() -> Unit)? = null,
     onLongPress: ((Rect) -> Unit)? = null,
+    onClick: ((Rect) -> Unit)? = null,
     tilt: Float = -2f,
 ) {
     val c = Neo.colors
@@ -84,8 +87,8 @@ fun TagLabel(
             .rotate(tilt)
             .padding(end = shadow, bottom = shadow),
     ) {
-        val gestures = if (onRemove != null || onLongPress != null) {
-            Modifier.pointerInput(onRemove, onLongPress) {
+        val gestures = if (onRemove != null || onLongPress != null || onClick != null) {
+            Modifier.pointerInput(onRemove, onLongPress, onClick) {
                 val closeZone = 38.dp.toPx()
                 detectTapGestures(
                     onLongPress = {
@@ -95,7 +98,7 @@ fun TagLabel(
                         }
                     },
                     onTap = { position ->
-                        if (onRemove != null && position.x > size.width - closeZone) onRemove()
+                        if (onRemove != null && position.x > size.width - closeZone) onRemove() else onClick?.invoke(bounds)
                     },
                 )
             }
@@ -149,4 +152,4 @@ fun TagLabel(
 /** The tag's own colour, or one of the palette colours picked from its name. */
 fun tagColor(tag: com.saveforlater.app.data.TagEntity): Color =
     tag.color?.let { Color(it) }
-        ?: com.saveforlater.app.ui.theme.NeoPalette.Collection[(tag.name.lowercase().hashCode() and 0x7fffffff) % 8]
+        ?: com.saveforlater.app.ui.theme.NeoPalette.TagDefaults[(tag.name.lowercase().hashCode() and 0x7fffffff) % 8]

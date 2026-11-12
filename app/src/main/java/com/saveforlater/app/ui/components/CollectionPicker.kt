@@ -30,6 +30,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.Velocity
@@ -37,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import com.saveforlater.app.data.CollectionEntity
 import com.saveforlater.app.ui.IconCatalog
 import com.saveforlater.app.ui.theme.Neo
+import com.saveforlater.app.ui.theme.onCollectionColor
 
 /** Swallows what a scrolling list could not use, so a bottom sheet around it never gets dragged by that list. */
 private val KeepScrollInside = object : NestedScrollConnection {
@@ -56,8 +61,23 @@ fun CollectionPicker(
     modifier: Modifier = Modifier,
     selectedId: String? = null,
     maxHeight: Dp = 280.dp,
+    /** Told when a finger is on the list, so the sheet around it can switch its own drag off for that time. */
+    onTouching: (Boolean) -> Unit = {},
 ) {
-    Box(modifier.nestedScroll(KeepScrollInside)) {
+    Box(
+        modifier
+            .nestedScroll(KeepScrollInside)
+            .pointerInput(Unit) {
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                    onTouching(true)
+                    do {
+                        val event = awaitPointerEvent(PointerEventPass.Final)
+                    } while (event.changes.any { it.pressed })
+                    onTouching(false)
+                }
+            },
+    ) {
         Column(
             Modifier.heightIn(max = maxHeight).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -96,7 +116,7 @@ private fun PickerTile(collection: CollectionEntity, selected: Boolean, onClick:
                 .border(1.5.dp, c.border, RoundedCornerShape(8.dp)),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(IconCatalog.get(collection.icon), null, tint = Color(0xFF111111), modifier = Modifier.size(18.dp))
+            Icon(IconCatalog.get(collection.icon), null, tint = onCollectionColor(Color(collection.color)), modifier = Modifier.size(18.dp))
         }
         Text(
             collection.name,

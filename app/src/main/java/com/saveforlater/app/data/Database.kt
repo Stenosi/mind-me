@@ -80,6 +80,9 @@ interface CollectionDao {
     @Query("DELETE FROM collections WHERE id = :id AND is_system = 0")
     suspend fun deleteUserCollection(id: String)
 
+    @Query("SELECT * FROM collections")
+    suspend fun allOnce(): List<CollectionEntity>
+
     @Query("SELECT COUNT(*) FROM collections WHERE is_system = 0")
     fun observeUserCollectionCount(): Flow<Int>
 }
@@ -104,6 +107,9 @@ interface ItemDao {
     @Query("SELECT * FROM items ORDER BY created_at DESC")
     fun observeAll(): Flow<List<ItemEntity>>
 
+    @Query("SELECT * FROM items")
+    suspend fun allOnce(): List<ItemEntity>
+
     @Query("SELECT id FROM items WHERE collection_id = :collectionId")
     suspend fun idsIn(collectionId: String): List<String>
 
@@ -121,6 +127,13 @@ interface ItemDao {
 
     @Query("UPDATE items SET notes = :notes, updated_at = :now WHERE id = :id")
     suspend fun setNotes(id: String, notes: String?, now: Long)
+
+    /** Sets where this device keeps the save's file, without counting as a change of the save. */
+    @Query("UPDATE items SET file_path = :path WHERE id = :id")
+    suspend fun setFilePath(id: String, path: String?)
+
+    @Query("UPDATE items SET thumbnail_local = :path WHERE id = :id")
+    suspend fun setThumbnailLocal(id: String, path: String?)
 
     @Query("SELECT * FROM items WHERE id = :id")
     suspend fun get(id: String): ItemEntity?
@@ -183,6 +196,15 @@ interface TagDao {
     @Query("DELETE FROM item_tags WHERE item_id = :itemId AND tag_id = :tagId")
     suspend fun unlink(itemId: String, tagId: String)
 
+    @Query("SELECT * FROM item_tags")
+    suspend fun allLinks(): List<ItemTagCrossRef>
+
+    @Query("SELECT * FROM tags")
+    suspend fun allOnce(): List<TagEntity>
+
+    @Update
+    suspend fun update(tag: TagEntity)
+
     @Query("SELECT COUNT(*) FROM item_tags WHERE tag_id = :tagId")
     suspend fun usageCount(tagId: String): Int
 
@@ -192,8 +214,8 @@ interface TagDao {
 }
 
 @Database(
-    entities = [CollectionEntity::class, ItemEntity::class, TagEntity::class, ItemTagCrossRef::class],
-    version = 2,
+    entities = [CollectionEntity::class, ItemEntity::class, TagEntity::class, ItemTagCrossRef::class, SyncMetaEntity::class],
+    version = 3,
     exportSchema = false,
 )
 @TypeConverters(Converters::class)
@@ -201,17 +223,28 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun collections(): CollectionDao
     abstract fun items(): ItemDao
     abstract fun tags(): TagDao
+    abstract fun syncMeta(): SyncMetaDao
 
     companion object {
         fun build(context: Context): AppDatabase =
             Room.databaseBuilder(context, AppDatabase::class.java, "saveforlater.db")
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .build()
 
         /** Version 2 adds the author of a link (video or post). Existing rows keep everything they had. */
         private val MIGRATION_1_2 = object : androidx.room.migration.Migration(1, 2) {
             override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE items ADD COLUMN author TEXT")
+            }
+        }
+
+        /** Version 3 adds the table where changes are recorded for the cloud sync. Nothing existing is touched. */
+        private val MIGRATION_2_3 = object : androidx.room.migration.Migration(2, 3) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS sync_meta (entity TEXT NOT NULL, key TEXT NOT NULL, deleted INTEGER NOT NULL, " +
+                        "rev INTEGER NOT NULL, device TEXT NOT NULL, field_revs TEXT NOT NULL, dirty INTEGER NOT NULL, PRIMARY KEY(entity, key))",
+                )
             }
         }
     }

@@ -56,6 +56,7 @@ import com.saveforlater.app.ui.settings.HowToScreen
 import com.saveforlater.app.ui.settings.LanguageScreen
 import com.saveforlater.app.ui.settings.SettingsScreen
 import com.saveforlater.app.ui.settings.SettingsViewModel
+import com.saveforlater.app.ui.components.SyncPullRefresh
 import com.saveforlater.app.ui.theme.SaveForLaterTheme
 
 private object Routes {
@@ -63,6 +64,7 @@ private object Routes {
     const val SETTINGS = "settings"
     const val HOWTO = "howto"
     const val LANGUAGE = "language"
+    const val CLOUD = "cloud"
     const val COLLECTION = "collection/{id}"
     const val ITEM = "item/{id}"
     const val SEARCH = "search"
@@ -124,8 +126,10 @@ class MainActivity : FragmentActivity() {
                 val overlays = remember { OverlayHost() }
                 val idArg = listOf(navArgument("id") { type = NavType.StringType })
 
+                val cloudConnected by container.driveAuth.connectedState.collectAsStateWithLifecycle()
                 CompositionLocalProvider(LocalOverlayHost provides overlays) {
-                    Box(Modifier.fillMaxSize()) {
+                    // Pulling down on any screen syncs with the cloud (when an account is connected).
+                    SyncPullRefresh(enabled = cloudConnected, onRefresh = container.autoSync::refresh, modifier = Modifier.fillMaxSize()) {
                         NavHost(
                             navController = nav,
                             startDestination = Routes.HOME,
@@ -161,7 +165,7 @@ class MainActivity : FragmentActivity() {
                             composable(Routes.SETTINGS) {
                                 val vm: SettingsViewModel = viewModel(
                                     factory = viewModelFactory {
-                                        initializer { SettingsViewModel(container.repository, container.preferences) }
+                                        initializer { SettingsViewModel(container.repository, container.preferences, container.backup) }
                                     },
                                 )
                                 SettingsScreen(
@@ -169,12 +173,25 @@ class MainActivity : FragmentActivity() {
                                     onBack = { nav.safeBack() },
                                     onOpenHowTo = { nav.safeNavigate(Routes.HOWTO) },
                                     onOpenLanguage = { nav.safeNavigate(Routes.LANGUAGE) },
+                                    onOpenCloud = { nav.safeNavigate(Routes.CLOUD) },
                                     canUseAppLock = ::canUseAppLock,
                                     onAppLockChange = { enable -> changeAppLock(enable) },
                                 )
                             }
                             composable(Routes.HOWTO) {
                                 HowToScreen(onBack = { nav.safeBack() })
+                            }
+                            composable(Routes.CLOUD) {
+                                val vm: com.saveforlater.app.ui.settings.CloudSyncViewModel = viewModel(
+                                    factory = viewModelFactory {
+                                        initializer {
+                                            com.saveforlater.app.ui.settings.CloudSyncViewModel(
+                                                container.driveAuth, container.driveApi, container.sync.deviceId, container.syncEngine, container.appScope,
+                                            )
+                                        }
+                                    },
+                                )
+                                com.saveforlater.app.ui.settings.CloudSyncScreen(vm, onBack = { nav.safeBack() })
                             }
                             composable(Routes.LANGUAGE) {
                                 val language by container.preferences.language.collectAsStateWithLifecycle()

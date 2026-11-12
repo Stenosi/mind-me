@@ -31,14 +31,18 @@ jobs:
           export VERSION_CODE=$((10 + GITHUB_RUN_NUMBER))
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then export VERSION_NAME="${GITHUB_REF_NAME#v}"; else export VERSION_NAME="0.0.$GITHUB_RUN_NUMBER"; fi
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease assembleDebug
       - name: Show who signed the APK
         run: |
-          "$(ls -d $ANDROID_HOME/build-tools/*/ | tail -1)apksigner" verify --print-certs app/build/outputs/apk/debug/app-debug.apk | grep -E "SHA-256"
+          for apk in app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/debug/app-debug.apk; do
+            "$(ls -d $ANDROID_HOME/build-tools/*/ | tail -1)apksigner" verify --print-certs "$apk" | grep -E "SHA-256"
+          done
       - name: Publish the release
         if: github.ref_type == 'tag'
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk MindMe-${{ github.ref_name }}.apk
-          gh release create "${{ github.ref_name }}" "MindMe-${{ github.ref_name }}.apk" --title "Mind Me ${{ github.ref_name }}" --generate-notes
+          # The fast build is the one to install; the -debug one is only for finding problems.
+          cp app/build/outputs/apk/release/app-release.apk MindMe-${{ github.ref_name }}.apk
+          cp app/build/outputs/apk/debug/app-debug.apk MindMe-${{ github.ref_name }}-debug.apk
+          gh release create "${{ github.ref_name }}" "MindMe-${{ github.ref_name }}.apk" "MindMe-${{ github.ref_name }}-debug.apk" --title "Mind Me ${{ github.ref_name }}" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}

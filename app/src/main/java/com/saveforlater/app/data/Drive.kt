@@ -1,0 +1,290 @@
+package com.saveforlater.app.data
+
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import com.google.android.gms.auth.api.identity.AuthorizationRequest
+import com.google.android.gms.auth.api.identity.AuthorizationResult
+import com.google.android.gms.auth.api.identity.Identity
+import com.google.android.gms.common.api.Scope
+import com.google.android.gms.tasks.Task
+import java.io.ByteArrayOutputStream
+import java.net.HttpURLConnection
+import java.net.URL
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+
+/** The outcome of asking Google for access to the app's hidden Drive folder. */
+sealed interface DriveAccess {
+    /** Access is granted; [token] works for roughly an hour. */
+    data class Granted(val token: String) : DriveAccess
+
+    /** The user has to approve first: launch [intent] and pass what comes back to [DriveAuth.finish]. */
+    data class NeedsConsent(val intent: PendingIntent) : DriveAccess
+
+    data class Failed(val reason: String) : DriveAccess
+}
+
+/**
+ * Sign-in for Google Drive. The only permission asked is `drive.appdata`: a hidden folder that belongs to this app
+ * in the user's own Drive; nothing else in Drive can be seen. No Google client library is needed beyond Play services,
+ * which hands out the access token.
+ */
+class DriveAuth(private val context: Context) {
+
+    private val prefs = context.getSharedPreferences("cloud", Context.MODE_PRIVATE)
+
+    /** True once the user has connected an account (and until they disconnect). */
+    var connected: Boolean
+        get() = prefs.getBoolean(KEY_CONNECTED, false)
+        private set(value) {
+            prefs.edit().putBoolean(KEY_CONNECTED, value).apply()
+            _connectedState.value = value
+        }
+
+    private val _connectedState = kotlinx.coroutines.flow.MutableStateFlow(prefs.getBoolean(KEY_CONNECTED, false))
+
+    /** Same as [connected], but screens can watch it. */
+    val connectedState: kotlinx.coroutines.flow.StateFlow<Boolean> = _connectedState
+
+    /** When the last synchronisation finished (milliseconds), or 0. */
+    var lastSyncAt: Long
+        get() = prefs.getLong(KEY_LAST_SYNC, 0L)
+        set(value) = prefs.edit().putLong(KEY_LAST_SYNC, value).apply()
+
+    private var token: String? = null
+    private var tokenUntil = 0L
+
+    private val request: AuthorizationRequest
+        get() = AuthorizationRequest.builder().setRequestedScopes(listOf(Scope(SCOPE_APPDATA))).build()
+
+    /** Asks for access: silently when the user already agreed, otherwise with [DriveAccess.NeedsConsent]. */
+    suspend fun authorize(): DriveAccess {
+        // No token is kept here: Play services hands out a valid one each time (and renews it when it has run out).
+        return try {
+            val result = Identity.getAuthorizationClient(context).authorize(request).await()
+            handle(result)
+        } catch (e: Exception) {
+            DriveAccess.Failed(e.message ?: e.javaClass.simpleName)
+        }
+    }
+
+    /** Called with the data returned by the consent screen. */
+    suspend fun finish(data: Intent?): DriveAccess = try {
+        handle(Identity.getAuthorizationClient(context).getAuthorizationResultFromIntent(data))
+    } catch (e: Exception) {
+        DriveAccess.Failed(e.message ?: e.javaClass.simpleName)
+    }
+
+    private fun handle(result: AuthorizationResult): DriveAccess {
+        val pending = result.pendingIntent
+        if (result.hasResolution() && pending != null) return DriveAccess.NeedsConsent(pending)
+        val granted = result.accessToken ?: return DriveAccess.Failed("No access token")
+        token = granted
+        tokenUntil = System.currentTimeMillis() + TOKEN_LIFETIME_MS
+        connected = true
+        return DriveAccess.Granted(granted)
+    }
+
+    /** Tells Play services this token was refused (it had expired or been revoked), so the next request gets a fresh one. */
+    suspend fun invalidate(token: String) {
+        token.let { t ->
+            withContext(Dispatchers.IO) { runCatching { com.google.android.gms.auth.GoogleAuthUtil.clearToken(context, t) } }
+        }
+    }
+
+    /** Forgets the account on this device. The user can also remove the permission in their Google account. */
+    fun disconnect() {
+        token = null
+        tokenUntil = 0L
+        connected = false
+    }
+
+    companion object {
+        const val SCOPE_APPDATA = "https://www.googleapis.com/auth/drive.appdata"
+        private const val KEY_CONNECTED = "connected"
+        private const val KEY_LAST_SYNC = "last_sync"
+        private const val TOKEN_LIFETIME_MS = 50 * 60 * 1000L
+    }
+}
+
+/** A file in the app's hidden Drive folder. */
+data class DriveFile(
+    val id: String,
+    val name: String,
+    val size: Long,
+    val modifiedTime: String,
+    val md5: String?,
+    /** Small labels stored with the file, readable without downloading it (the sync keeps a record's revision here). */
+    val props: Map<String, String> = emptyMap(),
+)
+
+class DriveException(val code: Int, message: String) : Exception(message)
+
+/** The few Drive calls the sync needs, straight over HTTPS. All of them act only on the app's hidden folder. */
+class DriveApi {
+
+    /** Name and e-mail of the signed-in account, for showing "Connected as ...". */
+    suspend fun account(token: String): String? = withContext(Dispatchers.IO) {
+        val json = JSONObject(String(call("GET", "$API/about?fields=user(emailAddress,displayName)", token)))
+        val user = json.optJSONObject("user")
+        user?.optString("emailAddress")?.takeIf { it.isNotBlank() } ?: user?.optString("displayName")
+    }
+
+    suspend fun list(token: String): List<DriveFile> = withContext(Dispatchers.IO) {
+        val out = ArrayList<DriveFile>()
+        var page: String? = null
+        do {
+            val url = "$API/files?spaces=appDataFolder&pageSize=1000" +
+                "&fields=nextPageToken,files(id,name,size,modifiedTime,md5Checksum,appProperties)" +
+                (page?.let { "&pageToken=" + java.net.URLEncoder.encode(it, "UTF-8") } ?: "")
+            val json = JSONObject(String(call("GET", url, token)))
+            val files: JSONArray = json.optJSONArray("files") ?: JSONArray()
+            for (i in 0 until files.length()) {
+                val f = files.getJSONObject(i)
+                val props = f.optJSONObject("appProperties")?.let { o -> o.keys().asSequence().associateWith { k -> o.optString(k) } } ?: emptyMap()
+                out += DriveFile(f.getString("id"), f.getString("name"), f.optString("size", "0").toLongOrNull() ?: 0L, f.optString("modifiedTime"), f.optString("md5Checksum").ifBlank { null }, props)
+            }
+            page = json.optString("nextPageToken").ifBlank { null }
+        } while (page != null)
+        out
+    }
+
+    suspend fun download(token: String, id: String): ByteArray = withContext(Dispatchers.IO) {
+        call("GET", "$API/files/$id?alt=media", token)
+    }
+
+    /**
+     * Creates the file, or replaces its content when [existingId] is given. [props] are stored with the file.
+     * Returns the file's id.
+     */
+    suspend fun upload(
+        token: String,
+        name: String,
+        content: ByteArray,
+        existingId: String? = null,
+        mime: String = "application/octet-stream",
+        props: Map<String, String> = emptyMap(),
+    ): String = withContext(Dispatchers.IO) {
+        val meta = JSONObject().put("name", name)
+        if (props.isNotEmpty()) meta.put("appProperties", JSONObject(props))
+        if (existingId == null) meta.put("parents", JSONArray().put("appDataFolder"))
+        val boundary = "mindme" + System.nanoTime()
+        val body = ByteArrayOutputStream().apply {
+            write("--$boundary\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n$meta\r\n--$boundary\r\nContent-Type: $mime\r\n\r\n".toByteArray())
+            write(content)
+            write("\r\n--$boundary--".toByteArray())
+        }.toByteArray()
+        val url = if (existingId != null) "$UPLOAD/files/$existingId?uploadType=multipart&fields=id" else "$UPLOAD/files?uploadType=multipart&fields=id"
+        val json = JSONObject(String(call(if (existingId != null) "PATCH" else "POST", url, token, body, "multipart/related; boundary=$boundary")))
+        json.getString("id")
+    }
+
+    /** Like [upload], but the content is streamed from [file], so a big file is never held in memory. */
+    suspend fun uploadFile(
+        token: String,
+        name: String,
+        file: java.io.File,
+        existingId: String? = null,
+        mime: String = "application/octet-stream",
+        props: Map<String, String> = emptyMap(),
+    ): String = withContext(Dispatchers.IO) {
+        val meta = JSONObject().put("name", name)
+        if (props.isNotEmpty()) meta.put("appProperties", JSONObject(props))
+        if (existingId == null) meta.put("parents", JSONArray().put("appDataFolder"))
+        val boundary = "mindme" + System.nanoTime()
+        val head = "--$boundary\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n$meta\r\n--$boundary\r\nContent-Type: $mime\r\n\r\n".toByteArray()
+        val tail = "\r\n--$boundary--".toByteArray()
+        val url = if (existingId != null) "$UPLOAD/files/$existingId?uploadType=multipart&fields=id" else "$UPLOAD/files?uploadType=multipart&fields=id"
+        val connection = URL(url).openConnection() as HttpURLConnection
+        try {
+            connection.requestMethod = "POST"
+            if (existingId != null) connection.setRequestProperty("X-HTTP-Method-Override", "PATCH")
+            connection.setRequestProperty("Authorization", "Bearer $token")
+            connection.setRequestProperty("Content-Type", "multipart/related; boundary=$boundary")
+            connection.connectTimeout = 15_000
+            connection.readTimeout = 120_000
+            connection.doOutput = true
+            connection.setFixedLengthStreamingMode(head.size + file.length() + tail.size)
+            connection.outputStream.use { out ->
+                out.write(head)
+                file.inputStream().use { it.copyTo(out) }
+                out.write(tail)
+            }
+            val code = connection.responseCode
+            if (code !in 200..299) {
+                throw DriveException(code, connection.errorStream?.use { String(it.readBytes()) }.orEmpty().take(300).ifBlank { "HTTP $code" })
+            }
+            JSONObject(String(connection.inputStream.use { it.readBytes() })).getString("id")
+        } finally {
+            connection.errorStream?.close()
+        }
+    }
+
+    /** Streams a Drive file into [target]. */
+    suspend fun downloadTo(token: String, id: String, target: java.io.File) = withContext(Dispatchers.IO) {
+        val connection = URL("$API/files/$id?alt=media").openConnection() as HttpURLConnection
+        try {
+            connection.setRequestProperty("Authorization", "Bearer $token")
+            connection.connectTimeout = 15_000
+            connection.readTimeout = 120_000
+            val code = connection.responseCode
+            if (code !in 200..299) throw DriveException(code, "HTTP $code")
+            target.parentFile?.mkdirs()
+            val partial = java.io.File(target.path + ".part")
+            connection.inputStream.use { input -> partial.outputStream().use { input.copyTo(it) } }
+            if (!partial.renameTo(target)) {
+                partial.copyTo(target, overwrite = true)
+                partial.delete()
+            }
+        } finally {
+            connection.errorStream?.close()
+        }
+    }
+
+    suspend fun delete(token: String, id: String) {
+        withContext(Dispatchers.IO) { call("DELETE", "$API/files/$id", token) }
+    }
+
+    private fun call(method: String, url: String, token: String, body: ByteArray? = null, contentType: String? = null): ByteArray {
+        val connection = URL(url).openConnection() as HttpURLConnection
+        try {
+            connection.requestMethod = if (method == "PATCH") "POST" else method
+            if (method == "PATCH") connection.setRequestProperty("X-HTTP-Method-Override", "PATCH")
+            connection.setRequestProperty("Authorization", "Bearer $token")
+            connection.connectTimeout = 15_000
+            connection.readTimeout = 60_000
+            if (body != null) {
+                connection.doOutput = true
+                connection.setRequestProperty("Content-Type", contentType ?: "application/octet-stream")
+                connection.setFixedLengthStreamingMode(body.size)
+                connection.outputStream.use { it.write(body) }
+            }
+            val code = connection.responseCode
+            if (code !in 200..299) {
+                val message = connection.errorStream?.use { String(it.readBytes()) }.orEmpty().take(300)
+                throw DriveException(code, message.ifBlank { "HTTP $code" })
+            }
+            return connection.inputStream.use { it.readBytes() }
+        } finally {
+            // The connection is not closed here, so the next request can reuse it (much faster for many small files).
+            connection.errorStream?.close()
+        }
+    }
+
+    private companion object {
+        const val API = "https://www.googleapis.com/drive/v3"
+        const val UPLOAD = "https://www.googleapis.com/upload/drive/v3"
+    }
+}
+
+/** Waits for a Play services task without pulling in another library. */
+private suspend fun <T> Task<T>.await(): T = suspendCancellableCoroutine { cont ->
+    addOnSuccessListener { cont.resume(it) }
+    addOnFailureListener { cont.resumeWithException(it) }
+}

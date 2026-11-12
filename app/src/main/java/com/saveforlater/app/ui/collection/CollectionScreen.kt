@@ -24,7 +24,12 @@ import com.saveforlater.app.ui.components.RadialMenu
 import com.saveforlater.app.ui.components.RadialAction
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.ui.layout.layout
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -201,42 +206,60 @@ fun CollectionScreen(
                 }
             }
         } else {
-            // Two cards per row; both take the height of the taller one (see ItemCard).
-            LazyColumn(
+            // Two cards per row; both take the height of the taller one, as before. A grid lets every card glide to its new
+            // place, so the row height is worked out here: each card learns its natural height and takes the larger of its
+            // own and its row partner's. The natural heights are cached (per card content and width): measuring them only
+            // happens when a card is new or changed, never on every pass of the layout.
+            val naturalHeights = remember { HashMap<String, Triple<Any, Int, Int>>() }
+            var heightsVersion by remember { mutableIntStateOf(0) }
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
                 contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 32.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                items(state.items.chunked(2), key = { row -> row.first().id }) { row ->
-                    Row(
-                        Modifier.fillMaxWidth().height(IntrinsicSize.Max),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    ) {
-                        row.forEach { item ->
-                            val rowWeight = Modifier.weight(1f)
-                            RadialMenu(
-                                actions = listOf(
-                                    RadialAction(Icons.AutoMirrored.Outlined.OpenInNew, s(R.string.open)) { openItem(context, item, viewModel::fileUri) },
-                                    RadialAction(Icons.AutoMirrored.Outlined.DriveFileMove, s(R.string.move)) { moveSingle = item },
-                                    RadialAction(if (item.isPinned) Icons.Filled.PushPin else Icons.Outlined.PushPin, if (item.isPinned) s(R.string.unpin) else s(R.string.pin)) { viewModel.togglePin(item) },
-                                    RadialAction(Icons.Outlined.Share, s(R.string.share)) { shareItems(context, listOf(item), viewModel::fileUri) },
-                                    RadialAction(Icons.Outlined.DeleteOutline, s(R.string.delete), danger = true) { pendingItemDelete = item },
-                                ),
-                                // While picking several saves a long press does nothing special: tapping selects.
-                                enabled = !state.selecting,
-                                labelBeside = true,
-                                preview = { ItemCard(item, onClick = {}, modifier = Modifier.fillMaxSize(), clickable = false) },
-                            ) { card, gesture ->
-                                ItemCard(
-                                    item,
-                                    onClick = { if (state.selecting) viewModel.toggle(item.id) else onOpenItem(item.id) },
-                                    modifier = rowWeight.then(card),
-                                    contentModifier = gesture,
-                                    selecting = state.selecting,
-                                    selected = item.id in state.selected,
-                                )
+                itemsIndexed(state.items, key = { _, it -> it.id }) { index, item ->
+                    val partnerId = state.items.getOrNull(index xor 1)?.id
+                    Box(
+                        Modifier.animateItem(placementSpec = com.saveforlater.app.ui.components.ReorderSpec).layout { measurable, constraints ->
+                            heightsVersion // read, so a card re-lays out when a partner's height becomes known
+                            val width = constraints.maxWidth
+                            val cached = naturalHeights[item.id]
+                            val natural = if (cached != null && cached.first == item && cached.second == width) {
+                                cached.third
+                            } else {
+                                val value = measurable.maxIntrinsicHeight(width)
+                                naturalHeights[item.id] = Triple(item, width, value)
+                                if (cached?.third != value) Snapshot.withoutReadObservation { heightsVersion += 1 }
+                                value
                             }
+                            val h = maxOf(natural, partnerId?.let { naturalHeights[it]?.third } ?: 0)
+                            val placeable = measurable.measure(constraints.copy(minHeight = h, maxHeight = h))
+                            layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+                        },
+                    ) {
+                        RadialMenu(
+                            actions = listOf(
+                                RadialAction(Icons.AutoMirrored.Outlined.OpenInNew, s(R.string.open)) { openItem(context, item, viewModel::fileUri) },
+                                RadialAction(Icons.AutoMirrored.Outlined.DriveFileMove, s(R.string.move)) { moveSingle = item },
+                                RadialAction(if (item.isPinned) Icons.Filled.PushPin else Icons.Outlined.PushPin, if (item.isPinned) s(R.string.unpin) else s(R.string.pin)) { viewModel.togglePin(item) },
+                                RadialAction(Icons.Outlined.Share, s(R.string.share)) { shareItems(context, listOf(item), viewModel::fileUri) },
+                                RadialAction(Icons.Outlined.DeleteOutline, s(R.string.delete), danger = true) { pendingItemDelete = item },
+                            ),
+                            // While picking several saves a long press does nothing special: tapping selects.
+                            enabled = !state.selecting,
+                            labelBeside = true,
+                            preview = { ItemCard(item, onClick = {}, modifier = Modifier.fillMaxSize(), clickable = false) },
+                        ) { card, gesture ->
+                            ItemCard(
+                                item,
+                                onClick = { if (state.selecting) viewModel.toggle(item.id) else onOpenItem(item.id) },
+                                modifier = card,
+                                contentModifier = gesture,
+                                selecting = state.selecting,
+                                selected = item.id in state.selected,
+                            )
                         }
-                        if (row.size == 1) Spacer(Modifier.weight(1f))
                     }
                 }
             }

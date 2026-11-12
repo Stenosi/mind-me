@@ -71,6 +71,13 @@ import com.saveforlater.app.ui.theme.NeoPalette
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+/**
+ * When true, after saving the sheet stays up for a second showing a check mark and "Saved" (see [SavedPanel]) before it
+ * slides down. It is off so that sharing is as quick as possible: the sheet closes straight away. The confirmation is kept
+ * here, ready to be switched back on.
+ */
+private const val SHOW_SAVED_CONFIRMATION = false
+
 /** Bottom sheet shown when the user shares something to the app: pick a collection, optionally pin, save. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -97,12 +104,20 @@ fun ShareScreen(
     // The collection list only has Unsorted until the user creates others; fall back if the selection vanished.
     val selected = collections.firstOrNull { it.id == selectedId } ?: collections.firstOrNull()
 
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    // A swipe that starts on the list of collections never closes the sheet (the rest of the sheet still drags down):
+    // while a finger is on the list, and for a moment after it lifts (the sheet settles then), closing is refused.
+    var touchingCollections by remember { mutableStateOf(false) }
+    var touchToken by remember { mutableStateOf(0) }
+    val sheetState = rememberModalBottomSheetState(
+        skipPartiallyExpanded = true,
+        confirmValueChange = { target -> !(target == androidx.compose.material3.SheetValue.Hidden && touchingCollections) },
+    )
 
-    // After saving, the sheet stays up showing the confirmation, then slides down before the activity closes.
+    // After saving, the sheet slides down and the activity closes. With [SHOW_SAVED_CONFIRMATION] it first stays up
+    // for a second showing the confirmation.
     LaunchedEffect(saved) {
         if (saved) {
-            delay(1000)
+            if (SHOW_SAVED_CONFIRMATION) delay(1000)
             sheetState.hide()
             onFinished()
         }
@@ -125,7 +140,7 @@ fun ShareScreen(
     ) {
         // One sheet for both states: only its content cross-fades while the sheet itself grows or shrinks.
         AnimatedContent(
-            targetState = saved,
+            targetState = saved && SHOW_SAVED_CONFIRMATION,
             transitionSpec = {
                 fadeIn(tween(220, delayMillis = 60)) togetherWith fadeOut(tween(140)) using
                     SizeTransform(clip = true) { _, _ -> tween(320) }
@@ -171,6 +186,12 @@ fun ShareScreen(
                     collections,
                     onPick = { selectedId = it.id },
                     selectedId = selected?.id,
+                    onTouching = { down ->
+                        touchToken += 1
+                        val token = touchToken
+                        if (down) touchingCollections = true
+                        else scope.launch { delay(500); if (token == touchToken) touchingCollections = false }
+                    },
                 )
 
                 NeoButton(
@@ -186,8 +207,13 @@ fun ShareScreen(
                                     is SharePayload.Note -> repository.addText(payload.text, target, pinned)
                                     is SharePayload.Files -> payload.files.forEach { repository.addFile(it, target, pinned) }
                                 }
-                            }.onSuccess { saved = true }.onFailure { failed = true }
-                            saving = false
+                            }.onSuccess {
+                                // The form stays as it is (and inert) while the sheet slides away.
+                                saved = true
+                            }.onFailure {
+                                failed = true
+                                saving = false
+                            }
                         }
                     },
                     enabled = !saving,

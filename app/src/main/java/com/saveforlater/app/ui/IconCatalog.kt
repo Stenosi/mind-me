@@ -4,6 +4,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.CardGiftcard
+import androidx.compose.material.icons.outlined.Checkroom
 import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.Coffee
@@ -63,9 +64,9 @@ object IconCatalog {
         "camera" to Icons.Outlined.PhotoCamera,
         "car" to Icons.Outlined.DirectionsCar,
         "cart" to Icons.Outlined.ShoppingCart,
+        "clothing" to Icons.Outlined.Checkroom,
         "cloud" to Icons.Outlined.Cloud,
         "code" to Icons.Outlined.Code,
-        "coffee" to Icons.Outlined.Coffee,
         "computer" to Icons.Outlined.DesktopWindows,
         "deployed_code" to DeployedCodeIcon,
         "fitness" to Icons.Outlined.FitnessCenter,
@@ -101,6 +102,7 @@ object IconCatalog {
         "partner" to Icons.Outlined.People,
         "pin" to Icons.Outlined.Place,
         "leaf" to Icons.Outlined.Eco,
+        "coffee" to Icons.Outlined.Coffee,
     )
 
     private val byKey = all.toMap() + legacy

@@ -33,7 +33,7 @@ class MetadataFetcher {
 
         val special = runCatching {
             when {
-                host == "youtube.com" || host == "youtu.be" -> oEmbed("https://www.youtube.com/oembed?format=json&url=", secureUrl, "YouTube")
+                host == "youtube.com" || host.endsWith(".youtube.com") || host == "youtu.be" -> oEmbed("https://www.youtube.com/oembed?format=json&url=", secureUrl, "YouTube")
                 host == "vimeo.com" -> oEmbed("https://vimeo.com/api/oembed.json?url=", secureUrl, "Vimeo")
                 host.endsWith("tiktok.com") -> tikTok(secureUrl)
                 else -> null
@@ -149,7 +149,7 @@ class MetadataFetcher {
         /** Titles that only say which site we reached (a login or consent page), never what the link is about. */
         private val GENERIC_TITLES = listOf(
             "tiktok - make your day", "instagram", "threads", "login • instagram", "log in • instagram",
-            "before you continue to youtube", "prima di continuare su youtube", "youtube", "vimeo",
+            "before you continue to youtube", "prima di continuare su youtube", "before you continue", "prima di continuare", "youtube", "vimeo",
         )
 
         fun isGenericTitle(title: String): Boolean = title.trim().lowercase() in GENERIC_TITLES

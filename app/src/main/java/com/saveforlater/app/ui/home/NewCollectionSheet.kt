@@ -51,6 +51,7 @@ import com.saveforlater.app.ui.components.NeoTextField
 import com.saveforlater.app.ui.components.SectionLabel
 import com.saveforlater.app.ui.theme.Neo
 import com.saveforlater.app.ui.theme.NeoPalette
+import com.saveforlater.app.ui.theme.onCollectionColor
 
 @Composable
 fun NewCollectionSheet(
@@ -61,8 +62,12 @@ fun NewCollectionSheet(
 ) {
     val c = Neo.colors
     var name by rememberSaveable { mutableStateOf(initial?.name.orEmpty()) }
+    val defaultColorIndex = NeoPalette.Collection.indexOf(NeoPalette.CollectionDefault).coerceAtLeast(0)
     var colorIndex by rememberSaveable {
-        mutableIntStateOf(initial?.let { start -> NeoPalette.Collection.indexOfFirst { it.toArgb() == start.color }.coerceAtLeast(0) } ?: 0)
+        mutableIntStateOf(
+            initial?.let { start -> NeoPalette.Collection.indexOfFirst { it.toArgb() == start.color }.takeIf { it >= 0 } }
+                ?: defaultColorIndex,
+        )
     }
     var iconKey by rememberSaveable { mutableStateOf(initial?.icon ?: IconCatalog.DEFAULT_KEY) }
     var iconsExpanded by rememberSaveable { mutableStateOf(false) }
@@ -96,10 +101,11 @@ fun NewCollectionSheet(
             )
 
             SectionLabel(s(R.string.color))
-            NeoPalette.Collection.chunked(8).forEachIndexed { row, colors ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // All three rows are shown, 9 colours each.
+            NeoPalette.Collection.chunked(NeoPalette.COLLECTION_COLUMNS).forEachIndexed { row, colors ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     colors.forEachIndexed { i, color ->
-                        val index = row * 8 + i
+                        val index = row * NeoPalette.COLLECTION_COLUMNS + i
                         Swatch(
                             fill = color,
                             selected = index == colorIndex,
@@ -107,7 +113,7 @@ fun NewCollectionSheet(
                             onClick = { colorIndex = index },
                         ) {
                             if (index == colorIndex) {
-                                Icon(Icons.Filled.Check, null, tint = Color(0xFF111111), modifier = Modifier.size(20.dp))
+                                Icon(Icons.Filled.Check, null, tint = onCollectionColor(color), modifier = Modifier.size(20.dp))
                             }
                         }
                     }
@@ -144,7 +150,7 @@ fun NewCollectionSheet(
                                 Icon(
                                     icon,
                                     contentDescription = key,
-                                    tint = if (selected) Color(0xFF111111) else c.ink,
+                                    tint = if (selected) onCollectionColor(accent) else c.ink,
                                     modifier = Modifier.size(22.dp),
                                 )
                             }

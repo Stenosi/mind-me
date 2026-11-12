@@ -251,6 +251,11 @@ fun ItemScreen(viewModel: ItemViewModel, onBack: () -> Unit) {
                     )
                 }
 
+                // A file that was saved on another device and is not here (too big to sync, or not yet received).
+                if (item.filePath == null && item.kind != ItemKind.LINK && item.kind != ItemKind.TEXT) {
+                    Text(s(R.string.file_is_on_another_device), style = MaterialTheme.typography.bodyMedium, color = c.inkMuted)
+                }
+
                 // A picture is opened by tapping it (full screen), so it has no "Open" button.
                 if (item.filePath != null && item.kind != ItemKind.IMAGE) {
                     NeoButton(
@@ -297,7 +302,8 @@ fun ItemScreen(viewModel: ItemViewModel, onBack: () -> Unit) {
                 ActionRow(
                     onShare = { shareItem(context, viewModel, item) },
                     onMove = { showMove = true },
-                    onRefresh = if (item.url != null) viewModel::refresh else null,
+                    // A saved text keeps the address of its page, but "Refresh" is for links.
+                    onRefresh = if (item.url != null && item.kind != ItemKind.TEXT) viewModel::refresh else null,
                     onDelete = { showDelete = true },
                 )
 
@@ -358,18 +364,21 @@ fun ItemScreen(viewModel: ItemViewModel, onBack: () -> Unit) {
     }
 
     if (showMove) {
-        PickerSheet(
-            title = s(R.string.move_to),
-            onDismiss = { showMove = false },
-        ) { close ->
-            state.collections.forEach { target ->
-                CollectionRow(
-                    target,
-                    selected = target.id == item.collectionId,
-                    onClick = {
-                        viewModel.move(target.id)
+        // Same sheet as everywhere else: the collections in two columns, the current one highlighted.
+        com.saveforlater.app.ui.components.NeoBottomSheet(onDismiss = { showMove = false }) { close ->
+            Column(
+                Modifier.navigationBarsPadding().padding(horizontal = 24.dp).padding(bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(s(R.string.move_to), style = MaterialTheme.typography.headlineMedium, color = c.ink, modifier = Modifier.padding(bottom = 8.dp))
+                com.saveforlater.app.ui.components.CollectionPicker(
+                    state.collections,
+                    onPick = {
+                        viewModel.move(it.id)
                         close()
                     },
+                    selectedId = item.collectionId,
+                    maxHeight = 420.dp,
                 )
             }
         }
@@ -434,7 +443,13 @@ private fun shareItem(context: android.content.Context, viewModel: ItemViewModel
         send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     } else {
         send.type = "text/plain"
-        send.putExtra(Intent.EXTRA_TEXT, item.url ?: item.description ?: item.title)
+        // A text is shared as the text, with the address of its page below it when it has one.
+        val shared = if (item.kind == ItemKind.TEXT) {
+            listOfNotNull(item.description ?: item.title, item.url).joinToString("\n\n")
+        } else {
+            item.url ?: item.description ?: item.title
+        }
+        send.putExtra(Intent.EXTRA_TEXT, shared)
     }
     context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 }

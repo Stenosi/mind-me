@@ -24,12 +24,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.outlined.CloudDone
 import androidx.compose.material.icons.outlined.CreateNewFolder
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -70,7 +72,7 @@ private data class Guide(
 
 private fun guides() = listOf(
     Guide(
-        section = s(R.string.sharing),
+        section = s(R.string.guides_saving),
         icon = Icons.Outlined.Share,
         title = s(R.string.save_links_from_any_app),
         summary = s(R.string.use_the_android_share_menu_to_save_lin),
@@ -84,7 +86,7 @@ private fun guides() = listOf(
         shareMenu = true,
     ),
     Guide(
-        section = s(R.string.sharing),
+        section = s(R.string.guides_saving),
         icon = Icons.Outlined.Image,
         title = s(R.string.save_photos_videos_and_files),
         summary = s(R.string.keep_media_and_documents_in_one_place),
@@ -112,19 +114,6 @@ private fun guides() = listOf(
     ),
     Guide(
         section = s(R.string.organizing),
-        icon = Icons.Outlined.Search,
-        title = s(R.string.search_guide_title),
-        summary = s(R.string.search_guide_summary),
-        intro = s(R.string.search_guide_intro),
-        steps = listOf(
-            s(R.string.search_guide_step1),
-            s(R.string.search_guide_step2),
-            s(R.string.search_guide_step3),
-            s(R.string.search_guide_step4),
-        ),
-    ),
-    Guide(
-        section = s(R.string.organizing),
         icon = Icons.Outlined.Sell,
         title = s(R.string.add_tags_and_notes),
         summary = s(R.string.find_things_again_with_your_own_words),
@@ -139,6 +128,31 @@ private fun guides() = listOf(
     ),
     Guide(
         section = s(R.string.organizing),
+        icon = Icons.Outlined.PushPin,
+        title = s(R.string.pin_and_review_new_saves),
+        summary = s(R.string.keep_important_items_first),
+        intro = s(R.string.new_saves_carry_a_new_badge_until_you),
+        steps = listOf(
+            s(R.string.tap_the_pin_on_a_save_or_turn_on_pin_w),
+            s(R.string.open_a_save_to_clear_its_new_badge),
+            s(R.string.use_the_sort_option_in_the_collection),
+        ),
+    ),
+    Guide(
+        section = s(R.string.guides_finding),
+        icon = Icons.Outlined.Search,
+        title = s(R.string.search_guide_title),
+        summary = s(R.string.search_guide_summary),
+        intro = s(R.string.search_guide_intro),
+        steps = listOf(
+            s(R.string.search_guide_step1),
+            s(R.string.search_guide_step2),
+            s(R.string.search_guide_step3),
+            s(R.string.search_guide_step4),
+        ),
+    ),
+    Guide(
+        section = s(R.string.guides_finding),
         icon = Icons.Outlined.TouchApp,
         title = s(R.string.quick_menu_with_a_long_press),
         summary = s(R.string.edit_share_pin_or_delete_without_openi),
@@ -152,15 +166,30 @@ private fun guides() = listOf(
         ),
     ),
     Guide(
-        section = s(R.string.organizing),
-        icon = Icons.Outlined.PushPin,
-        title = s(R.string.pin_and_review_new_saves),
-        summary = s(R.string.keep_important_items_first),
-        intro = s(R.string.new_saves_carry_a_new_badge_until_you),
+        section = s(R.string.guides_data),
+        icon = Icons.Outlined.FileUpload,
+        title = s(R.string.backup_guide_title),
+        summary = s(R.string.backup_guide_summary),
+        intro = s(R.string.backup_guide_intro),
         steps = listOf(
-            s(R.string.tap_the_pin_on_a_save_or_turn_on_pin_w),
-            s(R.string.open_a_save_to_clear_its_new_badge),
-            s(R.string.use_the_sort_option_in_the_collection),
+            s(R.string.backup_guide_step1),
+            s(R.string.backup_guide_step2),
+            s(R.string.backup_guide_step3),
+            s(R.string.backup_guide_step4),
+        ),
+    ),
+    Guide(
+        section = s(R.string.guides_data),
+        icon = Icons.Outlined.CloudDone,
+        title = s(R.string.cloud_guide_title),
+        summary = s(R.string.cloud_guide_summary),
+        intro = s(R.string.cloud_guide_intro),
+        steps = listOf(
+            s(R.string.cloud_guide_step1),
+            s(R.string.cloud_guide_step2),
+            s(R.string.cloud_guide_step3),
+            s(R.string.cloud_guide_step4),
+            s(R.string.cloud_guide_step5),
         ),
     ),
 )

@@ -3,6 +3,8 @@ package com.saveforlater.app.ui.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.saveforlater.app.data.AppPreferences
+import com.saveforlater.app.data.Backup
+import com.saveforlater.app.data.BackupSummary
 import com.saveforlater.app.data.Repository
 import com.saveforlater.app.data.ThemeMode
 import kotlinx.coroutines.flow.SharingStarted
@@ -25,6 +27,7 @@ data class SettingsUiState(
 class SettingsViewModel(
     private val repository: Repository,
     private val preferences: AppPreferences,
+    private val backup: Backup,
 ) : ViewModel() {
 
     private val prefsState = combine(
@@ -50,6 +53,40 @@ class SettingsViewModel(
     fun setHaptics(enabled: Boolean) = preferences.setHaptics(enabled)
     fun setReminders(enabled: Boolean) = preferences.setReminders(enabled)
     fun setLanguage(code: String) = preferences.setLanguage(code)
+
+    /** What the backup screen shows: nothing, working, or the outcome of the last export / restore. */
+    sealed interface BackupState {
+        data object Idle : BackupState
+        data object Working : BackupState
+        data class Exported(val summary: BackupSummary) : BackupState
+        data class Restored(val summary: BackupSummary) : BackupState
+        data class Failed(val restoring: Boolean) : BackupState
+    }
+
+    private val _backupState = kotlinx.coroutines.flow.MutableStateFlow<BackupState>(BackupState.Idle)
+    val backupState: StateFlow<BackupState> = _backupState
+
+    fun dismissBackup() { _backupState.value = BackupState.Idle }
+
+    fun exportBackup(resolver: android.content.ContentResolver, target: android.net.Uri, appVersion: String) {
+        _backupState.value = BackupState.Working
+        viewModelScope.launch {
+            _backupState.value = runCatching {
+                val out = resolver.openOutputStream(target) ?: error("Cannot write")
+                BackupState.Exported(out.use { backup.export(it, appVersion) })
+            }.getOrElse { BackupState.Failed(restoring = false) }
+        }
+    }
+
+    fun restoreBackup(resolver: android.content.ContentResolver, source: android.net.Uri) {
+        _backupState.value = BackupState.Working
+        viewModelScope.launch {
+            _backupState.value = runCatching {
+                val input = resolver.openInputStream(source) ?: error("Cannot read")
+                BackupState.Restored(input.use { backup.restore(it) })
+            }.getOrElse { BackupState.Failed(restoring = true) }
+        }
+    }
 
     fun deleteAllData(onDone: () -> Unit) {
         viewModelScope.launch {

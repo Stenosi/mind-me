@@ -30,7 +30,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.FileDownload
+import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.MenuBook
@@ -80,6 +84,7 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onOpenHowTo: () -> Unit,
     onOpenLanguage: () -> Unit,
+    onOpenCloud: () -> Unit,
     /** True when the phone has a fingerprint or screen lock that the app lock can use. */
     canUseAppLock: () -> Boolean,
     /** Asks the phone to confirm the user, then turns the app lock on or off. */
@@ -90,6 +95,13 @@ fun SettingsScreen(
     val context = LocalContext.current
 
     var showDeleteAll by remember { mutableStateOf(false) }
+    val backupState by viewModel.backupState.collectAsStateWithLifecycle()
+    val exportLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/zip"),
+    ) { uri -> if (uri != null) viewModel.exportBackup(context.contentResolver, uri, BuildConfig.VERSION_NAME) }
+    val restoreLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.OpenDocument(),
+    ) { uri -> if (uri != null) viewModel.restoreBackup(context.contentResolver, uri) }
     var showNoLock by remember { mutableStateOf(false) }
 
     fun toggleAppLock() {
@@ -162,6 +174,30 @@ fun SettingsScreen(
                 )
             }
 
+            SectionLabel(s(R.string.data_and_storage), Modifier.padding(top = 16.dp))
+            SettingsGroup {
+                SettingsRow(
+                    Icons.Outlined.Cloud, s(R.string.cloud_sync), s(R.string.keep_your_library_in_your_google_drive),
+                    trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = c.inkMuted) },
+                    onClick = onOpenCloud,
+                )
+                Divider()
+                SettingsRow(
+                    Icons.Outlined.FileUpload, s(R.string.export_backup), s(R.string.save_everything_to_a_file_you_can_keep),
+                    trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = c.inkMuted) },
+                    onClick = {
+                        val stamp = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+                        exportLauncher.launch("MindMe-backup-$stamp.zip")
+                    },
+                )
+                Divider()
+                SettingsRow(
+                    Icons.Outlined.FileDownload, s(R.string.restore_backup), s(R.string.add_what_a_backup_file_holds_nothing_is),
+                    trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = c.inkMuted) },
+                    onClick = { restoreLauncher.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) },
+                )
+            }
+
             SectionLabel(s(R.string.support), Modifier.padding(top = 16.dp))
             SettingsGroup {
                 SettingsRow(
@@ -189,6 +225,34 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
             )
         }
+    }
+
+    when (val b = backupState) {
+        SettingsViewModel.BackupState.Idle -> Unit
+        SettingsViewModel.BackupState.Working -> NeoDialog(
+            title = s(R.string.working),
+            message = s(R.string.this_can_take_a_moment),
+            onDismiss = {},
+        )
+        is SettingsViewModel.BackupState.Exported -> NeoDialog(
+            title = s(R.string.backup_saved),
+            icon = Icons.Outlined.CheckCircle,
+            iconTint = com.saveforlater.app.ui.theme.NeoPalette.Green,
+            message = s(R.string.backup_counts, b.summary.collections, b.summary.saves, b.summary.files),
+            onDismiss = viewModel::dismissBackup,
+        )
+        is SettingsViewModel.BackupState.Restored -> NeoDialog(
+            title = s(R.string.backup_restored),
+            icon = Icons.Outlined.CheckCircle,
+            iconTint = com.saveforlater.app.ui.theme.NeoPalette.Green,
+            message = s(R.string.restore_counts, b.summary.collections, b.summary.saves, b.summary.updated),
+            onDismiss = viewModel::dismissBackup,
+        )
+        is SettingsViewModel.BackupState.Failed -> NeoDialog(
+            title = s(R.string.something_went_wrong),
+            message = if (b.restoring) s(R.string.not_a_backup_file) else s(R.string.backup_not_saved),
+            onDismiss = viewModel::dismissBackup,
+        )
     }
 
     if (showNoLock) {

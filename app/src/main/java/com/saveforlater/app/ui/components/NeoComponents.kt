@@ -211,6 +211,9 @@ fun NeoButton(
     contentColor: Color = Neo.colors.onAccent,
     shape: Shape = NeoShape,
     enabled: Boolean = true,
+    /** Fill and text colour while disabled; by default a muted grey, but e.g. a red button can stay a pale red. */
+    disabledFill: Color? = null,
+    disabledContentColor: Color? = null,
     contentPadding: PaddingValues = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
     content: @Composable RowScope.() -> Unit,
 ) {
@@ -226,7 +229,7 @@ fun NeoButton(
             modifier = Modifier
                 .offset(shift, shift)
                 .neoSurface(
-                    fill = if (enabled) fill else Neo.colors.surfaceMuted,
+                    fill = if (enabled) fill else (disabledFill ?: Neo.colors.surfaceMuted),
                     shape = shape,
                     shadowOffset = shadow,
                     borderColor = if (enabled) Neo.colors.border else Neo.colors.inkMuted,
@@ -246,7 +249,7 @@ fun NeoButton(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             androidx.compose.runtime.CompositionLocalProvider(
-                androidx.compose.material3.LocalContentColor provides (if (enabled) contentColor else Neo.colors.inkMuted),
+                androidx.compose.material3.LocalContentColor provides (if (enabled) contentColor else (disabledContentColor ?: Neo.colors.inkMuted)),
             ) { content() }
         }
     }
@@ -549,7 +552,7 @@ fun CollectionTile(
                             .background(color)
                             .border(1.5.dp, c.border, RoundedCornerShape(8.dp)),
                         contentAlignment = Alignment.Center,
-                    ) { Icon(icon, null, tint = Color(0xFF111111)) }
+                    ) { Icon(icon, null, tint = com.saveforlater.app.ui.theme.onCollectionColor(color)) }
                     Text(
                         countLabel,
                         style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 0.sp, fontSize = 10.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Normal),

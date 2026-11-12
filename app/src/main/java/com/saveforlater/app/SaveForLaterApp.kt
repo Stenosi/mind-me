@@ -9,6 +9,12 @@ import coil.decode.GifDecoder
 import coil.decode.ImageDecoderDecoder
 import com.saveforlater.app.data.AppDatabase
 import com.saveforlater.app.data.AppPreferences
+import com.saveforlater.app.data.AutoSync
+import com.saveforlater.app.data.Backup
+import com.saveforlater.app.data.DriveApi
+import com.saveforlater.app.data.DriveAuth
+import com.saveforlater.app.data.SyncEngine
+import com.saveforlater.app.data.SyncTracker
 import com.saveforlater.app.data.FileStore
 import com.saveforlater.app.data.MetadataFetcher
 import com.saveforlater.app.data.Repository
@@ -24,7 +30,20 @@ class AppContainer(app: Application) {
     private val database = AppDatabase.build(app)
     val fileStore = FileStore(app)
     val preferences = AppPreferences(app)
-    val repository = Repository(database, MetadataFetcher(), fileStore, appScope, app.getSharedPreferences("maintenance", Context.MODE_PRIVATE))
+    val sync = SyncTracker(app, database)
+    val backup = Backup(app, database, sync)
+    val driveAuth = DriveAuth(app)
+    val driveApi = DriveApi()
+    val syncEngine = SyncEngine(database, fileStore, sync, driveAuth, driveApi, app)
+    val repository = Repository(database, MetadataFetcher(), fileStore, appScope, app.getSharedPreferences("maintenance", Context.MODE_PRIVATE), sync)
+
+    val autoSync = AutoSync(appScope, driveAuth, syncEngine)
+
+    init {
+        sync.onLocalChange = autoSync::changed
+        // Records that existed before changes were tracked get their starting point.
+        appScope.launch { runCatching { sync.baseline() } }
+    }
 }
 
 class SaveForLaterApp : Application(), ImageLoaderFactory {
@@ -45,8 +64,26 @@ class SaveForLaterApp : Application(), ImageLoaderFactory {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
+        // Automatic cloud sync follows whether any screen of the app is visible.
+        registerActivityLifecycleCallbacks(object : android.app.Application.ActivityLifecycleCallbacks {
+            private var started = 0
+            override fun onActivityStarted(activity: android.app.Activity) {
+                if (started++ == 0) container.autoSync.enteredForeground()
+            }
+
+            override fun onActivityStopped(activity: android.app.Activity) {
+                if (--started == 0) container.autoSync.leftForeground()
+            }
+
+            override fun onActivityCreated(activity: android.app.Activity, savedInstanceState: android.os.Bundle?) = Unit
+            override fun onActivityResumed(activity: android.app.Activity) = Unit
+            override fun onActivityPaused(activity: android.app.Activity) = Unit
+            override fun onActivitySaveInstanceState(activity: android.app.Activity, outState: android.os.Bundle) = Unit
+            override fun onActivityDestroyed(activity: android.app.Activity) = Unit
+        })
         container.appScope.launch {
             container.repository.ensureUnsorted()
+            container.repository.migrateCollectionColors()
             container.repository.refreshMissingMetadata()
         }
     }
