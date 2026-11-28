@@ -279,7 +279,7 @@ private fun MenuCard(entry: SearchItem, menu: ItemMenu, modifier: Modifier) {
 private val FieldHeight = 50.dp
 
 @Composable
-private fun SearchBar(query: String, onQueryChange: (String) -> Unit, onCancel: () -> Unit, focus: FocusRequester) {
+internal fun SearchBar(query: String, onQueryChange: (String) -> Unit, onCancel: () -> Unit, focus: FocusRequester) {
     val c = Neo.colors
     val keyboard = LocalSoftwareKeyboardController.current
     Row(
@@ -345,7 +345,7 @@ private fun SearchBar(query: String, onQueryChange: (String) -> Unit, onCancel: 
 // ---------------------------------------------------------------- library card
 
 @Composable
-private fun LibraryCard(state: SearchUiState, onShow: (SearchView) -> Unit, onOverview: () -> Unit) {
+internal fun LibraryCard(state: SearchUiState, onShow: (SearchView) -> Unit, onOverview: () -> Unit) {
     val c = Neo.colors
     val dark = Color(0xFF111111)
     NeoCard(Modifier.fillMaxWidth(), fill = c.accent) {
@@ -599,7 +599,7 @@ private fun androidx.compose.foundation.lazy.grid.LazyGridScope.searchResults(
 // ---------------------------------------------------------------- small pieces
 
 @Composable
-private fun SectionTitle(icon: ImageVector, text: String) {
+internal fun SectionTitle(icon: ImageVector, text: String) {
     val c = Neo.colors
     Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Icon(icon, null, tint = c.ink, modifier = Modifier.size(26.dp))
@@ -621,7 +621,7 @@ private fun EmptyState(icon: ImageVector, text: String, big: Boolean = false) {
 }
 
 @Composable
-private fun FilterPills(state: SearchUiState, onPick: (SaveFilter) -> Unit) {
+internal fun FilterPills(state: SearchUiState, onPick: (SaveFilter) -> Unit) {
     val c = Neo.colors
     val items = listOf(
         Triple(SaveFilter.ALL, null as ImageVector?, s(R.string.all)),

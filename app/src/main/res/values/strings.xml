@@ -194,7 +194,6 @@
     <string name="tap_the_pin_on_a_save_or_turn_on_pin_w">Pin a save from the quick menu, or open it and tap the pin at the top right.</string>
     <string name="open_a_save_to_clear_its_new_badge">Open a save to clear its NEW badge.</string>
     <string name="use_the_sort_option_in_the_collection">Use the sort option in the collection menu to change the order.</string>
-    <string name="done">Done</string>
     <string name="share_with">Share with</string>
     <string name="messages">Messages</string>
     <string name="this_app">This app</string>
@@ -400,4 +399,22 @@
         <item quantity="one">%d selected</item>
         <item quantity="other">%d selected</item>
     </plurals>
+    <string name="search_guide_fields">Search also looks at web addresses, descriptions, notes, sites, authors and tags. Capitals and accents don\'t matter.</string>
+    <string name="demo_trips">Trips</string>
+    <string name="demo_tag_trip">trip</string>
+    <string name="demo_search_word">trip</string>
+    <string name="demo_save_playlist">Road trip playlist</string>
+    <string name="backup_guide_file">A backup is a single file with everything: collections, saves, tags, notes and files. Keep it safe or copy it to another device.</string>
+    <string name="backup_guide_adds">Restoring only adds and never deletes. A save you already have changes only if the file holds a newer version.</string>
+    <string name="demo_downloads">Downloads</string>
+    <string name="demo_computer">Computer</string>
+    <string name="demo_cloud">Cloud</string>
+    <string name="demo_new_phone">New phone</string>
+    <string name="cloud_guide_privacy">Your data lives in a hidden folder of your own Google Drive that only Mind Me can open. The rest of your Drive is never read.</string>
+    <string name="cloud_guide_auto">It syncs by itself: when you open the app, after a change and every 5 minutes. Deletions reach your other devices too.</string>
+    <string name="demo_choose_account">Choose an account</string>
+    <string name="demo_allow">Allow</string>
+    <string name="demo_your_drive">Your Drive</string>
+    <string name="demo_this_phone">This phone</string>
+    <string name="demo_other_devices">Other devices</string>
 </resources>

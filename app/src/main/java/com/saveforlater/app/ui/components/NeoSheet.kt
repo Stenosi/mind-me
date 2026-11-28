@@ -26,6 +26,8 @@ import kotlinx.coroutines.launch
 fun NeoBottomSheet(
     onDismiss: () -> Unit,
     skipPartiallyExpanded: Boolean = true,
+    /** Applied to the sheet itself, e.g. to keep a tall one below the status bar. */
+    modifier: Modifier = Modifier,
     content: @Composable (close: () -> Unit) -> Unit,
 ) {
     val c = Neo.colors
@@ -38,6 +40,7 @@ fun NeoBottomSheet(
     }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
+        modifier = modifier,
         sheetState = sheetState,
         containerColor = c.surface,
         shape = NeoShapeSheet,

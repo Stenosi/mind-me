@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -50,7 +51,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.saveforlater.app.ui.components.NeoButton
 import com.saveforlater.app.ui.components.NeoCard
 import com.saveforlater.app.ui.components.NeoIconButton
 import com.saveforlater.app.ui.components.NeoBottomSheet
@@ -143,11 +143,9 @@ private fun guides() = listOf(
         title = s(R.string.search_guide_title),
         summary = s(R.string.search_guide_summary),
         intro = s(R.string.search_guide_intro),
+        animation = { SearchAnimation() },
         steps = listOf(
-            s(R.string.search_guide_step1),
-            s(R.string.search_guide_step2),
-            s(R.string.search_guide_step3),
-            s(R.string.search_guide_step4),
+            s(R.string.search_guide_fields),
         ),
     ),
     Guide(
@@ -167,11 +165,10 @@ private fun guides() = listOf(
         title = s(R.string.backup_guide_title),
         summary = s(R.string.backup_guide_summary),
         intro = s(R.string.backup_guide_intro),
+        animation = { BackupAnimation() },
         steps = listOf(
-            s(R.string.backup_guide_step1),
-            s(R.string.backup_guide_step2),
-            s(R.string.backup_guide_step3),
-            s(R.string.backup_guide_step4),
+            s(R.string.backup_guide_file),
+            s(R.string.backup_guide_adds),
         ),
     ),
     Guide(
@@ -180,12 +177,10 @@ private fun guides() = listOf(
         title = s(R.string.cloud_guide_title),
         summary = s(R.string.cloud_guide_summary),
         intro = s(R.string.cloud_guide_intro),
+        animation = { DriveSyncAnimation() },
         steps = listOf(
-            s(R.string.cloud_guide_step1),
-            s(R.string.cloud_guide_step2),
-            s(R.string.cloud_guide_step3),
-            s(R.string.cloud_guide_step4),
-            s(R.string.cloud_guide_step5),
+            s(R.string.cloud_guide_privacy),
+            s(R.string.cloud_guide_auto),
         ),
     ),
 )
@@ -259,7 +254,8 @@ private fun GuideCard(guide: Guide, onClick: () -> Unit) {
 @Composable
 private fun GuideSheet(guide: Guide, onDismiss: () -> Unit) {
     val c = Neo.colors
-    NeoBottomSheet(onDismiss = onDismiss) { close ->
+    // Tall guides stop below the status bar, so the title and the close button stay clear of it.
+    NeoBottomSheet(onDismiss = onDismiss, modifier = Modifier.statusBarsPadding()) { close ->
         Column(
             Modifier
                 .verticalScroll(rememberScrollState())
@@ -286,9 +282,6 @@ private fun GuideSheet(guide: Guide, onDismiss: () -> Unit) {
                     Text("${index + 1}", style = MaterialTheme.typography.headlineMedium, color = c.ink)
                     Text(step, style = MaterialTheme.typography.titleMedium, color = c.ink, modifier = Modifier.weight(1f))
                 }
-            }
-            NeoButton(onClick = close, fill = c.surface, contentColor = c.ink, modifier = Modifier.fillMaxWidth()) {
-                Text(s(R.string.done), style = MaterialTheme.typography.labelLarge)
             }
         }
     }

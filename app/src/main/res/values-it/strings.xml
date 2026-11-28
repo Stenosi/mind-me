@@ -193,7 +193,6 @@
     <string name="tap_the_pin_on_a_save_or_turn_on_pin_w">Fissa un salvataggio dal menu rapido, oppure aprilo e tocca la puntina in alto a destra.</string>
     <string name="open_a_save_to_clear_its_new_badge">Apri un salvataggio per togliere il badge NUOVO.</string>
     <string name="use_the_sort_option_in_the_collection">Usa l\'opzione di ordinamento nel menu della collezione per cambiare l\'ordine.</string>
-    <string name="done">Fatto</string>
     <string name="share_with">Condividi con</string>
     <string name="messages">Messaggi</string>
     <string name="this_app">Questa app</string>
@@ -399,4 +398,22 @@
         <item quantity="one">%d selezionato</item>
         <item quantity="other">%d selezionati</item>
     </plurals>
+    <string name="search_guide_fields">La ricerca guarda anche indirizzi, descrizioni, note, siti, autori e tag. Maiuscole e accenti non contano.</string>
+    <string name="demo_trips">Viaggi</string>
+    <string name="demo_tag_trip">viaggio</string>
+    <string name="demo_search_word">viag</string>
+    <string name="demo_save_playlist">Playlist da viaggio</string>
+    <string name="backup_guide_file">Il backup è un unico file con tutto: collezioni, salvataggi, tag, note e file. Conservalo al sicuro o copialo su un altro dispositivo.</string>
+    <string name="backup_guide_adds">Il ripristino aggiunge soltanto, senza cancellare nulla. Un salvataggio già presente cambia solo se nel file ce n\'è una versione più recente.</string>
+    <string name="demo_downloads">Download</string>
+    <string name="demo_computer">Computer</string>
+    <string name="demo_cloud">Cloud</string>
+    <string name="demo_new_phone">Nuovo telefono</string>
+    <string name="cloud_guide_privacy">I tuoi dati stanno in una cartella nascosta del tuo Google Drive, che solo Mind Me può aprire. Il resto del Drive non viene letto.</string>
+    <string name="cloud_guide_auto">Si sincronizza da solo: all\'apertura, dopo una modifica e ogni 5 minuti. Anche le eliminazioni arrivano sugli altri dispositivi.</string>
+    <string name="demo_choose_account">Scegli un account</string>
+    <string name="demo_allow">Consenti</string>
+    <string name="demo_your_drive">Il tuo Drive</string>
+    <string name="demo_this_phone">Questo telefono</string>
+    <string name="demo_other_devices">Altri dispositivi</string>
 </resources>
