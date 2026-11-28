@@ -29,6 +29,8 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -205,6 +207,12 @@ fun HomeScreen(viewModel: HomeViewModel, onOpenCollection: (String) -> Unit, onO
             Box(Modifier.animateItem(placementSpec = com.saveforlater.app.ui.components.ReorderSpec)) {
             RadialMenu(
                 actions = buildList {
+                    add(
+                        RadialAction(
+                            if (col.isPinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
+                            if (col.isPinned) s(R.string.unpin) else s(R.string.pin),
+                        ) { viewModel.toggleCollectionPin(col) },
+                    )
                     if (!col.isSystem) add(RadialAction(Icons.Outlined.Edit, s(R.string.edit)) { editTarget = col })
                     if (!veiled) add(
                         RadialAction(Icons.Outlined.Share, s(R.string.share)) {
@@ -222,6 +230,7 @@ fun HomeScreen(viewModel: HomeViewModel, onOpenCollection: (String) -> Unit, onO
                         color = Color(col.color),
                         icon = IconCatalog.get(col.icon),
                         isNew = entry.pendingCount > 0 && !veiled,
+isPinned = col.isPinned,
                         modifier = Modifier.fillMaxSize(),
                     )
                 },
@@ -232,6 +241,7 @@ fun HomeScreen(viewModel: HomeViewModel, onOpenCollection: (String) -> Unit, onO
                     color = Color(col.color),
                     icon = IconCatalog.get(col.icon),
                     isNew = entry.pendingCount > 0 && !veiled,
+isPinned = col.isPinned,
                     modifier = card,
                     contentModifier = gesture,
                     onClick = { onOpenCollection(col.id) },

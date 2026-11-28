@@ -68,6 +68,9 @@ interface CollectionDao {
     )
     fun observeAllByRecentChange(): Flow<List<CollectionEntity>>
 
+    @Query("UPDATE collections SET is_pinned = :pinned, updated_at = :now WHERE id = :id")
+    suspend fun setPinned(id: String, pinned: Boolean, now: Long)
+
     @Query("UPDATE collections SET name = :name WHERE id = :id AND is_system = 1")
     suspend fun renameSystem(id: String, name: String)
 

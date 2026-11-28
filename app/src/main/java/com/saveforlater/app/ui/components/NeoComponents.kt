@@ -80,6 +80,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.window.Dialog
@@ -515,6 +516,7 @@ fun CollectionTile(
     icon: ImageVector,
     modifier: Modifier = Modifier,
     isNew: Boolean = false,
+    isPinned: Boolean = false,
     onClick: () -> Unit = {},
     onLongClick: (() -> Unit)? = null,
     contentModifier: Modifier = Modifier,
@@ -572,7 +574,18 @@ fun CollectionTile(
                 )
             }
             // The NEW badge sits in the corner so the count of saves keeps the room beside the icon.
-            if (isNew) NeoChip(s(R.string.new_badge), modifier = Modifier.align(Alignment.TopEnd).padding(8.dp))
+            if (isNew || isPinned) {
+                Row(
+                    Modifier.align(Alignment.TopEnd).padding(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (isNew) NeoChip(s(R.string.new_badge))
+                    if (isPinned) {
+                        Icon(Icons.Filled.PushPin, s(R.string.pinned), tint = c.ink, modifier = Modifier.size(16.dp))
+                    }
+                }
+            }
             }
         }
     }

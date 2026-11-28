@@ -64,11 +64,6 @@ class ItemViewModel(
         viewModelScope.launch { repository.markReviewed(itemId) }
     }
 
-    /** Re-reads title, description and preview from the page, replacing the stored title. */
-    fun refresh() {
-        viewModelScope.launch { repository.refreshMetadata(itemId, force = true) }
-    }
-
     fun fileUri(path: String) = repository.fileUri(path)
 
     fun togglePin() {

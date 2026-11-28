@@ -168,7 +168,7 @@ private val QUOTES = charArrayOf('"', '“', '”')
 /**
  * The title as shown on screen. Instagram titles its posts "NAME on Instagram: "caption"", which repeats the site
  * and the author (both are shown next to the title anyway), so only the caption is shown. The stored title is not
- * changed, so Refresh and search still see the original.
+ * changed, so search still sees the original.
  */
 fun ItemEntity.displayTitle(): String {
     val raw = title.ifBlank { url.orEmpty() }

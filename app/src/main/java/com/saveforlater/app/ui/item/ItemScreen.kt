@@ -121,7 +121,6 @@ import com.saveforlater.app.data.Repository
 import coil.compose.AsyncImage
 import androidx.compose.ui.layout.ContentScale
 import com.saveforlater.app.ui.components.PlayBadge
-import androidx.compose.material.icons.filled.Refresh
 import com.saveforlater.app.data.TagEntity
 import com.saveforlater.app.ui.components.TextPromptDialog
 import com.saveforlater.app.ui.components.NeoButton
@@ -320,8 +319,6 @@ fun ItemScreen(viewModel: ItemViewModel, onBack: () -> Unit) {
                 ActionRow(
                     onShare = { shareItem(context, viewModel, item) },
                     onMove = { showMove = true },
-                    // A saved text keeps the address of its page, but "Refresh" is for links.
-                    onRefresh = if (item.url != null && item.kind != ItemKind.TEXT) viewModel::refresh else null,
                     onDelete = { showDelete = true },
                 )
 
@@ -473,7 +470,7 @@ private fun shareItem(context: android.content.Context, viewModel: ItemViewModel
 }
 
 @Composable
-private fun CollectionChip(collection: CollectionEntity) {
+internal fun CollectionChip(collection: CollectionEntity) {
     val c = Neo.colors
     Row(
         Modifier
@@ -488,7 +485,7 @@ private fun CollectionChip(collection: CollectionEntity) {
 }
 
 @Composable
-private fun ActionRow(onShare: () -> Unit, onMove: () -> Unit, onRefresh: (() -> Unit)?, onDelete: () -> Unit) {
+internal fun ActionRow(onShare: () -> Unit, onMove: () -> Unit, onDelete: () -> Unit) {
     val c = Neo.colors
     NeoCard(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
@@ -496,10 +493,6 @@ private fun ActionRow(onShare: () -> Unit, onMove: () -> Unit, onRefresh: (() ->
             Box(Modifier.divider().background(c.border))
             ActionCell(s(R.string.move), Icons.AutoMirrored.Outlined.DriveFileMove, c.ink, onMove, Modifier.weight(1f))
             Box(Modifier.divider().background(c.border))
-            if (onRefresh != null) {
-                ActionCell(s(R.string.refresh), Icons.Filled.Refresh, c.ink, onRefresh, Modifier.weight(1f))
-                Box(Modifier.divider().background(c.border))
-            }
             ActionCell(s(R.string.delete), Icons.Outlined.Delete, c.danger, onDelete, Modifier.weight(1f))
         }
     }
@@ -520,7 +513,7 @@ private fun ActionCell(label: String, icon: androidx.compose.ui.graphics.vector.
 }
 
 @Composable
-private fun AddTagChip(onClick: () -> Unit) {
+internal fun AddTagChip(onClick: () -> Unit) {
     val c = Neo.colors
     Row(
         Modifier

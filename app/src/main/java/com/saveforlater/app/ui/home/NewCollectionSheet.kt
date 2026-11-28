@@ -235,7 +235,7 @@ private fun LockedWhen(locked: Boolean, content: @Composable () -> Unit) {
 
 /** Square selectable tile used for both the colour and icon pickers. */
 @Composable
-private fun Swatch(
+internal fun Swatch(
     fill: Color,
     selected: Boolean,
     modifier: Modifier = Modifier,

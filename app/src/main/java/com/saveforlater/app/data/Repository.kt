@@ -174,10 +174,10 @@ class Repository(
     }
 
     /**
-     * Fetches page metadata for a link. A title the user edited is kept unless [force] is set
-     * (the Refresh button); an empty result never erases what is already stored.
+     * Fetches page metadata for a link. A title the user edited is kept, and an empty result never erases what is
+     * already stored.
      */
-    suspend fun refreshMetadata(id: String, force: Boolean = false): Boolean {
+    suspend fun refreshMetadata(id: String): Boolean {
         val item = db.items().get(id) ?: return false
         val url = item.url ?: return false
         val found = metadata.fetch(url) ?: return false
@@ -187,11 +187,11 @@ class Repository(
         val titleIsPlaceholder = !isText && (item.title.isBlank() || item.title == url || MetadataFetcher.isGenericTitle(item.title))
         // The picture is saved on the phone: sites often hand out addresses that expire.
         val localPreview = found.imageUrl
-            ?.takeIf { force || item.thumbnailLocal == null || item.thumbnailUrl != found.imageUrl }
+            ?.takeIf { item.thumbnailLocal == null || item.thumbnailUrl != found.imageUrl }
             ?.let { files.downloadPreview(id, it) }
         db.items().update(
             item.copy(
-                title = if (titleIsPlaceholder || (force && !isText)) found.title ?: item.title else item.title,
+                title = if (titleIsPlaceholder) found.title ?: item.title else item.title,
                 description = if (isText) item.description else found.description ?: item.description,
                 thumbnailUrl = found.imageUrl ?: item.thumbnailUrl,
                 thumbnailLocal = localPreview ?: item.thumbnailLocal,
@@ -322,6 +322,12 @@ class Repository(
     suspend fun moveItem(id: String, collectionId: String) {
         db.items().move(id, collectionId, System.currentTimeMillis())
         sync.touch(SyncTracker.ITEM, id, listOf("collectionId"))
+    }
+
+    /** Pinned collections stay at the top of the home screen, whatever the sort order. */
+    suspend fun setCollectionPinned(id: String, pinned: Boolean) {
+        db.collections().setPinned(id, pinned, System.currentTimeMillis())
+        sync.touch(SyncTracker.COLLECTION, id, listOf("isPinned"))
     }
 
     suspend fun setPinned(id: String, pinned: Boolean) {

@@ -57,8 +57,13 @@ class HomeViewModel(private val repository: Repository, private val preferences:
             CollectionSort.NAME -> visible.sortedBy { it.collection.name.lowercase() }
             CollectionSort.RECENT -> visible.sortedByDescending { it.lastSavedAt ?: it.collection.createdAt }
         }
-        HomeUiState(collections = ordered, sort = sortMode, loaded = true)
+        // Pinned collections first; inside each group the chosen order stays (the sort is stable).
+        HomeUiState(collections = ordered.sortedByDescending { it.collection.isPinned }, sort = sortMode, loaded = true)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState(sort = sort.value))
+
+    fun toggleCollectionPin(collection: com.saveforlater.app.data.CollectionEntity) {
+        viewModelScope.launch { repository.setCollectionPinned(collection.id, !collection.isPinned) }
+    }
 
     fun setSort(mode: CollectionSort) {
         preferences.homeSort = mode.name

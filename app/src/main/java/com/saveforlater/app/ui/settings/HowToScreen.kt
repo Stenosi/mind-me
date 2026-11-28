@@ -69,6 +69,8 @@ private data class Guide(
     val steps: List<String>,
     /** Show the drawn "Share with" menu under the steps. */
     val shareMenu: Boolean = false,
+    /** An animated illustration shown in place of the introduction text. */
+    val animation: (@Composable () -> Unit)? = null,
 )
 
 private fun guides() = listOf(
@@ -106,11 +108,9 @@ private fun guides() = listOf(
         title = s(R.string.create_and_use_collections),
         summary = s(R.string.group_saves_by_topic_trip_or_project),
         intro = s(R.string.collections_work_like_folders_with_the),
+        animation = { CreateCollectionAnimation() },
         steps = listOf(
-            s(R.string.on_the_home_screen_tap_the_new_folder),
-            s(R.string.type_a_name_choose_a_colour_and_an_ico),
             s(R.string.press_and_hold_a_collection_to_rename),
-            s(R.string.open_a_save_and_tap_move_to_send_it_to),
         ),
     ),
     Guide(
@@ -119,10 +119,8 @@ private fun guides() = listOf(
         title = s(R.string.add_tags_and_notes),
         summary = s(R.string.find_things_again_with_your_own_words),
         intro = s(R.string.tags_are_shared_across_all_your_saves),
+        animation = { TagsNotesAnimation() },
         steps = listOf(
-            s(R.string.open_a_save),
-            s(R.string.under_tags_tap_add_and_pick_an_existin),
-            s(R.string.write_anything_you_want_to_remember_in),
             s(R.string.tap_the_cross_on_a_tag_to_remove_it_fr),
             s(R.string.to_delete_a_tag_from_every_save_press),
         ),
@@ -133,10 +131,9 @@ private fun guides() = listOf(
         title = s(R.string.pin_and_review_new_saves),
         summary = s(R.string.keep_important_items_first),
         intro = s(R.string.new_saves_carry_a_new_badge_until_you),
+        animation = { PinSaveAnimation() },
         steps = listOf(
             s(R.string.tap_the_pin_on_a_save_or_turn_on_pin_w),
-            s(R.string.open_a_save_to_clear_its_new_badge),
-            s(R.string.use_the_sort_option_in_the_collection),
         ),
     ),
     Guide(
@@ -145,10 +142,8 @@ private fun guides() = listOf(
         title = s(R.string.private_guide_title),
         summary = s(R.string.private_guide_summary),
         intro = s(R.string.private_guide_intro),
+        animation = { PrivateCollectionAnimation() },
         steps = listOf(
-            s(R.string.private_guide_step1),
-            s(R.string.private_guide_step2),
-            s(R.string.private_guide_step3),
             s(R.string.private_guide_step4),
         ),
     ),
@@ -171,11 +166,8 @@ private fun guides() = listOf(
         title = s(R.string.quick_menu_with_a_long_press),
         summary = s(R.string.edit_share_pin_or_delete_without_openi),
         intro = s(R.string.press_and_hold_a_collection_or_a_save),
+        animation = { QuickMenuAnimation() },
         steps = listOf(
-            s(R.string.press_and_hold_a_collection_on_the_hom),
-            s(R.string.press_and_hold_a_save_inside_a_collect),
-            s(R.string.keep_your_finger_down_and_slide_onto_a),
-            s(R.string.lift_your_finger_away_from_the_buttons),
             s(R.string.while_you_are_choosing_several_saves_t),
         ),
     ),
@@ -290,7 +282,9 @@ private fun GuideSheet(guide: Guide, onDismiss: () -> Unit) {
                 Text(guide.title, style = MaterialTheme.typography.headlineMedium, color = c.ink, modifier = Modifier.weight(1f))
                 NeoIconButton(Icons.Filled.Close, s(R.string.close), onClick = close)
             }
-            Text(guide.intro, style = MaterialTheme.typography.bodyLarge, color = c.inkMuted)
+            val animation = guide.animation
+            if (animation != null) animation()
+            else Text(guide.intro, style = MaterialTheme.typography.bodyLarge, color = c.inkMuted)
             guide.steps.forEachIndexed { index, step ->
                 Row(
                     Modifier

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guida: menu rapido (prototipo)</title>
+<!-- Prototipo di riferimento delle animazioni delle guide How To. Regole in ../GUIDE-ANIMAZIONI.md.
+     Le icone qui sono Tabler (solo per il prototipo); nell'app si usano le icone Material dell'app vera. -->
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+body{margin:0;padding:24px;background:#eee;font-family:Sora,system-ui,sans-serif}
+.wr{width:330px;margin:0 auto}
+.fr{position:relative;width:330px;height:690px;border:3px solid #111;border-radius:30px;overflow:hidden;background:#f9f9f9;box-sizing:content-box}
+.st{position:absolute;left:0;top:0;width:411px;height:860px;transform:scale(.803);transform-origin:0 0;color:#111}
+.cam{position:absolute;inset:0;transform-origin:0 0;transition:transform .8s cubic-bezier(.3,.7,.3,1)}
+.st *{box-sizing:border-box}
+.ib{position:absolute;top:53px;width:52px;height:52px;background:#fff;border:2.5px solid #111;border-radius:14px;box-shadow:4px 4px 0 #111;display:flex;align-items:center;justify-content:center;font-size:24px}
+.h1{position:absolute;left:21px;top:122px;font-size:44px;line-height:56px;font-weight:800;letter-spacing:-.5px}
+.fld{position:absolute;left:21px;top:258px;width:288px;height:55px;background:#fff;border:2.5px solid #111;border-radius:18px;box-shadow:4px 4px 0 #111;display:flex;align-items:center;padding:0 14px;gap:12px;font-size:15px;color:#5f5f66}
+.plus{position:absolute;left:331px;top:258px;width:55px;height:55px;background:#ffd166;border:2.5px solid #111;border-radius:18px;box-shadow:4px 4px 0 #111;display:flex;align-items:center;justify-content:center;font-size:26px}
+.mc{position:absolute;left:21px;top:343px;font-size:22px;font-weight:700;line-height:34px}
+.rc{position:absolute;right:21px;top:343px;font-size:16px;font-weight:700;line-height:34px}
+.tl{position:absolute;left:0;top:0;width:170px;height:136px;transition:transform .55s cubic-bezier(.3,.8,.3,1)}
+.tab{position:absolute;left:16px;top:0;width:104px;height:40px;border:2.5px solid #111;border-bottom:0;border-radius:14px 14px 0 0}
+.cd{position:absolute;left:0;top:20px;width:166px;height:116px;background:#fff;border:2.5px solid #111;border-radius:18px;box-shadow:4px 4px 0 #111;transition:transform .12s,box-shadow .12s}
+.cd.pr{transform:translate(2px,2px);box-shadow:1px 1px 0 #111}
+.ico{position:absolute;left:9.5px;top:9.5px;width:44px;height:44px;border:1.5px solid #111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:24px}
+.cnt{position:absolute;left:58px;top:24px;font-size:10px;color:#5f5f66}
+.nm{position:absolute;left:9.5px;bottom:9px;font-size:17px;font-weight:700}
+.tg{position:absolute;right:5px;top:5px;display:flex;align-items:center;gap:4px}
+.nw{background:#ffd166;border-radius:9px;padding:3px 8px;font-size:10px;font-weight:800;letter-spacing:.6px}
+.pn{font-size:16px;display:none}
+.tl.pinned .pn{display:block}
+.dim{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .22s;z-index:5;pointer-events:none}
+.cl{z-index:6;transform-origin:83px 78px;transition:transform .6s cubic-bezier(.34,1.8,.5,1)}
+.bb{position:absolute;width:56px;height:56px;background:#fff;border:2px solid #111;border-radius:50%;box-shadow:3px 3px 0 #111;display:flex;align-items:center;justify-content:center;font-size:26px;z-index:7;transition:transform .5s cubic-bezier(.34,1.7,.5,1),background .15s,opacity .2s}
+.lb{position:absolute;z-index:8;font-size:38px;font-weight:800;color:#fff;text-shadow:0 4px 10px rgba(0,0,0,.5);line-height:52px;opacity:0;transition:opacity .15s}
+.fg{position:absolute;left:0;top:0;z-index:10;pointer-events:none;opacity:0;transition:transform .8s cubic-bezier(.45,.05,.3,1),opacity .3s}
+.fg svg{position:absolute;left:-39px;top:-12px;overflow:visible;transform-origin:39px 12px;transform:rotate(-20deg);transition:transform .15s,filter .15s;filter:drop-shadow(0 10px 8px rgba(0,0,0,.35))}
+.fg.dn svg{transform:rotate(-20deg) scale(.93);filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+.tc{position:absolute;left:-26px;top:-26px;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.4);border:2px solid rgba(17,17,17,.55);transform:scale(0);transition:transform .15s}
+.fg.dn .tc{transform:scale(1)}
+.cap{margin:12px 0 4px;text-align:center;font-size:14px;height:22px}
+.ctl{display:flex;gap:10px;justify-content:center;align-items:center;font-size:13px}
+</style></head><body>
+<div class="wr">
+ <div class="fr"><div class="st" id="st"><div class="cam" id="cam">
+  <div class="ib" style="left:21px"><i class="ti ti-settings"></i></div>
+  <div class="ib" style="left:278px"><i class="ti ti-folder-plus"></i></div>
+  <div class="ib" style="left:337px"><i class="ti ti-search"></i></div>
+  <div class="h1">Save now.<br>Find anytime.</div>
+  <div class="fld"><b style="color:#111;font-size:20px">#</b>Paste link to quick save<i class="ti ti-clipboard" style="margin-left:auto;color:#111;font-size:24px"></i></div>
+  <div class="plus"><i class="ti ti-plus"></i></div>
+  <div class="mc">My Collections</div><div class="rc">Recent &#9662;</div>
+  <div id="tiles"></div>
+  <div class="dim" id="dim"></div>
+  <div class="fg" id="fg"><div class="tc" id="tc"></div><svg width="78" height="170" viewBox="0 0 78 170"><path d="M8 156Q8 170 22 170H56Q70 170 70 156V46C70 18 56 6 39 6S8 18 8 46Z" fill="#fff" stroke="#111" stroke-width="2.5"/><path d="M24 28c0-8 7-13 15-13s15 5 15 13v12c0 3-3 5-6 5H30c-3 0-6-2-6-5Z" fill="#f1f1f3" stroke="#111" stroke-width="1.8"/><path d="M24 108q15 5 30 0" fill="none" stroke="#111" stroke-width="1.5" stroke-linecap="round" opacity=".35"/></svg></div>
+ </div></div></div>
+ <p class="cap" id="cap"></p>
+ <div class="ctl"><button id="go">Riavvia</button><label><input type="checkbox" id="zm" checked> Zoom che segue il dito</label><label><input type="checkbox" id="lp" checked> Loop</label></div>
+</div>
+<script>
+var $=function(i){return document.getElementById(i)};
+var T=[{n:'Libri',c:'#d3bcff',i:'book',k:12,d:1,w:1},{n:'Viaggi',c:'#ff7a1a',i:'plane',k:8,d:1,w:0},{n:'Ricette',c:'#ffe79a',i:'tools-kitchen-2',k:17,d:1,w:1},{n:'Sport',c:'#5dba40',i:'ball-football',k:5,d:1,w:0},{n:'Film',c:'#00c9a7',i:'movie',k:31,d:1,w:1},{n:'Idee',c:'#8e1b34',i:'bulb',k:22,d:0,w:0}];
+var order,els=[],timers=[];
+function at(ms,f){timers.push(setTimeout(f,ms))}
+function pos(s){return{x:s%2?214:21,y:398+150*Math.floor(s/2)}}
+function mk(t){var e=document.createElement('div');e.className='tl';var ic=t.d?'#111':'#fff';
+ e.innerHTML='<div class="tab" style="background:'+t.c+'"></div><div class="cd"><div class="ico" style="background:'+t.c+';color:'+ic+'"><i class="ti ti-'+t.i+'"></i></div><div class="cnt">'+t.k+' saves</div><div class="tg">'+(t.w?'<span class="nw">NEW</span>':'')+'<i class="ti ti-pin pn"></i></div><div class="nm">'+t.n+'</div></div>';return e}
+function layout(){els.forEach(function(e,i){var p=pos(order.indexOf(i));e.style.transform='translate('+p.x+'px,'+p.y+'px)'})}
+function build(){var h=$('tiles');h.innerHTML='';els=T.map(function(t){var e=mk(t);h.appendChild(e);return e});order=[0,1,2,3,4,5];layout()}
+function cam(z,fx,fy){var tx=0,ty=0;if(z>1){tx=Math.min(0,Math.max(411*(1-z),205-z*fx));ty=Math.min(0,Math.max(860*(1-z),430-z*fy))}$('cam').style.transform='translate('+tx+'px,'+ty+'px) scale('+z+')'}
+function fing(x,y,o){$('fg').style.transform='translate('+x+'px,'+y+'px)';$('fg').style.opacity=o}
+function cap(s){$('cap').textContent=s}
+var clone,bubs=[],lab;
+function clean(){timers.forEach(clearTimeout);timers=[];[clone,lab].concat(bubs).forEach(function(e){if(e&&e.parentNode)e.parentNode.removeChild(e)});bubs=[];clone=lab=null;
+ $('dim').style.opacity=0;$('fg').classList.remove('dn');$('fg').style.transition='none';fing(380,900,0);$('fg').offsetWidth;$('fg').style.transition=''}
+function run(){
+ clean();build();cam(1,205,430);
+ var g=2,tl=pos(order.indexOf(g)),cx=tl.x+83,cy=tl.y+78,zoom=$('zm').checked?1.35:1;
+ var touch={x:cx-30,y:cy+14};var icons=['pin','pencil','share','trash'];
+ var spots=[0,1,2,3].map(function(i){var p=(i-1.5)*44*Math.PI/180;return{x:cx+Math.cos(p)*112,y:cy+Math.sin(p)*112}});
+ cap('Tieni premuto sulla collezione');
+ at(100,function(){fing(360,780,1)});
+ at(250,function(){fing(touch.x,touch.y,1)});
+ at(1150,function(){$('fg').classList.add('dn');els[g].querySelector('.cd').classList.add('pr');cam(zoom,touch.x,touch.y)});
+ at(1410,function(){
+  cap('Senza alzare il dito, scivola su un\'opzione');
+  els[g].style.opacity=0;
+  clone=els[g].cloneNode(true);clone.classList.add('cl');clone.style.opacity=1;clone.style.transition='none';
+  clone.querySelector('.cd').classList.remove('pr');
+  clone.style.transform='translate('+tl.x+'px,'+tl.y+'px)';$('cam').insertBefore(clone,$('fg'));clone.offsetWidth;
+  clone.style.transition='';clone.style.transform='translate('+tl.x+'px,'+tl.y+'px) scale(1.05) rotate(2.5deg)';
+  $('dim').style.opacity=.62;
+  spots.forEach(function(s,i){var b=document.createElement('div');b.className='bb';b.style.left=(s.x-28)+'px';b.style.top=(s.y-28)+'px';b.innerHTML='<i class="ti ti-'+icons[i]+'"></i>';
+   b.style.transition='none';b.style.transform='translate('+(cx-s.x)+'px,'+(cy-s.y)+'px) scale(0)';$('cam').insertBefore(b,$('fg'));bubs.push(b);b.offsetWidth;
+   b.style.transition='';b.style.transitionDelay=(i*35)+'ms,0s,0s';b.style.transform='translate(0,0) scale(1)'});
+  lab=document.createElement('div');lab.className='lb';lab.textContent='PIN';lab.style.left=(spots[0].x+38)+'px';lab.style.top=(spots[0].y-26)+'px';$('cam').insertBefore(lab,$('fg'));
+ });
+ at(2500,function(){fing(spots[0].x,spots[0].y,1);cam(zoom,spots[0].x,spots[0].y)});
+ at(3300,function(){bubs[0].style.transitionDelay='0s';bubs[0].style.transform='translate(0,0) scale(1.25)';bubs[0].style.background='#ffd166';lab.style.opacity=1;cap('Il nome compare accanto al bottone')});
+ at(4300,function(){cap('Solleva il dito: la scelta parte');$('fg').classList.remove('dn');fing(spots[0].x+10,spots[0].y+60,0);cam(1,205,430);
+  bubs[0].style.transform='translate(0,0) scale(1.35)';bubs.slice(1).forEach(function(b){b.style.opacity=.4})});
+ at(4460,function(){lab.style.opacity=0;$('dim').style.opacity=0;
+  bubs.slice().reverse().forEach(function(b,k){b.style.transitionDelay=(k*30)+'ms,0s,0s';b.style.transform='translate('+(cx-parseFloat(b.style.left)-28)+'px,'+(cy-parseFloat(b.style.top)-28)+'px) scale(0)'});
+  clone.style.transform='translate('+tl.x+'px,'+tl.y+'px)'});
+ at(5000,function(){els[g].style.opacity=1;els[g].querySelector('.cd').classList.remove('pr');els[g].classList.add('pinned');
+  [clone,lab].concat(bubs).forEach(function(e){e.parentNode&&e.parentNode.removeChild(e)});bubs=[];
+  order=[2,0,1,3,4,5];layout();cap('Fissata: sale in cima, con la puntina')});
+ at(9000,function(){if($('lp').checked)run()});
+}
+$('go').onclick=run;build();run();
+</script></body></html>
