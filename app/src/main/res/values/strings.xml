@@ -394,4 +394,10 @@
     <string name="demo_tag_hotel">hotel</string>
     <string name="demo_note">Bring the rain jacket</string>
     <string name="share_guide_pin">While saving a link you can also pin it: tap the pin before saving.</string>
+    <string name="files_guide_copy">Files are copied into the app: they stay even if you delete the original. This works with any file, not just photos and videos.</string>
+    <string name="demo_gallery">Gallery</string>
+    <plurals name="demo_selected">
+        <item quantity="one">%d selected</item>
+        <item quantity="other">%d selected</item>
+    </plurals>
 </resources>

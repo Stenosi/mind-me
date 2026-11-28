@@ -393,4 +393,10 @@
     <string name="demo_tag_hotel">hotel</string>
     <string name="demo_note">Porta la giacca a vento</string>
     <string name="share_guide_pin">Mentre salvi un link puoi anche fissarlo: tocca la puntina prima di salvare.</string>
+    <string name="files_guide_copy">I file vengono copiati nell\'app: restano anche se elimini l\'originale. Vale per qualsiasi file, non solo foto e video.</string>
+    <string name="demo_gallery">Galleria</string>
+    <plurals name="demo_selected">
+        <item quantity="one">%d selezionato</item>
+        <item quantity="other">%d selezionati</item>
+    </plurals>
 </resources>

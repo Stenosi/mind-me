@@ -197,7 +197,7 @@ fun ShareSaveAnimation(modifier: Modifier = Modifier) {
                             .graphicsLayer { val t = clock.value; alpha = 0.32f * maxOf(systemUp(t), appUp(t)) }
                             .background(Color.Black),
                     )
-                    SystemShareMenu(clock)
+                    SystemShareMenu(clock, up = ::systemUp, pressedAt = 3350f)
                     SaveSheet(clock)
 
                     // Order from the top: finger, contact circle, page.
@@ -279,16 +279,16 @@ private fun OtherApp() {
 
 /** A generic stand-in for the phone's share menu. */
 @Composable
-private fun SystemShareMenu(clock: State<Float>) {
+internal fun SystemShareMenu(clock: State<Float>, up: (Float) -> Float, pressedAt: Float) {
     val c = Neo.colors
     Box(
         Modifier
             .offset(y = SYSTEM_TOP.dp)
             .size(SH_W.dp, 320.dp)
             .graphicsLayer {
-                val up = systemUp(clock.value)
-                translationY = 320f * (1f - up) * density
-                alpha = if (up > 0f) 1f else 0f
+                val shown = up(clock.value)
+                translationY = 320f * (1f - shown) * density
+                alpha = if (shown > 0f) 1f else 0f
             }
             .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
             .background(c.surfaceMuted),
@@ -305,7 +305,7 @@ private fun SystemShareMenu(clock: State<Float>) {
             modifier = Modifier
                 .graphicsLayer {
                     val t = clock.value
-                    val press = seg(t, 3350f, 150f) - seg(t, 3500f, 150f)
+                    val press = seg(t, pressedAt, 150f) - seg(t, pressedAt + 150f, 150f)
                     scaleX = 1f - 0.1f * press
                     scaleY = 1f - 0.1f * press
                 }
@@ -336,20 +336,24 @@ private fun demoCollection(id: String, name: String, color: Color, icon: String)
     parentId = null, isPinned = false, isPrivate = false, isSystem = false, sortOrder = 0, createdAt = 0, updatedAt = 0,
 )
 
+/** The collections the made-up library of the sharing guides offers. */
+@Composable
+internal fun demoShareCollections(): List<CollectionEntity> = listOf(
+    demoCollection(Repository.UNSORTED_ID, s(R.string.unsorted), NeoPalette.Collection[8], "folder"),
+    demoCollection("travel", s(R.string.demo_travel), NeoPalette.Orange, "plane"),
+    demoCollection("recipes", s(R.string.demo_recipes), NeoPalette.Collection[2], "restaurant"),
+    demoCollection("sport", s(R.string.demo_sport), NeoPalette.Collection[12], "bike"),
+    demoCollection("films", s(R.string.demo_films), NeoPalette.Collection[13], "film"),
+    demoCollection("ideas", s(R.string.demo_ideas), NeoPalette.Collection[18], "idea"),
+)
+
 /** The app's sheet, laid out as the real one: collection picked, link pinned, then saved. */
 @Composable
 private fun SaveSheet(clock: State<Float>) {
     val c = Neo.colors
     val picked by remember { derivedStateOf { clock.value >= 5100f } }
     val pinned by remember { derivedStateOf { clock.value >= 6400f } }
-    val collections = listOf(
-        demoCollection(Repository.UNSORTED_ID, s(R.string.unsorted), NeoPalette.Collection[8], "folder"),
-        demoCollection("travel", s(R.string.demo_travel), NeoPalette.Orange, "plane"),
-        demoCollection("recipes", s(R.string.demo_recipes), NeoPalette.Collection[2], "restaurant"),
-        demoCollection("sport", s(R.string.demo_sport), NeoPalette.Collection[12], "bike"),
-        demoCollection("films", s(R.string.demo_films), NeoPalette.Collection[13], "film"),
-        demoCollection("ideas", s(R.string.demo_ideas), NeoPalette.Collection[18], "idea"),
-    )
+    val collections = demoShareCollections()
     val selected = collections[if (picked) 2 else 0]
     val height = SH_H - APP_TOP + 40f
 

@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -48,7 +47,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -67,8 +65,6 @@ private data class Guide(
     val summary: String,
     val intro: String,
     val steps: List<String>,
-    /** Show the drawn "Share with" menu under the steps. */
-    val shareMenu: Boolean = false,
     /** An animated illustration shown in place of the introduction text. */
     val animation: (@Composable () -> Unit)? = null,
 )
@@ -91,13 +87,10 @@ private fun guides() = listOf(
         title = s(R.string.save_photos_videos_and_files),
         summary = s(R.string.keep_media_and_documents_in_one_place),
         intro = s(R.string.files_you_share_are_copied_into_the_ap),
+        animation = { SaveFilesAnimation() },
         steps = listOf(
-            s(R.string.open_the_gallery_files_or_any_app_that),
-            s(R.string.select_one_or_more_items_and_tap_share),
-            s(R.string.choose_the_app_pick_a_collection_then),
-            s(R.string.open_the_save_later_to_view_it_with_an),
+            s(R.string.files_guide_copy),
         ),
-        shareMenu = true,
     ),
     Guide(
         section = s(R.string.organizing),
@@ -293,60 +286,10 @@ private fun GuideSheet(guide: Guide, onDismiss: () -> Unit) {
                     Text("${index + 1}", style = MaterialTheme.typography.headlineMedium, color = c.ink)
                     Text(step, style = MaterialTheme.typography.titleMedium, color = c.ink, modifier = Modifier.weight(1f))
                 }
-                if (guide.shareMenu && index == 2) ShareMenuIllustration()
             }
             NeoButton(onClick = close, fill = c.surface, contentColor = c.ink, modifier = Modifier.fillMaxWidth()) {
                 Text(s(R.string.done), style = MaterialTheme.typography.labelLarge)
             }
         }
-    }
-}
-
-/** A drawn stand-in for the Android share menu, with this app highlighted. */
-@Composable
-private fun ShareMenuIllustration() {
-    val c = Neo.colors
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .neoSurface(fill = c.surfaceMuted, shape = RoundedCornerShape(16.dp), shadowOffset = androidx.compose.ui.unit.Dp.Hairline, borderWidth = 1.5.dp)
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Box(Modifier.align(Alignment.CenterHorizontally).size(width = 40.dp, height = 4.dp).clip(RoundedCornerShape(50)).background(c.inkMuted.copy(alpha = 0.4f)))
-        Text(s(R.string.share_with), style = MaterialTheme.typography.titleMedium, color = c.ink)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Top) {
-            ShareTarget(s(R.string.messages), highlighted = false)
-            ShareTarget(s(R.string.notes), highlighted = false)
-            ShareTarget(s(R.string.this_app), highlighted = true)
-            ShareTarget(s(R.string.more), highlighted = false)
-        }
-        Text(
-            s(R.string.the_position_can_vary_by_device_scroll),
-            style = MaterialTheme.typography.bodyMedium,
-            color = c.inkMuted,
-        )
-    }
-}
-
-@Composable
-private fun ShareTarget(label: String, highlighted: Boolean) {
-    val c = Neo.colors
-    val shape = RoundedCornerShape(14.dp)
-    Column(
-        Modifier
-            .clip(shape)
-            .background(if (highlighted) c.accent.copy(alpha = 0.3f) else Color.Transparent)
-            .padding(horizontal = 8.dp, vertical = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Box(
-            Modifier.size(48.dp).clip(CircleShape).background(if (highlighted) c.accent else c.inkMuted.copy(alpha = 0.25f)),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (highlighted) Icon(Icons.Outlined.PushPin, null, tint = c.onAccent)
-        }
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = c.ink)
     }
 }
