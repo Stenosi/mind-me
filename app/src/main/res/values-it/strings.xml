@@ -392,4 +392,5 @@
     <string name="demo_tag_ideas">idee</string>
     <string name="demo_tag_hotel">hotel</string>
     <string name="demo_note">Porta la giacca a vento</string>
+    <string name="share_guide_pin">Mentre salvi un link puoi anche fissarlo: tocca la puntina prima di salvare.</string>
 </resources>

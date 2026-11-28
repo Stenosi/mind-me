@@ -80,13 +80,10 @@ private fun guides() = listOf(
         title = s(R.string.save_links_from_any_app),
         summary = s(R.string.use_the_android_share_menu_to_save_lin),
         intro = s(R.string.sharing_to_the_app_opens_a_small_sheet),
+        animation = { ShareSaveAnimation() },
         steps = listOf(
-            s(R.string.open_a_link_in_chrome_instagram_youtub),
-            s(R.string.tap_that_app_s_share_button),
-            s(R.string.choose_the_app_in_the_android_share_me),
-            s(R.string.pick_a_collection_optionally_pin_the_l),
+            s(R.string.share_guide_pin),
         ),
-        shareMenu = true,
     ),
     Guide(
         section = s(R.string.guides_saving),

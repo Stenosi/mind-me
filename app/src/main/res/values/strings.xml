@@ -393,4 +393,5 @@
     <string name="demo_tag_ideas">ideas</string>
     <string name="demo_tag_hotel">hotel</string>
     <string name="demo_note">Bring the rain jacket</string>
+    <string name="share_guide_pin">While saving a link you can also pin it: tap the pin before saving.</string>
 </resources>
