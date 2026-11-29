@@ -500,10 +500,17 @@ internal fun ActionRow(onShare: () -> Unit, onMove: () -> Unit, onDelete: () -> 
     }
 }
 
-private fun Modifier.divider(): Modifier = this.width(1.dp).fillMaxHeight()
+internal fun Modifier.divider(): Modifier = this.width(1.dp).fillMaxHeight()
 
 @Composable
-private fun ActionCell(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, tint: Color, onClick: () -> Unit, modifier: Modifier) {
+internal fun ActionCell(
+    label: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    tint: Color,
+    onClick: () -> Unit,
+    modifier: Modifier,
+    enabled: Boolean = true,
+) {
     val c = Neo.colors
     val interaction = remember { MutableInteractionSource() }
     val tap = rememberTapPress(interaction)
@@ -517,7 +524,7 @@ private fun ActionCell(label: String, icon: androidx.compose.ui.graphics.vector.
         modifier
             .fillMaxHeight()
             .background(if (tap.pressed) c.border else Color.Transparent)
-            .clickable(interactionSource = interaction, indication = null, onClick = { tap.tap(onClick) }),
+            .clickable(interactionSource = interaction, indication = null, enabled = enabled, onClick = { tap.tap(onClick) }),
     ) {
         Column(
             Modifier
@@ -528,8 +535,8 @@ private fun ActionCell(label: String, icon: androidx.compose.ui.graphics.vector.
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Icon(icon, null, tint = content)
-            Text(label, style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp, letterSpacing = 0.sp), color = content, maxLines = 1, softWrap = false)
+            Icon(icon, null, tint = if (enabled) content else content.copy(alpha = 0.35f))
+            Text(label, style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp, letterSpacing = 0.sp), color = if (enabled) content else content.copy(alpha = 0.35f), maxLines = 1, softWrap = false)
         }
     }
 }

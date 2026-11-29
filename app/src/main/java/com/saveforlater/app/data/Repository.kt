@@ -371,6 +371,20 @@ class Repository(
         sync.delete(SyncTracker.ITEM_TAG, SyncTracker.itemTagKey(itemId, tagId))
     }
 
+    /** Gives the tags named in [add] to every save in [itemIds] and takes the tags in [removeIds] away from them. */
+    suspend fun applyTags(itemIds: Collection<String>, add: List<String>, removeIds: List<String>) {
+        val linked = db.tags().allLinks().map { it.itemId to it.tagId }.toSet()
+        for (name in add) {
+            val clean = name.trim().removePrefix("#").trim()
+            val existing = db.tags().findByName(clean)
+            // Saves that already have the tag are left alone, so nothing is sent to the cloud for them.
+            itemIds.filter { existing == null || (it to existing.id) !in linked }.forEach { addTag(it, clean) }
+        }
+        for (tagId in removeIds) {
+            itemIds.filter { (it to tagId) in linked }.forEach { removeTag(it, tagId) }
+        }
+    }
+
     /** How many saves carry this tag. */
     suspend fun tagUsage(tagId: String): Int = db.tags().usageCount(tagId)
 

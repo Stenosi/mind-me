@@ -8,6 +8,15 @@ import com.saveforlater.app.R
 import com.saveforlater.app.util.s
 
 import android.content.Intent
+import android.widget.Toast
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.material.icons.outlined.Sell
+import com.saveforlater.app.ui.item.ActionCell
+import com.saveforlater.app.ui.item.divider
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -148,6 +157,7 @@ fun CollectionScreen(
     var showShareCollection by remember { mutableStateOf(false) }
     var showMove by remember { mutableStateOf(false) }
     var showDeleteSelected by remember { mutableStateOf(false) }
+    var showTags by remember { mutableStateOf(false) }
     var pendingItemDelete by remember { mutableStateOf<ItemEntity?>(null) }
     var moveSingle by remember { mutableStateOf<ItemEntity?>(null) }
 
@@ -178,6 +188,7 @@ fun CollectionScreen(
             PrivateLockedPane(onUnlock = privacy.unlock)
         }
     } else
+    Box(Modifier.fillMaxSize()) {
     Column(
         Modifier
             .fillMaxSize()
@@ -188,8 +199,6 @@ fun CollectionScreen(
             SelectionBar(
                 count = state.selected.size,
                 onAll = viewModel::selectAll,
-                onShare = { shareItems(context, state.items.filter { it.id in state.selected }, viewModel::fileUri) },
-                onMove = { showMove = true },
                 onDelete = { showDeleteSelected = true },
                 onCancel = viewModel::cancelSelecting,
             )
@@ -241,7 +250,8 @@ fun CollectionScreen(
             var heightsVersion by remember { mutableIntStateOf(0) }
             LazyVerticalGrid(
                 columns = GridCells.Fixed(2),
-                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 32.dp),
+                // While selecting, the last cards can be scrolled above the bar at the bottom.
+                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = if (state.selecting) 140.dp else 32.dp),
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -291,6 +301,36 @@ fun CollectionScreen(
                 }
             }
         }
+    }
+    AnimatedVisibility(
+        visible = state.selecting,
+        enter = slideInVertically { it } + fadeIn(),
+        exit = slideOutVertically { it } + fadeOut(),
+        modifier = Modifier.align(Alignment.BottomCenter),
+    ) {
+        SelectionActions(
+            enabled = state.selected.isNotEmpty(),
+            onShare = { shareItems(context, state.items.filter { it.id in state.selected }, viewModel::fileUri) },
+            onMove = { showMove = true },
+            onTag = { showTags = true },
+        )
+    }
+    }
+
+    if (showTags) {
+        val tags by viewModel.tags.collectAsStateWithLifecycle()
+        val links by viewModel.tagLinks.collectAsStateWithLifecycle()
+        val count = state.selected.size
+        TagSelectionSheet(
+            selected = count,
+            tags = tags,
+            having = state.selected.flatMap { links[it].orEmpty() }.groupingBy { it }.eachCount(),
+            onDismiss = { showTags = false },
+            onApply = { add, remove ->
+                viewModel.tagSelected(add, remove)
+                Toast.makeText(context, plural(R.plurals.tags_updated, count), Toast.LENGTH_SHORT).show()
+            },
+        )
     }
 
     if (showMenu) {
@@ -389,13 +429,29 @@ fun CollectionScreen(
     }
 }
 
-/** Replaces the header while choosing saves: "N selected" and the bulk actions. */
+/** The actions on the chosen saves, at the bottom of the screen: share, move, tag. */
+@Composable
+private fun SelectionActions(enabled: Boolean, onShare: () -> Unit, onMove: () -> Unit, onTag: () -> Unit) {
+    val c = Neo.colors
+    NeoCard(
+        Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 16.dp),
+        shape = RoundedCornerShape(16.dp),
+    ) {
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+            ActionCell(s(R.string.share), Icons.Outlined.Share, c.ink, onShare, Modifier.weight(1f), enabled)
+            Box(Modifier.divider().background(c.border))
+            ActionCell(s(R.string.move), Icons.AutoMirrored.Outlined.DriveFileMove, c.ink, onMove, Modifier.weight(1f), enabled)
+            Box(Modifier.divider().background(c.border))
+            ActionCell(s(R.string.tag_action), Icons.Outlined.Sell, c.ink, onTag, Modifier.weight(1f), enabled)
+        }
+    }
+}
+
+/** Replaces the header while choosing saves: "N selected", select all, delete and close. */
 @Composable
 private fun SelectionBar(
     count: Int,
     onAll: () -> Unit,
-    onShare: () -> Unit,
-    onMove: () -> Unit,
     onDelete: () -> Unit,
     onCancel: () -> Unit,
 ) {
@@ -404,13 +460,13 @@ private fun SelectionBar(
     // Every button is at least a square, the same size as the icon buttons.
     val pad = PaddingValues(12.dp)
     Row(
-        Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, top = 12.dp),
+        Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
             s(R.string.selected_count, count),
-            style = MaterialTheme.typography.titleMedium.copy(fontSize = 13.sp),
+            style = MaterialTheme.typography.titleMedium,
             color = c.ink,
             modifier = Modifier.weight(1f),
             maxLines = 1,
@@ -425,8 +481,6 @@ private fun SelectionBar(
                 modifier = Modifier.defaultMinSize(minWidth = 24.dp, minHeight = 24.dp).wrapContentHeight(Alignment.CenterVertically),
             )
         }
-        NeoIconButton(Icons.Outlined.Share, s(R.string.share), onClick = onShare, enabled = count > 0)
-        NeoIconButton(Icons.AutoMirrored.Outlined.DriveFileMove, s(R.string.move), onClick = onMove, enabled = count > 0)
         NeoIconButton(Icons.Outlined.DeleteOutline, s(R.string.delete), onClick = onDelete, enabled = count > 0, fill = c.danger, tint = Color.White)
         NeoIconButton(Icons.Filled.Close, s(R.string.cancel_selection), onClick = onCancel)
     }

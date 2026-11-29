@@ -367,4 +367,14 @@
     <string name="update_failed_title">Update not downloaded</string>
     <string name="update_failed_message">Check your connection and try again.</string>
     <string name="update_retry">Retry</string>
+    <string name="tag_action">Tag</string>
+    <string name="apply_tags">Apply</string>
+    <plurals name="tags_for_saves">
+        <item quantity="one">Tags for %d save</item>
+        <item quantity="other">Tags for %d saves</item>
+    </plurals>
+    <plurals name="tags_updated">
+        <item quantity="one">Tags updated on %d save</item>
+        <item quantity="other">Tags updated on %d saves</item>
+    </plurals>
 </resources>

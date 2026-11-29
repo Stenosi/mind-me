@@ -16,7 +16,7 @@
 - 📥 **Save from any app** with the Android Share menu: links, several links at once, text, photos, videos and files
 - 🗂️ **Collections** with 27 colours and many icons, sortable and pinnable to the top
 - 👆 **Quick menu**: press and hold a save or a collection to open, move, pin, share or delete it
-- 🏷️ **Tags and notes** to find things with your own words
+- 🏷️ **Tags and notes** to find things with your own words; tags can be given to several saves at once
 - 📌 **Pins** and a **NEW** badge on saves you haven't opened yet
 - 🔎 **Search** across titles, addresses, descriptions, notes, sites, authors and tags, with filters by type
 - 🔒 **Private collections** and an app lock with fingerprint or screen lock

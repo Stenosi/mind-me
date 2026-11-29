@@ -9,6 +9,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -74,6 +76,8 @@ fun TagLabel(
     onLongPress: ((Rect) -> Unit)? = null,
     onClick: ((Rect) -> Unit)? = null,
     tilt: Float = -2f,
+    /** Short text in the round badge, instead of [count] (a tick, "2/3"). */
+    badge: String? = null,
 ) {
     val c = Neo.colors
     val haptics = LocalHapticFeedback.current
@@ -121,15 +125,17 @@ fun TagLabel(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Text("#$name", style = MaterialTheme.typography.labelLarge, color = Ink)
-                if (count != null) {
+                val inBadge = badge ?: count?.toString()
+                if (inBadge != null) {
                     Box(
                         Modifier
-                            .size(20.dp)
+                            .height(20.dp)
+                            .widthIn(min = 20.dp)
                             .clip(CircleShape)
                             .background(Color.White)
                             .border(1.5.dp, Ink, CircleShape),
                         contentAlignment = Alignment.Center,
-                    ) { Text(count.toString(), style = MaterialTheme.typography.labelSmall, color = Ink) }
+                    ) { Text(inBadge, style = MaterialTheme.typography.labelSmall, color = Ink, modifier = Modifier.padding(horizontal = 3.dp)) }
                 }
                 if (onRemove != null) {
                     Icon(Icons.Filled.Close, s(R.string.remove_tag), tint = Ink, modifier = Modifier.size(16.dp))

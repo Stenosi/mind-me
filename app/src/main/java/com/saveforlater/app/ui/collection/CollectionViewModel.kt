@@ -13,6 +13,7 @@ import com.saveforlater.app.data.CollectionEntity
 import com.saveforlater.app.data.CollectionWithCount
 import com.saveforlater.app.data.ItemEntity
 import com.saveforlater.app.data.Repository
+import com.saveforlater.app.data.TagEntity
 import com.saveforlater.app.ui.home.SaveLinkResult
 import com.saveforlater.app.util.hostOf
 import com.saveforlater.app.util.normalizeUrl
@@ -20,6 +21,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -169,6 +171,24 @@ class CollectionViewModel(
         val ids = uiState.value.selected
         viewModelScope.launch {
             ids.forEach { repository.moveItem(it, targetCollectionId) }
+            selection.value = null
+        }
+    }
+
+    // --- tags of the selected saves ---
+
+    val tags: StateFlow<List<TagEntity>> = repository.allTags.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Which tags each save has (save id to tag ids). */
+    val tagLinks: StateFlow<Map<String, Set<String>>> = repository.itemTagNames
+        .map { links -> links.groupBy({ it.itemId }, { it.tagId }).mapValues { it.value.toSet() } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    /** Applies the tag choices to the selected saves, then leaves selection mode. */
+    fun tagSelected(add: List<String>, removeIds: List<String>) {
+        val ids = uiState.value.selected
+        viewModelScope.launch {
+            repository.applyTags(ids, add, removeIds)
             selection.value = null
         }
     }

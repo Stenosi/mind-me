@@ -16,7 +16,7 @@
 - 📥 **Salva da qualsiasi app** con il menu Condividi di Android: link, più link insieme, testi, foto, video e file
 - 🗂️ **Collezioni** con 27 colori e tante icone, ordinabili e fissabili in cima
 - 👆 **Menu rapido**: tieni premuto un salvataggio o una collezione per aprire, spostare, fissare, condividere o eliminare
-- 🏷️ **Tag e note** per ritrovare le cose con le tue parole
+- 🏷️ **Tag e note** per ritrovare le cose con le tue parole; i tag si danno anche a più salvataggi insieme
 - 📌 **Pin** e badge **NEW** sui salvataggi non ancora aperti
 - 🔎 **Ricerca** in titoli, indirizzi, descrizioni, note, siti, autori e tag, con filtri per tipo
 - 🔒 **Collezioni private** e blocco dell'app con impronta o blocco schermo
