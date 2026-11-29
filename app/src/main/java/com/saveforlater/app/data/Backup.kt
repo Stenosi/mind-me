@@ -17,6 +17,13 @@ import org.json.JSONObject
 data class BackupSummary(val collections: Int, val saves: Int, val tags: Int, val files: Int, val updated: Int = 0)
 
 /**
+ * Where the file [relative] of a backup is written, or null when its name would lead outside [itemsRoot] (a crafted
+ * zip with "../" in it must never overwrite anything else of the app).
+ */
+internal fun backupTarget(filesDir: File, itemsRoot: File, relative: String): File? =
+    File(filesDir, relative).canonicalFile.takeIf { it.path.startsWith(itemsRoot.path + File.separator) }
+
+/**
  * A Mind Me backup is one .zip file:
  *  - `manifest.json`: the format number, when it was made, and by which app version;
  *  - `data.json`: every collection, save, tag and tag-to-save link, as plain JSON;
@@ -159,8 +166,7 @@ class Backup(private val context: Context, private val db: AppDatabase, private 
                 if (e.isDirectory || !e.name.startsWith(FILES_PREFIX + ITEMS_DIR + "/")) continue
                 val relative = e.name.removePrefix(FILES_PREFIX)
                 val itemId = relative.removePrefix("$ITEMS_DIR/").substringBefore('/')
-                val target = File(filesDir, relative).canonicalFile
-                if (!target.path.startsWith(itemsRoot.path + File.separator)) continue
+                val target = backupTarget(filesDir, itemsRoot, relative) ?: continue
                 if (itemId in takenItems || !target.exists()) {
                     target.parentFile?.mkdirs()
                     target.outputStream().use { zip.copyTo(it) }

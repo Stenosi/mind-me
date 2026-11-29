@@ -134,6 +134,9 @@ internal fun rememberTapPress(interaction: MutableInteractionSource): TapPress {
     return remember(held, flashing, scope) { TapPress(held, flashing, scope) }
 }
 
+/** How far the content of a flat row or cell moves, down and right, while it is pressed. */
+internal val FLAT_PRESS_SHIFT = 2.dp
+
 val NeoShapeSmall = RoundedCornerShape(10.dp)
 val NeoShape = RoundedCornerShape(14.dp)
 val NeoShapeLarge = RoundedCornerShape(18.dp)

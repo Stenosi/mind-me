@@ -1,7 +1,5 @@
 package com.saveforlater.app.ui.search
 
-import com.saveforlater.app.ui.FileGroup
-import com.saveforlater.app.ui.fileGroup
 import com.saveforlater.app.util.hostOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -10,8 +8,6 @@ import com.saveforlater.app.data.ItemEntity
 import com.saveforlater.app.data.ItemKind
 import com.saveforlater.app.data.Repository
 import com.saveforlater.app.data.TagWithCount
-import com.saveforlater.app.ui.isVideo
-import java.text.Normalizer
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -25,8 +21,6 @@ enum class SearchView { OVERVIEW, COLLECTIONS, SAVES, PINNED, TAGS }
 
 /** Pills above the list of all saves. */
 enum class SaveFilter { ALL, PHOTOS, VIDEOS, MUSIC, SOCIAL, WEB, DOCUMENTS, OTHER }
-
-private val DOCUMENT_GROUPS = setOf(FileGroup.DOCUMENTS, FileGroup.SPREADSHEETS, FileGroup.PRESENTATIONS, FileGroup.EBOOKS)
 
 private val SOCIAL_HOSTS = listOf(
     "instagram.com", "threads.net", "threads.com", "tiktok.com", "x.com", "twitter.com", "facebook.com", "fb.com", "fb.watch",
@@ -133,30 +127,14 @@ class SearchViewModel(private val repository: Repository, privateClosed: kotlinx
         )
 
         val tagNamesOf = data.itemTags.groupBy({ it.itemId }, { it.tagName })
-        val words = q.fold().split(' ').filter { it.isNotEmpty() }
+        val words = searchWords(q)
 
-        fun matches(item: ItemEntity): Boolean {
-            val hay = listOfNotNull(
-                item.title, item.url, item.description, item.notes, item.siteName, item.author,
-            ).plus(tagNamesOf[item.id].orEmpty()).joinToString("\n").fold()
-            return words.all { it in hay }
-        }
+        fun matches(item: ItemEntity): Boolean = itemMatches(item, tagNamesOf[item.id].orEmpty(), words)
 
-        fun matchesName(name: String): Boolean = name.fold().let { hay -> words.all { it in hay } }
+        fun matchesName(name: String): Boolean = nameMatches(name, words)
 
         val searching = words.isNotEmpty()
         val tagItemIds = tagId?.let { id -> data.itemTags.filter { it.tagId == id }.map { it.itemId }.toSet() }
-
-        fun pass(item: ItemEntity, f: SaveFilter) = when (f) {
-            SaveFilter.ALL -> true
-            SaveFilter.PHOTOS -> item.kind == ItemKind.IMAGE
-            SaveFilter.VIDEOS -> item.kind == ItemKind.VIDEO // saved video files only: a reel is a link, so it sits under Social
-            SaveFilter.MUSIC -> item.kind == ItemKind.AUDIO || (item.kind == ItemKind.LINK && isMusicLink(item.url))
-            SaveFilter.SOCIAL -> item.kind == ItemKind.LINK && !isMusicLink(item.url) && isSocialLink(item.url)
-            SaveFilter.WEB -> item.kind == ItemKind.LINK && !isMusicLink(item.url) && !isSocialLink(item.url)
-            SaveFilter.DOCUMENTS -> item.kind != ItemKind.LINK && item.fileGroup() in DOCUMENT_GROUPS
-            SaveFilter.OTHER -> item.kind != ItemKind.LINK && item.kind != ItemKind.IMAGE && item.kind != ItemKind.AUDIO && !item.isVideo && item.fileGroup() !in DOCUMENT_GROUPS
-        }
 
         // A tapped tag wins over the typed words: it shows every save that carries it, even while searching.
         val base = when {
@@ -164,7 +142,7 @@ class SearchViewModel(private val repository: Repository, privateClosed: kotlinx
             searching -> data.items.filter(::matches)
             else -> data.items
         }
-        val counts = SaveFilter.entries.associateWith { fl -> base.count { pass(it, fl) } }
+        val counts = SaveFilter.entries.associateWith { fl -> base.count { passesFilter(it, fl) } }
 
         SearchUiState(
             query = q,
@@ -178,7 +156,7 @@ class SearchViewModel(private val repository: Repository, privateClosed: kotlinx
             recent = data.items.take(RECENT_COUNT).map(::wrap),
             collections = if (searching) collections.filter { matchesName(it.collection.name) } else collections,
             tags = if (searching) data.tags.filter { matchesName(it.tag.name) } else data.tags,
-            saves = base.filter { pass(it, f) }.map(::wrap),
+            saves = base.filter { passesFilter(it, f) }.map(::wrap),
             pinned = data.items.filter { it.isPinned }.map(::wrap),
             filterCounts = counts,
             loaded = true,
@@ -244,9 +222,5 @@ class SearchViewModel(private val repository: Repository, privateClosed: kotlinx
 
     private companion object {
         const val RECENT_COUNT = 12
-
-        /** Lower case and without accents, so "citta" finds "Città". */
-        fun String.fold(): String =
-            Normalizer.normalize(lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
     }
 }

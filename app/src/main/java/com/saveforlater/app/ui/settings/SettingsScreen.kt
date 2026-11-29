@@ -1,5 +1,9 @@
 package com.saveforlater.app.ui.settings
 
+import com.saveforlater.app.ui.components.FLAT_PRESS_SHIFT
+import com.saveforlater.app.ui.components.rememberTapPress
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.offset
 import com.saveforlater.app.R
 import com.saveforlater.app.util.s
 
@@ -333,10 +337,16 @@ internal fun SettingsRow(
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val c = Neo.colors
+    // Pressed, the row greys and its content sinks a little, alone or inside a group (no Android ripple).
+    val interaction = remember { MutableInteractionSource() }
+    val tap = rememberTapPress(interaction)
+    val shift = if (tap.pressed) FLAT_PRESS_SHIFT else 0.dp
     Row(
         Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .background(if (tap.pressed) c.surfaceMuted else Color.Transparent)
+            .clickable(interactionSource = interaction, indication = null, onClick = { tap.tap(onClick) })
+            .offset(shift, shift)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),

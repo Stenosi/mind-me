@@ -145,3 +145,12 @@ Condivisione di un testo con più link, uno per riga, verso l'app: ogni link div
 - **Guida "Sincronizza con Google Drive" animata (2026-11-28, installata, da provare):** `DriveSyncAnimation` in `ui/settings/GuideAnimationsDrive.kt` (Cloud Sync, collegamento, viaggio tra i dispositivi, trascina giu). Finestra dell'account generica. Due blocchi di testo (tolto quello su file e dati mobili). **Tutte le guide How To sono ora animate**; i vecchi testi non piu usati restano nelle stringhe (da ripulire).
 - **Tolto il bottone Done in fondo alle guide How To (2026-11-28):** si chiudono con la X o trascinando giu il foglio.
 - **Pulizia testi (2026-11-28):** tolte le 48 frasi delle guide non piu usate (en/it) e il testo introduttivo dal codice: ogni guida ha ora l'animazione. Tolte poi anche le 13 frasi non usate fuori dalle guide: nei file di testo non ne restano di inutilizzate.
+
+## 2026-11-29
+- **Fatto: repository pubblico, README in italiano e inglese, release v0.4.0** (guide animate comprese). Regola: a ogni cambiamento importante aggiornare entrambi i README. Da decidere: se aggiungere una licenza (oggi nessuna: tutti i diritti riservati).
+- **Fatto (da provare): effetto di pressione come in Tuckii** sulle righe delle Impostazioni (fondo grigio, contenuto che scende) e sulle azioni Condividi / Sposta / Elimina (cella gialla, o rossa per Elimina, che scende). Provati sul telefono: righe, Condividi ed Elimina.
+- **Ricerca: informazioni in più dai link** in `docs/INFO-DAI-LINK.md` (consigliata la durata di video e brani). Da decidere se farla.
+- **Test automatici: ora 47** (aggiunti: regole di unione della sincronizzazione, lettura delle pagine, percorsi del ripristino, regole di ricerca e filtri). Per provarle, quelle regole sono ora separate in `data/SyncMerge.kt`, `ui/search/SearchMatching.kt` e `backupTarget`. Restano: Room e migrazioni, sincronizzazione completa con un Drive finto, MetadataFetcher in rete.
+- **Prove sulla sincronizzazione con due dispositivi: rimandate** finche non c e anche il PC.
+- **Sotto-collezioni: rimandate.** Tag nella selezione multipla (aggiungere o togliere un tag a piu salvataggi insieme): spiegato, in attesa di decisione.
+- **Widget: proposte** (A salva al volo 4x1, B collezioni fissate 4x2, C da rivedere 4x3, D riscopri 2x2) mostrate in chat, da scegliere. Vincoli: nei widget non si puo scrivere (serve un pulsante Incolla), le collezioni private non devono comparire.

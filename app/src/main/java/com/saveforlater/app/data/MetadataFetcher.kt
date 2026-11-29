@@ -109,7 +109,7 @@ class MetadataFetcher {
         )
     }
 
-    private fun parse(doc: Document): LinkMetadata {
+    internal fun parse(doc: Document): LinkMetadata {
         fun meta(vararg keys: String): String? = keys.firstNotNullOfOrNull { key ->
             doc.selectFirst("meta[property=\"$key\"], meta[name=\"$key\"]")
                 ?.attr("content")?.trim()?.takeIf { it.isNotEmpty() }

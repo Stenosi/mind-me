@@ -1,5 +1,7 @@
 package com.saveforlater.app.ui.item
 
+import com.saveforlater.app.ui.components.FLAT_PRESS_SHIFT
+import com.saveforlater.app.ui.components.rememberTapPress
 import com.saveforlater.app.ui.components.LocalPrivacy
 import com.saveforlater.app.ui.components.PrivateLockedPane
 import com.saveforlater.app.ui.components.SecureWindowWhile
@@ -502,13 +504,33 @@ private fun Modifier.divider(): Modifier = this.width(1.dp).fillMaxHeight()
 
 @Composable
 private fun ActionCell(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, tint: Color, onClick: () -> Unit, modifier: Modifier) {
-    Column(
-        modifier.fillMaxHeight().clickable(onClick = onClick).padding(vertical = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+    val c = Neo.colors
+    val interaction = remember { MutableInteractionSource() }
+    val tap = rememberTapPress(interaction)
+    val shift = if (tap.pressed) FLAT_PRESS_SHIFT else 0.dp
+    // Delete lights up in its own red; the others in the accent colour.
+    val danger = tint == c.danger
+    val fill = if (danger) c.danger else c.accent
+    val content = if (!tap.pressed) tint else if (danger) Color.White else c.onAccent
+    // Pressed, the cell fills with colour and slides down and right, leaving a dark edge above and to the left.
+    Box(
+        modifier
+            .fillMaxHeight()
+            .background(if (tap.pressed) c.border else Color.Transparent)
+            .clickable(interactionSource = interaction, indication = null, onClick = { tap.tap(onClick) }),
     ) {
-        Icon(icon, null, tint = tint)
-        Text(label, style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp, letterSpacing = 0.sp), color = tint, maxLines = 1, softWrap = false)
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(start = shift, top = shift)
+                .background(if (tap.pressed) fill else Color.Transparent)
+                .padding(top = 12.dp, bottom = 12.dp - shift),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Icon(icon, null, tint = content)
+            Text(label, style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp, letterSpacing = 0.sp), color = content, maxLines = 1, softWrap = false)
+        }
     }
 }
 

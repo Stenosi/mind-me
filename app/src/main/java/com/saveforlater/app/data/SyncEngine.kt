@@ -299,60 +299,30 @@ class SyncEngine(
     private enum class Merge { APPLIED, REMOVED, KEPT }
 
     private suspend fun merge(entity: String, key: String, remote: JSONObject, tagAlias: MutableMap<String, String>): Merge {
-        val remoteDeleted = remote.optBoolean("deleted")
-        val remoteRev = remote.getLong("rev")
-        val remoteDevice = remote.optString("device")
-        val remoteRevs = remote.optJSONObject("fieldRevs") ?: JSONObject()
-        val fields = remote.optJSONObject("fields")
-        val local = db.syncMeta().get(entity, key)
-        val localRevs = JSONObject(local?.fieldRevs ?: "{}")
-        val localDeleted = local?.deleted == true
-
-        if (remoteDeleted) {
-            if (local == null) {
-                db.syncMeta().put(SyncMetaEntity(entity, key, deleted = true, rev = remoteRev, device = remoteDevice, fieldRevs = remoteRevs.toString(), dirty = false))
-                return Merge.KEPT
-            }
-            if (!localDeleted && local.rev > remoteRev) {
-                // Changed here after it was deleted there: the change wins and the record comes back.
-                db.syncMeta().put(local.copy(dirty = true))
-                return Merge.KEPT
-            }
-            val existed = removeLocal(entity, key)
-            db.syncMeta().put(SyncMetaEntity(entity, key, deleted = true, rev = maxOf(local.rev, remoteRev), device = remoteDevice, fieldRevs = remoteRevs.toString(), dirty = false))
-            return if (existed) Merge.REMOVED else Merge.KEPT
-        }
-
-        if (localDeleted && local != null && local.rev > remoteRev) {
-            // Deleted here after the last change there: the deletion wins.
-            db.syncMeta().put(local.copy(dirty = true))
-            return Merge.KEPT
-        }
-
-        val names = remoteRevs.keys().asSequence().toList()
-        val winning = names.filter { f ->
-            localDeleted || local == null || remoteRevs.optLong(f) > localRevs.optLong(f, 0L)
-        }.toSet()
-        val applied = if (fields != null) apply(entity, key, fields, winning, tagAlias) else false
-
-        val merged = JSONObject()
-        (names + localRevs.keys().asSequence().toList()).toSet().forEach { f ->
-            merged.put(f, maxOf(remoteRevs.optLong(f, 0L), if (localDeleted) 0L else localRevs.optLong(f, 0L)))
-        }
-        var newest = 0L
-        merged.keys().forEach { newest = maxOf(newest, merged.getLong(it)) }
-        val localHasNewer = !localDeleted && local != null && localRevs.keys().asSequence().any { localRevs.optLong(it) > remoteRevs.optLong(it, 0L) }
-        val remoteWins = local == null || remoteRev >= local.rev
-        db.syncMeta().put(
-            SyncMetaEntity(
-                entity, key, deleted = false,
-                rev = maxOf(newest, remoteRev, if (localDeleted) 0L else local?.rev ?: 0L),
-                device = if (remoteWins) remoteDevice else local!!.device,
-                fieldRevs = merged.toString(),
-                dirty = localHasNewer,
-            ),
+        val plan = planMerge(
+            entity, key, db.syncMeta().get(entity, key),
+            remoteDeleted = remote.optBoolean("deleted"),
+            remoteRev = remote.getLong("rev"),
+            remoteDevice = remote.optString("device"),
+            remoteRevs = remote.optJSONObject("fieldRevs") ?: JSONObject(),
         )
-        return if (applied) Merge.APPLIED else Merge.KEPT
+        return when (plan) {
+            is MergePlan.Record -> {
+                db.syncMeta().put(plan.meta)
+                Merge.KEPT
+            }
+            is MergePlan.Remove -> {
+                val existed = removeLocal(entity, key)
+                db.syncMeta().put(plan.meta)
+                if (existed) Merge.REMOVED else Merge.KEPT
+            }
+            is MergePlan.Update -> {
+                val fields = remote.optJSONObject("fields")
+                val applied = if (fields != null) apply(entity, key, fields, plan.winning, tagAlias) else false
+                db.syncMeta().put(plan.meta)
+                if (applied) Merge.APPLIED else Merge.KEPT
+            }
+        }
     }
 
     /** Writes the winning fields of a remote record into the local database. Returns true when something changed. */
