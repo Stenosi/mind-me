@@ -63,10 +63,9 @@ private data class Guide(
     val icon: ImageVector,
     val title: String,
     val summary: String,
-    val intro: String,
     val steps: List<String>,
-    /** An animated illustration shown in place of the introduction text. */
-    val animation: (@Composable () -> Unit)? = null,
+    /** The animated illustration shown above the steps. */
+    val animation: @Composable () -> Unit,
 )
 
 private fun guides() = listOf(
@@ -75,7 +74,6 @@ private fun guides() = listOf(
         icon = Icons.Outlined.Share,
         title = s(R.string.save_links_from_any_app),
         summary = s(R.string.use_the_android_share_menu_to_save_lin),
-        intro = s(R.string.sharing_to_the_app_opens_a_small_sheet),
         animation = { ShareSaveAnimation() },
         steps = listOf(
             s(R.string.share_guide_pin),
@@ -86,7 +84,6 @@ private fun guides() = listOf(
         icon = Icons.Outlined.Image,
         title = s(R.string.save_photos_videos_and_files),
         summary = s(R.string.keep_media_and_documents_in_one_place),
-        intro = s(R.string.files_you_share_are_copied_into_the_ap),
         animation = { SaveFilesAnimation() },
         steps = listOf(
             s(R.string.files_guide_copy),
@@ -97,7 +94,6 @@ private fun guides() = listOf(
         icon = Icons.Outlined.CreateNewFolder,
         title = s(R.string.create_and_use_collections),
         summary = s(R.string.group_saves_by_topic_trip_or_project),
-        intro = s(R.string.collections_work_like_folders_with_the),
         animation = { CreateCollectionAnimation() },
         steps = listOf(
             s(R.string.press_and_hold_a_collection_to_rename),
@@ -108,7 +104,6 @@ private fun guides() = listOf(
         icon = Icons.Outlined.Sell,
         title = s(R.string.add_tags_and_notes),
         summary = s(R.string.find_things_again_with_your_own_words),
-        intro = s(R.string.tags_are_shared_across_all_your_saves),
         animation = { TagsNotesAnimation() },
         steps = listOf(
             s(R.string.tap_the_cross_on_a_tag_to_remove_it_fr),
@@ -120,7 +115,6 @@ private fun guides() = listOf(
         icon = Icons.Outlined.PushPin,
         title = s(R.string.pin_and_review_new_saves),
         summary = s(R.string.keep_important_items_first),
-        intro = s(R.string.new_saves_carry_a_new_badge_until_you),
         animation = { PinSaveAnimation() },
         steps = listOf(
             s(R.string.tap_the_pin_on_a_save_or_turn_on_pin_w),
@@ -131,7 +125,6 @@ private fun guides() = listOf(
         icon = Icons.Outlined.Lock,
         title = s(R.string.private_guide_title),
         summary = s(R.string.private_guide_summary),
-        intro = s(R.string.private_guide_intro),
         animation = { PrivateCollectionAnimation() },
         steps = listOf(
             s(R.string.private_guide_step4),
@@ -142,7 +135,6 @@ private fun guides() = listOf(
         icon = Icons.Outlined.Search,
         title = s(R.string.search_guide_title),
         summary = s(R.string.search_guide_summary),
-        intro = s(R.string.search_guide_intro),
         animation = { SearchAnimation() },
         steps = listOf(
             s(R.string.search_guide_fields),
@@ -153,7 +145,6 @@ private fun guides() = listOf(
         icon = Icons.Outlined.TouchApp,
         title = s(R.string.quick_menu_with_a_long_press),
         summary = s(R.string.edit_share_pin_or_delete_without_openi),
-        intro = s(R.string.press_and_hold_a_collection_or_a_save),
         animation = { QuickMenuAnimation() },
         steps = listOf(
             s(R.string.while_you_are_choosing_several_saves_t),
@@ -164,7 +155,6 @@ private fun guides() = listOf(
         icon = Icons.Outlined.FileUpload,
         title = s(R.string.backup_guide_title),
         summary = s(R.string.backup_guide_summary),
-        intro = s(R.string.backup_guide_intro),
         animation = { BackupAnimation() },
         steps = listOf(
             s(R.string.backup_guide_file),
@@ -176,7 +166,6 @@ private fun guides() = listOf(
         icon = Icons.Outlined.CloudDone,
         title = s(R.string.cloud_guide_title),
         summary = s(R.string.cloud_guide_summary),
-        intro = s(R.string.cloud_guide_intro),
         animation = { DriveSyncAnimation() },
         steps = listOf(
             s(R.string.cloud_guide_privacy),
@@ -268,9 +257,7 @@ private fun GuideSheet(guide: Guide, onDismiss: () -> Unit) {
                 Text(guide.title, style = MaterialTheme.typography.headlineMedium, color = c.ink, modifier = Modifier.weight(1f))
                 NeoIconButton(Icons.Filled.Close, s(R.string.close), onClick = close)
             }
-            val animation = guide.animation
-            if (animation != null) animation()
-            else Text(guide.intro, style = MaterialTheme.typography.bodyLarge, color = c.inkMuted)
+            guide.animation()
             guide.steps.forEachIndexed { index, step ->
                 Row(
                     Modifier
