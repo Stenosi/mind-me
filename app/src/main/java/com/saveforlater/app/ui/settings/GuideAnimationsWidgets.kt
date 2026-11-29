@@ -3,7 +3,6 @@ package com.saveforlater.app.ui.settings
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -180,8 +179,9 @@ fun WidgetsAnimation(modifier: Modifier = Modifier) {
     val part by remember { derivedStateOf { WG_PARTS.indexOfLast { clock.floatValue >= it }.coerceIn(0, 3) } }
     val frame = RoundedCornerShape(20.dp)
 
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        BoxWithConstraints(Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
+    // The same distance between the picture and the blocks as in the other guides.
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
             val sc = maxWidth.value / WG_W
             Box(
                 Modifier
@@ -213,24 +213,32 @@ fun WidgetsAnimation(modifier: Modifier = Modifier) {
                 }
             }
         }
+        // Numbered blocks like the other guides'; here they are also buttons, and the one being shown is yellow.
         WG_LINES.forEachIndexed { i, line ->
             val chosen = i == part
-            Text(
-                buildAnnotatedString {
-                    withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(s(WG_NAMES[i])) }
-                    append(": ")
-                    append(s(line))
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (chosen) c.onAccent else c.inkMuted,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(if (chosen) c.accent else Color.Transparent)
-                    // A tap on a line shows that widget's part.
-                    .clickable { clock.floatValue = WG_PARTS[i] }
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-            )
+            val ink = if (chosen) c.onAccent else c.ink
+            NeoCard(
+                modifier = Modifier.fillMaxWidth(),
+                fill = if (chosen) c.accent else c.surface,
+                shape = RoundedCornerShape(14.dp),
+                borderWidth = 1.5.dp,
+                // A tap shows that widget's part.
+                onClick = { clock.floatValue = WG_PARTS[i] },
+            ) {
+                Row(Modifier.fillMaxWidth().padding(14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Text("${i + 1}", style = MaterialTheme.typography.headlineMedium, color = ink)
+                    Text(
+                        buildAnnotatedString {
+                            withStyle(SpanStyle(fontWeight = FontWeight.ExtraBold)) { append(s(WG_NAMES[i])) }
+                            append(": ")
+                            append(s(line))
+                        },
+                        style = MaterialTheme.typography.titleMedium,
+                        color = ink,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
         }
     }
 }

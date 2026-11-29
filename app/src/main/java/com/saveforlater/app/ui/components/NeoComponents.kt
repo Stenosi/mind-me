@@ -298,6 +298,7 @@ fun NeoCard(
     fillHeight: Boolean = false,
     /** Extra gestures on the card's content, placed inside the click handler (used by the quick menu). */
     contentModifier: Modifier = Modifier,
+    borderWidth: Dp = Neo.colors.borderWidth,
     content: @Composable () -> Unit,
 ) {
     val offset = Neo.colors.shadowOffset
@@ -314,7 +315,7 @@ fun NeoCard(
                 modifier = Modifier
                     .then(if (fillHeight) Modifier.fillMaxHeight() else Modifier)
                     .padding(top = behindInset)
-                    .neoSurface(fill = fill, shape = shape, shadowOffset = shadow)
+                    .neoSurface(fill = fill, shape = shape, shadowOffset = shadow, borderWidth = borderWidth)
                     .let {
                         if (onClick != null) {
                             it.combinedClickable(

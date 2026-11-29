@@ -26,7 +26,7 @@ How To, sezione "Trovare e muoversi".
 | `widgets_guide_hint_leaves` | Aperto: esce dall'elenco | Opened: it leaves the list |
 | `widgets_guide_hint_daily` | Un vecchio salvataggio al giorno | One old save a day |
 
-Davanti a ogni riga l'app mette in grassetto il nome del widget. La riga del widget in scena si evidenzia in giallo; toccandola l'animazione salta lì.
+Davanti a ogni riga l'app mette in grassetto il nome del widget. Sono blocchi numerati come nelle altre guide, ma si premono (effetto 3D): quello del widget in scena è giallo, e toccandone uno l'animazione salta lì.
 
 ## Storyboard (25 s, 411 x 490)
 
