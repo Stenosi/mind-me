@@ -7,3 +7,8 @@
 -dontwarn javax.annotation.**
 
 # Room, Media3, Coil and Google sign-in bring their own rules.
+
+# The 3D viewer page calls these by name.
+-keepclassmembers class * {
+    @android.webkit.JavascriptInterface <methods>;
+}

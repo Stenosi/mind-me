@@ -1,5 +1,6 @@
 package com.saveforlater.app.data
 
+import com.saveforlater.app.util.viewableModelType
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
@@ -346,9 +347,18 @@ class SyncEngine(
                 if (here == null) {
                     db.items().insert(records.itemFromJson(fixed))
                 } else {
+                    // Another device chose a new picture for a 3D model: let this one go, so that the new one is
+                    // downloaded and the old one is not sent back.
+                    var current: ItemEntity = here
+                    val old = here.thumbnailLocal
+                    if ("thumbnailLocal" in winning && viewableModelType(here.filePath) != null && old != null) {
+                        db.items().setThumbnailLocal(key, null)
+                        File(old).delete()
+                        current = here.copy(thumbnailLocal = null)
+                    }
                     val keep = winning - setOf("filePath", "thumbnailLocal")
                     if (keep.isEmpty()) return false
-                    db.items().update(records.itemFromJson(overlay(records.itemToJson(here), fixed, keep)))
+                    db.items().update(records.itemFromJson(overlay(records.itemToJson(current), fixed, keep)))
                 }
             }
             SyncTracker.TAG -> {

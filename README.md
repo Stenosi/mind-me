@@ -25,6 +25,7 @@
 - 🖼️ **Anteprime dei link** salvate nel telefono, così restano anche offline
 - 🎧 **Lettore audio e video** nell'app, anche per i vocali di WhatsApp: forma d'onda, barra trascinabile, velocità 1× / 1,5× / 2× e tasto per togliere l'audio ai video
 - ⏱️ **Durata** di video e brani, per i file salvati e per i link di YouTube, Vimeo, TikTok e Spotify
+- 🧊 **Modelli 3D** (GLB, GLTF, STL, OBJ, FBX, BBMODEL di Blockbench): li ruoti e ingrandisci nell'app, senza rete, e scegli tu la vista da usare come anteprima. Per ora le parti in file separati (texture, materiali) e la compressione Draco/KTX2 non sono supportate
 - 🧩 **Widget** per la schermata Home: salva al volo, collezioni fissate, da rivedere, riscopri
 - 🔄 **Aggiornamenti dall'app**: trascina verso il basso e, se c'è una versione nuova, la scarichi e installi da lì
 - 🎬 **Guide animate** dentro l'app (How To)
@@ -49,6 +50,7 @@ Serve Android 8.0 o successivo.
 | Linguaggio e interfaccia | Kotlin, Jetpack Compose, Material 3 |
 | Dati | Room |
 | Immagini | Coil |
+| Modelli 3D | [three.js](licenses/three-MIT.txt) (MIT) in una WebView senza accesso alla rete |
 | Sicurezza | AndroidX Biometric |
 | Sincronizzazione | Google Drive API (`appDataFolder`) |
 | Font | [Sora](licenses/Sora-OFL.txt) (SIL OFL) |

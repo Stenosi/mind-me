@@ -419,4 +419,12 @@
     <string name="demo_memes">Memes</string>
     <string name="demo_save_cat">The Monday cat</string>
     <string name="demo_save_soup">Seasonal soup</string>
+    <string name="model_unreadable">This model cannot be shown.</string>
+    <string name="model_missing">Some parts or textures are in separate files that were not saved.</string>
+    <string name="model_compressed">This model uses a compression that is not supported yet.</string>
+    <string name="model_tap_to_open">Tap to open the model</string>
+    <string name="model_reset">Starting view</string>
+    <string name="model_turn">Turn the model</string>
+    <string name="model_use_preview">Use as preview</string>
+    <string name="model_preview_saved">Preview saved</string>
 </resources>

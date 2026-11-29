@@ -1,5 +1,7 @@
 .gradle/
 build/
+# three.js keeps its own files in a folder with that name: they are part of the app.
+!app/src/main/assets/viewer/three/build/
 local.properties
 *.iml
 .idea/

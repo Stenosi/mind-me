@@ -66,6 +66,10 @@ class ItemViewModel(
 
     fun fileUri(path: String) = repository.fileUri(path)
 
+    fun saveModelPreview(picture: ByteArray, chosen: Boolean = false, view: String? = null) {
+        viewModelScope.launch { repository.saveModelPreview(itemId, picture, chosen, view) }
+    }
+
     fun togglePin() {
         val current = uiState.value.item ?: return
         viewModelScope.launch { repository.setPinned(itemId, !current.isPinned) }

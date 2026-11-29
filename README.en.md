@@ -25,6 +25,7 @@
 - 🖼️ **Link previews** stored on the phone, so they stay available offline
 - 🎧 **Audio and video player** in the app, WhatsApp voice messages included: waveform, draggable bar, 1× / 1.5× / 2× speed and a mute button on videos
 - ⏱️ **Length** of videos and songs, for saved files and for YouTube, Vimeo, TikTok and Spotify links
+- 🧊 **3D models** (GLB, GLTF, STL, OBJ, FBX, Blockbench BBMODEL): rotate and zoom them in the app, offline, and pick the view used as preview. Parts kept in separate files (textures, materials) and Draco/KTX2 compression are not supported yet
 - 🧩 **Home screen widgets**: quick save, pinned collections, to review, rediscover
 - 🔄 **In-app updates**: pull down and, if there is a new version, download and install it from there
 - 🎬 **Animated guides** inside the app (How To)
@@ -49,6 +50,7 @@ Android 8.0 or newer is required.
 | Language and UI | Kotlin, Jetpack Compose, Material 3 |
 | Storage | Room |
 | Images | Coil |
+| 3D models | [three.js](licenses/three-MIT.txt) (MIT) in a WebView with no network access |
 | Security | AndroidX Biometric |
 | Sync | Google Drive API (`appDataFolder`) |
 | Font | [Sora](licenses/Sora-OFL.txt) (SIL OFL) |

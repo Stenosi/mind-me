@@ -151,6 +151,20 @@ class Repository(
 
     fun fileUri(path: String) = files.uriFor(path)
 
+    /**
+     * Keeps a picture of a 3D model as its preview, shown in lists and widgets and sent to the cloud. The picture the
+     * app takes by itself never takes the place of one already there; one the user [chosen] does.
+     */
+    suspend fun saveModelPreview(id: String, picture: ByteArray, chosen: Boolean = false, view: String? = null) {
+        if (!chosen && db.items().get(id)?.thumbnailLocal != null) return
+        val path = files.saveModelPreview(id, picture, view) ?: return
+        // Read again: the save may have changed while the picture was being written.
+        val item = db.items().get(id) ?: return
+        db.items().update(item.copy(thumbnailLocal = path, updatedAt = System.currentTimeMillis()))
+        sync.touch(SyncTracker.ITEM, id, listOf("thumbnailLocal"))
+        files.dropPreview(item.thumbnailLocal, keep = listOfNotNull(item.filePath, path))
+    }
+
     /** Saves shared text that contains no link as a note-like item. */
     suspend fun addText(text: String, collectionId: String = UNSORTED_ID, pinned: Boolean = false): String {
         val now = System.currentTimeMillis()

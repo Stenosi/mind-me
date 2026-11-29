@@ -1,5 +1,8 @@
 package com.saveforlater.app.ui.item
 
+import com.saveforlater.app.util.viewableModelType
+import com.saveforlater.app.util.MODEL_AUTO_PREVIEW_MAX_BYTES
+import androidx.compose.material.icons.outlined.ViewInAr
 import com.saveforlater.app.ui.components.FLAT_PRESS_SHIFT
 import com.saveforlater.app.ui.components.rememberTapPress
 import com.saveforlater.app.ui.components.LocalPrivacy
@@ -113,6 +116,7 @@ import com.saveforlater.app.data.ItemKind
 import com.saveforlater.app.ui.displayTitle
 import com.saveforlater.app.ui.icon
 import com.saveforlater.app.ui.isVideo
+import com.saveforlater.app.ui.placeholderIcon
 import com.saveforlater.app.ui.previewModel
 import com.saveforlater.app.ui.subtitle
 import com.saveforlater.app.ui.usesLetterPlaceholder
@@ -182,7 +186,9 @@ fun ItemScreen(viewModel: ItemViewModel, onBack: () -> Unit) {
 
     val site = item.subtitle()
     // Pictures and video files get their own bordered media box instead of the colored header.
-    val mediaItem = item.kind == ItemKind.IMAGE || item.kind == ItemKind.VIDEO
+    // So do 3D models the app can show.
+    val modelType = viewableModelType(item.filePath)
+    val mediaItem = item.kind == ItemKind.IMAGE || item.kind == ItemKind.VIDEO || modelType != null
 
     Box(Modifier.fillMaxSize()) {
     Column(
@@ -216,7 +222,7 @@ fun ItemScreen(viewModel: ItemViewModel, onBack: () -> Unit) {
                     modifier = Modifier.align(Alignment.Center),
                 )
             } else {
-                Icon(item.kind.icon(), null, tint = c.onAccent, modifier = Modifier.align(Alignment.Center).size(96.dp))
+                Icon(item.placeholderIcon(), null, tint = c.onAccent, modifier = Modifier.align(Alignment.Center).size(96.dp))
             }
             if (item.previewModel() != null && !item.isPlayableAudio) {
                 AsyncImage(
@@ -363,7 +369,14 @@ fun ItemScreen(viewModel: ItemViewModel, onBack: () -> Unit) {
     }
 
     AnimatedVisibility(showViewer, enter = fadeIn(tween(160)), exit = fadeOut(tween(140))) {
-        ImageViewer(mediaModel(item, viewModel) ?: "", onClose = { showViewer = false })
+        if (modelType != null) {
+            ModelScreen(
+                item.filePath!!, modelType, previewPath = item.thumbnailLocal, onClose = { showViewer = false },
+                onPreview = { picture, view -> viewModel.saveModelPreview(picture, chosen = true, view = view) },
+            )
+        } else {
+            ImageViewer(mediaModel(item, viewModel) ?: "", onClose = { showViewer = false })
+        }
     }
     }
 
@@ -689,7 +702,11 @@ private fun MediaHeader(item: ItemEntity, viewModel: ItemViewModel, onBack: () -
     val c = Neo.colors
     val context = LocalContext.current
     val model = mediaModel(item, viewModel)
-    val aspect = remember(item.id, item.thumbnailLocal) { mediaAspect(context, model) }
+    val modelType = viewableModelType(item.filePath)
+    // A model's pictures are square, and the box keeps that shape while the first one is being taken.
+    val aspect = remember(item.id, item.thumbnailLocal) { if (modelType != null) 1f else mediaAspect(context, model) }
+    var modelState by remember(item.id) { mutableStateOf(ModelState()) }
+    val opensViewer = item.kind == ItemKind.IMAGE || modelType != null
     Column(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars)) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
@@ -707,7 +724,7 @@ private fun MediaHeader(item: ItemEntity, viewModel: ItemViewModel, onBack: () -
             NeoCard(
                 modifier = Modifier.fillMaxWidth().height(boxHeight),
                 shape = RoundedCornerShape(24.dp),
-                onClick = if (item.kind == ItemKind.IMAGE) onEnlarge else null,
+                onClick = if (opensViewer) onEnlarge else null,
             ) {
                 Box(Modifier.fillMaxSize().background(c.accent)) {
                     if (model != null) {
@@ -720,7 +737,31 @@ private fun MediaHeader(item: ItemEntity, viewModel: ItemViewModel, onBack: () -
                     }
                     val videoUri = if (item.kind == ItemKind.VIDEO) item.filePath?.let { viewModel.fileUri(it) } else null
                     if (videoUri != null) VideoPlayer(videoUri)
-                    if (item.kind == ItemKind.IMAGE) {
+                    if (modelType != null && model == null) {
+                        val automatic = (item.size ?: 0L) <= MODEL_AUTO_PREVIEW_MAX_BYTES
+                        // The first time, the viewer draws the model here and takes its picture.
+                        if (automatic && modelState.failure == null) {
+                            ModelWebView(
+                                item.filePath!!, modelType, preview = true, background = ModelPreviewBackground,
+                                onState = { modelState = it }, onSnapshot = { picture, _ -> viewModel.saveModelPreview(picture) }, modifier = Modifier.matchParentSize(),
+                            )
+                            // The picture is only looked at: a tap opens the viewer.
+                            Box(Modifier.matchParentSize().clickable(onClick = onEnlarge))
+                        } else {
+                            Column(
+                                Modifier.align(Alignment.Center).padding(24.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                Icon(Icons.Outlined.ViewInAr, null, tint = c.onAccent, modifier = Modifier.size(96.dp))
+                                Text(
+                                    s(modelState.message ?: R.string.model_tap_to_open),
+                                    style = MaterialTheme.typography.bodyMedium, color = c.onAccent, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                )
+                            }
+                        }
+                    }
+                    if (opensViewer) {
                         // The app's own button, like the video's sound one.
                         NeoIconButton(
                             Icons.Outlined.Fullscreen,

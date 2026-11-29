@@ -1,5 +1,6 @@
 package com.saveforlater.app.ui
 
+import com.saveforlater.app.util.viewableModelType
 import androidx.annotation.StringRes
 
 import com.saveforlater.app.R
@@ -53,6 +54,10 @@ fun ItemEntity.stillPreview(): Any? {
         ImageRequest.Builder(context).data(model).decoderFactory(BitmapFactoryDecoder.Factory()).build()
     }
 }
+
+/** The icon shown in place of a missing preview: a 3D model has its own. */
+fun ItemEntity.placeholderIcon(): ImageVector =
+    if (viewableModelType(filePath) != null) Icons.Outlined.ViewInAr else kind.icon()
 
 fun ItemKind.icon(): ImageVector = when (this) {
     ItemKind.LINK -> Icons.Outlined.Link
@@ -131,7 +136,7 @@ private val GROUP_EXTENSIONS: Map<FileGroup, Set<String>> = mapOf(
     FileGroup.SPREADSHEETS to setOf("xls", "xlsx", "ods", "csv", "tsv", "numbers"),
     FileGroup.PRESENTATIONS to setOf("ppt", "pptx", "odp", "key"),
     FileGroup.ARCHIVES to setOf("zip", "rar", "7z", "tar", "gz", "tgz"),
-    FileGroup.MODELS_3D to setOf("glb", "gltf", "obj", "stl", "fbx", "usdz", "3ds", "blend"),
+    FileGroup.MODELS_3D to setOf("glb", "gltf", "obj", "stl", "fbx", "usdz", "3ds", "blend", "bbmodel"),
     FileGroup.EBOOKS to setOf("epub", "mobi", "azw3", "azw"),
     FileGroup.CODE_DATA to setOf("json", "xml", "yaml", "yml", "md", "py", "js", "ts", "kt", "java", "c", "cpp", "h", "cs", "go", "rs", "rb", "php", "sh", "sql", "html", "css", "toml", "ini"),
     FileGroup.FONTS to setOf("ttf", "otf", "woff", "woff2"),

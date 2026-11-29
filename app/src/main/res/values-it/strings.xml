@@ -418,4 +418,12 @@
     <string name="demo_memes">Meme</string>
     <string name="demo_save_cat">Il gatto del lunedì</string>
     <string name="demo_save_soup">Zuppa di stagione</string>
+    <string name="model_unreadable">Questo modello non si può mostrare.</string>
+    <string name="model_missing">Alcune parti o texture stanno in file separati che non sono stati salvati.</string>
+    <string name="model_compressed">Questo modello usa una compressione non ancora supportata.</string>
+    <string name="model_tap_to_open">Tocca per aprire il modello</string>
+    <string name="model_reset">Vista iniziale</string>
+    <string name="model_turn">Ruota il modello</string>
+    <string name="model_use_preview">Usa come anteprima</string>
+    <string name="model_preview_saved">Anteprima salvata</string>
 </resources>

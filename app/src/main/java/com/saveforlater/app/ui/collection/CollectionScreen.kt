@@ -1,5 +1,7 @@
 package com.saveforlater.app.ui.collection
 
+import com.saveforlater.app.util.viewableModelType
+import com.saveforlater.app.ui.item.ModelPreviewBackground
 import com.saveforlater.app.ui.components.withNameFmt
 
 import com.saveforlater.app.util.plural
@@ -128,6 +130,7 @@ import com.saveforlater.app.ui.icon
 import com.saveforlater.app.ui.label
 import com.saveforlater.app.ui.stillPreview
 import com.saveforlater.app.ui.isVideo
+import com.saveforlater.app.ui.placeholderIcon
 import com.saveforlater.app.ui.previewModel
 import com.saveforlater.app.ui.subtitle
 import com.saveforlater.app.ui.theme.Neo
@@ -528,14 +531,16 @@ fun ItemCard(
                             color = c.onAccent,
                         )
                     } else {
-                        Icon(item.kind.icon(), null, tint = c.onAccent, modifier = Modifier.size(48.dp))
+                        Icon(item.placeholderIcon(), null, tint = c.onAccent, modifier = Modifier.size(48.dp))
                     }
                     if (item.previewModel() != null) {
+                        // A 3D model's picture is shown whole, as the user framed it, on its own backdrop.
+                        val isModel = viewableModelType(item.filePath) != null
                         AsyncImage(
                             model = item.stillPreview(),
                             contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.matchParentSize(),
+                            contentScale = if (isModel) ContentScale.Fit else ContentScale.Crop,
+                            modifier = Modifier.matchParentSize().then(if (isModel) Modifier.background(ModelPreviewBackground) else Modifier),
                         )
                     }
                     // Link videos show the site's own picture as it is; only video files get the app's play badge.

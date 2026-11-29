@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<!-- The page shows files that come from anywhere: it may only read what the app hands to it, never the network. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; connect-src 'self' blob: data:; img-src 'self' blob: data:; style-src 'unsafe-inline'; worker-src blob:">
+<style>
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+</style>
+<script type="importmap">{ "imports": { "three": "./three/build/three.module.js" } }</script>
+</head>
+<body>
+<script type="module" src="./viewer.js"></script>
+</body>
+</html>

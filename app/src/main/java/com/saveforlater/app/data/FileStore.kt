@@ -1,5 +1,6 @@
 package com.saveforlater.app.data
 
+import com.saveforlater.app.util.withModelView
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -106,6 +107,29 @@ class FileStore(private val context: Context) {
                 connection.disconnect()
             }
         }.getOrNull()
+    }
+
+    /**
+     * The picture the 3D viewer took of a model, with the point of view it was taken from if the user chose it.
+     * Returns its path, or null when it is not a picture.
+     */
+    suspend fun saveModelPreview(itemId: String, picture: ByteArray, view: String?): String? = withContext(Dispatchers.IO) {
+        runCatching {
+            val bitmap = android.graphics.BitmapFactory.decodeByteArray(picture, 0, picture.size) ?: return@runCatching null
+            val dir = File(root, itemId).apply { mkdirs() }
+            // A new name each time, so that nothing keeps showing the picture it had read under the old one.
+            val out = File(dir, "model-${System.currentTimeMillis()}.jpg")
+            save(scaled(bitmap), out)
+            if (view != null) out.writeBytes(withModelView(out.readBytes(), view))
+            out.absolutePath
+        }.getOrNull()
+    }
+
+    /** Deletes a preview picture that is no longer used. Files outside the app's folder and those in [keep] stay. */
+    fun dropPreview(path: String?, keep: List<String> = emptyList()) {
+        if (path == null || path in keep) return
+        val file = File(path)
+        if (file.startsWith(root)) file.delete()
     }
 
     fun deleteAll() {
