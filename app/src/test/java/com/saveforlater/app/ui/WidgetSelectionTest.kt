@@ -10,6 +10,7 @@ import com.saveforlater.app.widget.rediscover
 import com.saveforlater.app.widget.reviewList
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** What the widgets show, and the time written on the audio player. */
@@ -59,14 +60,25 @@ class WidgetSelectionTest {
         assertNull(rediscover(emptyList(), collections, now, 5))
     }
 
-    @Test fun collectionTilesFillTheWidget() {
-        // One row in a widget one cell tall, whether there is one collection or two.
-        assertEquals(70, collectionTileHeight(100, 1))
-        assertEquals(70, collectionTileHeight(100, 2))
-        // Two rows share the room; many rows stop at the smallest tile and scroll.
-        assertEquals(81, collectionTileHeight(200, 4))
-        assertEquals(44, collectionTileHeight(100, 8))
+    @Test fun oneCellTallShowsOneRowThatFillsTheCard() {
+        for (collections in listOf(1, 2, 4, 8)) assertEquals(70, collectionTileHeight(100, collections))
+    }
+
+    @Test fun upToThreeRowsFitATallerWidgetWithoutScrolling() {
+        for (height in listOf(160, 200, 220, 330)) {
+            for (collections in 1..6) {
+                val rows = (collections + 1) / 2
+                val used = rows * collectionTileHeight(height, collections) + (rows - 1) * 8
+                assertTrue("$collections in $height dp use $used", used < height - 30)
+            }
+        }
+        assertEquals(80, collectionTileHeight(200, 4))
         assertEquals(96, collectionTileHeight(400, 1))
+    }
+
+    @Test fun moreRowsShareTheRoomThenScroll() {
+        assertEquals(69, collectionTileHeight(330, 8))
+        assertEquals(44, collectionTileHeight(200, 12))
     }
 
     @Test fun playTimes() {

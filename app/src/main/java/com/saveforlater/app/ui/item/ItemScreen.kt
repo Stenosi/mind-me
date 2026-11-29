@@ -721,17 +721,12 @@ private fun MediaHeader(item: ItemEntity, viewModel: ItemViewModel, onBack: () -
                     val videoUri = if (item.kind == ItemKind.VIDEO) item.filePath?.let { viewModel.fileUri(it) } else null
                     if (videoUri != null) VideoPlayer(videoUri)
                     if (item.kind == ItemKind.IMAGE) {
-                        Icon(
+                        // The app's own button, like the video's sound one.
+                        NeoIconButton(
                             Icons.Outlined.Fullscreen,
                             s(R.string.enlarge),
-                            tint = Color.White,
-                            modifier = Modifier
-                                .align(Alignment.BottomEnd)
-                                .padding(12.dp)
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(Color(0x99000000))
-                                .padding(8.dp)
-                                .size(24.dp),
+                            onClick = onEnlarge,
+                            modifier = Modifier.align(Alignment.BottomEnd).padding(12.dp),
                         )
                     }
                 }

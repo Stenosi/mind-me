@@ -163,7 +163,8 @@ Condivisione di un testo con più link, uno per riga, verso l'app: ogni link div
 - **0.7.0 — Widget: fatti** i quattro (Salva al volo, Collezioni fissate, Da rivedere, Riscopri). I salvataggi delle collezioni private non compaiono mai; una collezione privata fissata mostra la tessera con nome, icona, colore e lucchetto (toccandola l app chiede l accesso). Con il blocco dell app i widget mostrano "Bloccato". Idea: usare piu copie dello stesso widget con contenuti diversi. Da provare su Xiaomi: se il menu a pressione lunga sull icona offre gia i widget (altrimenti aggiungere una scorciatoia).
 - **Estensione 0.3.0 — avviso "Ricarica": fatto** (popup e impostazioni, quando cambiano manifest o file del processo in background; vale solo per il caricamento da cartella). Alternative scartate per ora: avviso da GitHub, Chrome Web Store.
 - **Guida How To "Cosa fanno i widget": nell app** (provata su emulatore, pubblicata con la 0.8.0, da vedere sul telefono). Dettagli in `docs/GUIDE-WIDGET.md`.
-- **Widget Collezioni fissate:** con 3 o piu collezioni, alla misura iniziale (una riga) la seconda appare tagliata. Proposta: partire con due righe di altezza.
+- **Widget Collezioni fissate (0.8.2):** a una riga mostra una riga centrata e scorre; a due righe stanno senza scorrere fino a 3 righe di collezioni. A una riga va bene che si scorra. Da provare su Xiaomi. Pulsante per ingrandire le foto nello stile dell app.
+- **Prossimo da ragionare:** altri formati di file (punto 10k), partendo dai modelli 3D.
 - **Icone delle collezioni:** nel selettore l aereo ha sostituito la valigia (chi la usa la mantiene). La risata ("laugh") ha preso il posto di quella a quattro quadrati.
 - **Video: barra trascinabile, tempi, 1x/1,5x/2x, muto in alto a destra (da provare sul telefono).**
 - **Audio: forma d onda specchiata che fa da barra (da provare sul telefono).**

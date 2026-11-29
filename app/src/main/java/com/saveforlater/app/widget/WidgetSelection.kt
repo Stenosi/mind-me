@@ -10,14 +10,23 @@ import com.saveforlater.app.data.ItemEntity
 
 private fun privateIds(collections: List<CollectionEntity>) = collections.filter { it.isPrivate }.map { it.id }.toSet()
 
+/** Below this height (dp) a widget is one home screen cell tall. */
+private const val ONE_CELL_BELOW = 140
+
 /**
- * The height (dp) of each tile of the pinned collections, for a widget [height] dp tall: the rows share the room left
- * by the frame and the card, within sensible limits (past the smallest, the widget scrolls).
+ * The height (dp) of each tile of the pinned collections, for a widget [height] dp tall.
+ * - One cell tall: a row fills the card, so it sits in the middle; the other rows are reached by scrolling.
+ * - Taller, up to three rows: all of them fit, with smaller tiles if needed, and nothing scrolls.
+ * - More rows: they share the room down to the usual smallest tile, then the widget scrolls.
  */
 internal fun collectionTileHeight(height: Int, collections: Int): Int {
+    // 10 dp of see-through frame and 20 of card padding.
+    val room = height - 30
+    if (height < ONE_CELL_BELOW) return room.coerceIn(36, 96)
     val rows = if (collections <= 1) 1 else (collections + 1) / 2
-    // 10 dp of see-through frame and 20 of card padding, then 8 between rows.
-    return ((height - 30 - (rows - 1) * 8) / rows).coerceIn(44, 96)
+    val gaps = (rows - 1) * 8 // 8 dp between rows
+    // A dp to spare when they must fit: rounding to pixels would otherwise leave the list able to move a little.
+    return if (rows <= 3) ((room - 1 - gaps) / rows).coerceIn(32, 96) else ((room - gaps) / rows).coerceIn(44, 96)
 }
 
 /** The pinned collections, private ones too (opening one asks who you are), in the order of their names. */
