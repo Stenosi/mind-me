@@ -403,4 +403,20 @@
     <string name="widget_sample_save_3">Weekend at the lake</string>
     <string name="mute">Mute</string>
     <string name="unmute">Unmute</string>
+    <string name="widgets_guide_title">What each widget does</string>
+    <string name="widgets_guide_summary">Save, open and rediscover from the home screen</string>
+    <string name="widgets_guide_quick">saves the copied link to Unsorted, or opens search.</string>
+    <string name="widgets_guide_pinned">your pinned collections. Private ones ask who you are.</string>
+    <string name="widgets_guide_review">pinned saves first, then the ones never opened.</string>
+    <string name="widgets_guide_rediscover">one old save, a different one every day.</string>
+    <string name="widgets_guide_hint_paste">Saves the link you copied</string>
+    <string name="widgets_guide_hint_search">The magnifier opens search</string>
+    <string name="widgets_guide_hint_open">One tap opens the collection</string>
+    <string name="widgets_guide_hint_private">Private ones ask who you are</string>
+    <string name="widgets_guide_hint_order">Pinned, then never opened</string>
+    <string name="widgets_guide_hint_leaves">Opened: it leaves the list</string>
+    <string name="widgets_guide_hint_daily">One old save a day</string>
+    <string name="demo_memes">Memes</string>
+    <string name="demo_save_cat">The Monday cat</string>
+    <string name="demo_save_soup">Seasonal soup</string>
 </resources>

@@ -161,6 +161,10 @@ Condivisione di un testo con più link, uno per riga, verso l'app: ogni link div
 - **0.6.0 — Tag nella selezione multipla: fatto.** In basso Condividi / Sposta / Tag, in alto Tutti, Elimina, X. Pannello con i tag (spunta, 2/3, sbiadito) e nuovo tag; Applica.
 - **0.7.0 — Lettore audio nella pagina del salvataggio: fatto** (tocco o trascinamento sulla barra, 1x/1,5x/2x, pausa quando si esce).
 - **0.7.0 — Widget: fatti** i quattro (Salva al volo, Collezioni fissate, Da rivedere, Riscopri). I salvataggi delle collezioni private non compaiono mai; una collezione privata fissata mostra la tessera con nome, icona, colore e lucchetto (toccandola l app chiede l accesso). Con il blocco dell app i widget mostrano "Bloccato". Idea: usare piu copie dello stesso widget con contenuti diversi. Da provare su Xiaomi: se il menu a pressione lunga sull icona offre gia i widget (altrimenti aggiungere una scorciatoia).
+- **Estensione 0.3.0 — avviso "Ricarica": fatto** (popup e impostazioni, quando cambiano manifest o file del processo in background; vale solo per il caricamento da cartella). Alternative scartate per ora: avviso da GitHub, Chrome Web Store.
+- **Guida How To "Cosa fanno i widget": nell app** (provata su emulatore, pubblicata con la 0.8.0, da vedere sul telefono). Dettagli in `docs/GUIDE-WIDGET.md`.
+- **Widget Collezioni fissate:** con 3 o piu collezioni, alla misura iniziale (una riga) la seconda appare tagliata. Proposta: partire con due righe di altezza.
+- **Icone delle collezioni:** nel selettore l aereo ha sostituito la valigia (chi la usa la mantiene). La risata ("laugh") ha preso il posto di quella a quattro quadrati.
 - **Video: barra trascinabile, tempi, 1x/1,5x/2x, muto in alto a destra (da provare sul telefono).**
 - **Audio: forma d onda specchiata che fa da barra (da provare sul telefono).**
 - **Durata: fatta** (campo durationMs, database versione 5; file letti sul telefono; YouTube, Vimeo, TikTok, Spotify dalle pagine pubbliche, 15 per avvio). Instagram: la legge l estensione (versione 0.2.0) col pulsante "Recupera le info mancanti"; da verificare su un Instagram vero.

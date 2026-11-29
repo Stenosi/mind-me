@@ -167,12 +167,19 @@ private fun pressNow(t: Float): Float = PRESSES.sumOf { (seg(t, it.first, 150f) 
 
 /** A save as shown in a collection's grid, from the app's own pieces (card, NEW chip, pin notch). */
 @Composable
-internal fun DemoSaveCard(save: DemoSave, isNew: Boolean, pinned: Boolean, modifier: Modifier = Modifier) {
+internal fun DemoSaveCard(
+    save: DemoSave,
+    isNew: Boolean,
+    pinned: Boolean,
+    modifier: Modifier = Modifier,
+    /** A drawing that fills the top of the card, in place of the colour and the icon. */
+    picture: (@Composable () -> Unit)? = null,
+) {
     val c = Neo.colors
     NeoCard(modifier = modifier.width(170.dp).height(186.dp)) {
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxWidth().height(100.dp).background(save.color), contentAlignment = Alignment.Center) {
-                Icon(save.icon, null, tint = Color(0xFF111111), modifier = Modifier.size(48.dp))
+                if (picture != null) picture() else Icon(save.icon, null, tint = Color(0xFF111111), modifier = Modifier.size(48.dp))
                 if (isNew) {
                     NeoChip(
                         s(R.string.new_badge),

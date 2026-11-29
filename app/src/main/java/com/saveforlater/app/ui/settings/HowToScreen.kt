@@ -30,6 +30,7 @@ import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.TouchApp
+import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.FileUpload
@@ -149,6 +150,15 @@ private fun guides() = listOf(
         steps = listOf(
             s(R.string.while_you_are_choosing_several_saves_t),
         ),
+    ),
+    Guide(
+        section = s(R.string.guides_finding),
+        icon = Icons.Outlined.Widgets,
+        title = s(R.string.widgets_guide_title),
+        summary = s(R.string.widgets_guide_summary),
+        // Its lines follow the animation (and jump to their part), so it draws them itself.
+        animation = { WidgetsAnimation() },
+        steps = emptyList(),
     ),
     Guide(
         section = s(R.string.guides_data),

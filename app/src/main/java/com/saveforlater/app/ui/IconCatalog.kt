@@ -36,6 +36,7 @@ import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.outlined.SentimentVerySatisfied
 import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.material.icons.outlined.Smartphone
 import androidx.compose.material.icons.outlined.SportsEsports
@@ -80,20 +81,21 @@ object IconCatalog {
         "home" to Icons.Outlined.Home,
         "idea" to Icons.Outlined.Lightbulb,
         "laptop" to Icons.Outlined.Laptop,
+        "laugh" to Icons.Outlined.SentimentVerySatisfied,
         "moon" to Icons.Outlined.DarkMode,
         "palette" to Icons.Outlined.Palette,
         "phone" to Icons.Outlined.Smartphone,
+        "plane" to Icons.Outlined.Flight,
         "restaurant" to Icons.Outlined.Restaurant,
         "school" to Icons.Outlined.School,
         "star" to Icons.Outlined.StarBorder,
         "sun" to Icons.Outlined.LightMode,
-        "travel" to Icons.Outlined.Luggage,
-        "window" to Icons.Outlined.Window,
     )
 
     /** Keys that existing collections may still use but the picker no longer offers: they keep showing their icon. */
     private val legacy: Map<String, ImageVector> = mapOf(
-        "plane" to Icons.Outlined.Flight,
+        "travel" to Icons.Outlined.Luggage,
+        "window" to Icons.Outlined.Window,
         "flag" to Icons.Outlined.Flag,
         "bike" to Icons.Outlined.DirectionsBike,
         "money" to Icons.Outlined.Payments,

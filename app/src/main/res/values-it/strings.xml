@@ -402,4 +402,20 @@
     <string name="widget_sample_save_3">Weekend al lago</string>
     <string name="mute">Togli l\'audio</string>
     <string name="unmute">Attiva l\'audio</string>
+    <string name="widgets_guide_title">Cosa fanno i widget</string>
+    <string name="widgets_guide_summary">Salva, apri e riscopri dalla Home</string>
+    <string name="widgets_guide_quick">salva il link copiato in Da ordinare, o apre la ricerca.</string>
+    <string name="widgets_guide_pinned">le collezioni con la puntina. Per quelle private serve l\'accesso.</string>
+    <string name="widgets_guide_review">prima i salvataggi fissati, poi quelli mai aperti.</string>
+    <string name="widgets_guide_rediscover">un vecchio salvataggio, diverso ogni giorno.</string>
+    <string name="widgets_guide_hint_paste">Salva il link che hai copiato</string>
+    <string name="widgets_guide_hint_search">La lente apre la ricerca</string>
+    <string name="widgets_guide_hint_open">Un tocco apre la collezione</string>
+    <string name="widgets_guide_hint_private">Le private chiedono l\'accesso</string>
+    <string name="widgets_guide_hint_order">Fissati, poi mai aperti</string>
+    <string name="widgets_guide_hint_leaves">Aperto: esce dall\'elenco</string>
+    <string name="widgets_guide_hint_daily">Un vecchio salvataggio al giorno</string>
+    <string name="demo_memes">Meme</string>
+    <string name="demo_save_cat">Il gatto del lunedì</string>
+    <string name="demo_save_soup">Zuppa di stagione</string>
 </resources>
