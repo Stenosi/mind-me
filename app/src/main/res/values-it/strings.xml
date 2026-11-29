@@ -352,4 +352,18 @@
     <string name="demo_your_drive">Il tuo Drive</string>
     <string name="demo_this_phone">Questo telefono</string>
     <string name="demo_other_devices">Altri dispositivi</string>
+    <string name="update_available_title">Nuova versione</string>
+    <string name="update_available_message">Mind Me %1$s è pronta. Hai la %2$s.</string>
+    <string name="update_now">Aggiorna</string>
+    <string name="update_later">Dopo</string>
+    <string name="update_permission_title">Consenti aggiornamenti</string>
+    <string name="update_permission_message">Per aggiornarsi, Mind Me ha bisogno del permesso di installare app. Lo fai una volta sola.</string>
+    <string name="update_open_settings">Apri</string>
+    <string name="update_downloading">Scaricamento…</string>
+    <string name="update_ready_title">Pronta da installare</string>
+    <string name="update_ready_message">Android ti chiederà conferma. I tuoi salvataggi restano dove sono.</string>
+    <string name="update_install">Installa</string>
+    <string name="update_failed_title">Aggiornamento non scaricato</string>
+    <string name="update_failed_message">Controlla la connessione e riprova.</string>
+    <string name="update_retry">Riprova</string>
 </resources>

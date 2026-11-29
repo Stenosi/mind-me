@@ -15,6 +15,7 @@ import com.saveforlater.app.data.DriveApi
 import com.saveforlater.app.data.DriveAuth
 import com.saveforlater.app.data.SyncEngine
 import com.saveforlater.app.data.SyncTracker
+import com.saveforlater.app.data.Updates
 import com.saveforlater.app.data.FileStore
 import com.saveforlater.app.data.MetadataFetcher
 import com.saveforlater.app.data.Repository
@@ -39,6 +40,7 @@ class AppContainer(app: Application) {
     val repository = Repository(database, MetadataFetcher(), fileStore, appScope, app.getSharedPreferences("maintenance", Context.MODE_PRIVATE), sync)
 
     val autoSync = AutoSync(appScope, driveAuth, syncEngine)
+    val updates = Updates(app, appScope, BuildConfig.VERSION_NAME)
 
     init {
         sync.onLocalChange = autoSync::changed

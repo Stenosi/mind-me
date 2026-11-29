@@ -5,6 +5,11 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+// One number decides both the name and the code, the same on this PC and on GitHub: 0.5.0 -> 500. So a newer version
+// always installs over an older one, wherever each was built.
+val appVersion = providers.gradleProperty("mindme.version").get()
+val appVersionCode = appVersion.split('.').let { (major, minor, patch) -> major.toInt() * 10_000 + minor.toInt() * 100 + patch.toInt() }
+
 android {
     namespace = "com.saveforlater.app"
     compileSdk = 35
@@ -13,9 +18,8 @@ android {
         applicationId = "com.saveforlater.app"
         minSdk = 26
         targetSdk = 35
-        // The release workflow passes the number of the build and the tag; a local build keeps the defaults.
-        versionCode = System.getenv("VERSION_CODE")?.toIntOrNull() ?: 1
-        versionName = System.getenv("VERSION_NAME") ?: "0.1.0"
+        versionCode = appVersionCode
+        versionName = appVersion
     }
 
     signingConfigs {

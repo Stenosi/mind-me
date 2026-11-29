@@ -154,3 +154,7 @@ Condivisione di un testo con più link, uno per riga, verso l'app: ogni link div
 - **Prove sulla sincronizzazione con due dispositivi: rimandate** finche non c e anche il PC.
 - **Sotto-collezioni: rimandate.** Tag nella selezione multipla (aggiungere o togliere un tag a piu salvataggi insieme): spiegato, in attesa di decisione.
 - **Widget: proposte** (A salva al volo 4x1, B collezioni fissate 4x2, C da rivedere 4x3, D riscopri 2x2) mostrate in chat, da scegliere. Vincoli: nei widget non si puo scrivere (serve un pulsante Incolla), le collezioni private non devono comparire.
+- **Aggiornamento dall app: fatto (da pubblicare con la 0.5.0).** Trascinando verso il basso si controlla l ultima release; scarica e installa. Nessun controllo automatico all apertura (da decidere).
+- Pubblicare una versione: alzare `mindme.version` in `gradle.properties`, aggiornare i README se serve, push del tag `v<versione>`. GitHub esegue i test, controlla la firma e pubblica. Il codice versione deriva dal nome (0.5.0 -> 500).
+- Chiave di firma: resta quella attuale (debug.keystore del PC, copia nel secret di GitHub). Conservarne una copia: se si perde, non si aggiorna senza reinstallare.
+- **Tag nella selezione multipla:** struttura proposta con mockup (barra in basso Condividi / Sposta / Tag / Elimina, pannello a tre stati), da approvare.

@@ -39,22 +39,17 @@ import kotlinx.coroutines.launch
 private const val HIDDEN_DP = 96f
 
 /**
- * Pulling down anywhere in the app starts a synchronisation. The indicator comes down from the very top of the
+ * Pulling down anywhere in the app refreshes (a new version of the app, the cloud library). The indicator comes down from the very top of the
  * screen, below the status bar, as a small neo-brutalist tile: an arrow while pulling, a turning refresh sign while
- * [onRefresh] runs. When [enabled] is false (no account connected) the content is shown as it is.
+ * [onRefresh] runs.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SyncPullRefresh(
-    enabled: Boolean,
     onRefresh: suspend () -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    if (!enabled) {
-        Box(modifier) { content() }
-        return
-    }
     val scope = rememberCoroutineScope()
     val state = rememberPullToRefreshState()
     var refreshing by remember { mutableStateOf(false) }
@@ -103,7 +98,7 @@ private fun BoxScope.SyncIndicator(state: PullToRefreshState, refreshing: Boolea
         if (refreshing) {
             Icon(Icons.Filled.Refresh, null, tint = c.ink, modifier = Modifier.size(26.dp).graphicsLayer { rotationZ = spin })
         } else {
-            // The arrow turns to point up once the pull is long enough to start the sync.
+            // The arrow turns to point up once the pull is long enough to start refreshing.
             Icon(
                 Icons.Filled.ArrowDownward,
                 null,

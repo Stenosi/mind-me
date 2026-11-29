@@ -23,18 +23,19 @@
 - 💾 **Backup and restore** in a single `.zip` file
 - ☁️ Optional **sync** with your own Google Drive, in a hidden folder only the app can open
 - 🖼️ **Link previews** stored on the phone, so they stay available offline
+- 🔄 **In-app updates**: pull down and, if there is a new version, download and install it from there
 - 🎬 **Animated guides** inside the app (How To)
 - 🌍 English and Italian · 🌙 Light and dark themes
 
 ## Privacy
 
-Your saves stay on your phone. If you turn sync on, they go to a hidden folder of **your** Google Drive: the app cannot see your other files. Previews use only the public data of pages, and the app always identifies itself as what it is. Policy: [privacy](https://stenosi.github.io/mind-me-site/privacy.html).
+Your saves stay on your phone. If you turn sync on, they go to a hidden folder of **your** Google Drive: the app cannot see your other files. When you pull down, the app asks GitHub for the latest version, sending nothing about you or your saves. Previews use only the public data of pages, and the app always identifies itself as what it is. Policy: [privacy](https://stenosi.github.io/mind-me-site/privacy.html).
 
 ## Installation
 
 1. From the [latest release](https://github.com/Stenosi/mind-me/releases/latest) download `MindMe-vX.Y.Z.apk` (the `-debug` file is only for tracking down problems).
 2. Open it on your phone and, if asked, allow installing from that source.
-3. Later versions install over the previous one and keep your data.
+3. From version 0.5.0, later ones come through the app: pull down, tap **Update** and confirm. The first time, Android asks you to allow Mind Me to install apps. Your data stays.
 
 Android 8.0 or newer is required.
 

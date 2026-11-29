@@ -1,6 +1,7 @@
 name: Release
 
-# Pushing a tag such as v0.2.0 builds the app and publishes it as a release with the APK attached.
+# Pushing a tag such as v0.5.0 tests and builds the app, then publishes it as a release with the APK attached.
+# The app on the phone offers that release when the user pulls down to refresh.
 on:
   push:
     tags: ["v*"]
@@ -19,6 +20,9 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
+      - name: Check that the tag matches the version of the app
+        if: github.ref_type == 'tag'
+        run: tr -d '\r' < gradle.properties | grep -qx "mindme.version=${GITHUB_REF_NAME#v}"
       # The same signing key as the app already on the phone, so an update keeps its data.
       - name: Restore the signing key
         run: |
@@ -26,16 +30,19 @@ jobs:
           echo "DEBUG_KEYSTORE_FILE=$RUNNER_TEMP/debug.keystore" >> "$GITHUB_ENV"
         env:
           DEBUG_KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
-      - name: Build
+      - name: Test
         run: |
-          export VERSION_CODE=$((10 + GITHUB_RUN_NUMBER))
-          if [ "$GITHUB_REF_TYPE" = "tag" ]; then export VERSION_NAME="${GITHUB_REF_NAME#v}"; else export VERSION_NAME="0.0.$GITHUB_RUN_NUMBER"; fi
           chmod +x gradlew
-          ./gradlew assembleRelease assembleDebug
-      - name: Show who signed the APK
+          ./gradlew testDebugUnitTest
+      - name: Build
+        run: ./gradlew assembleRelease assembleDebug
+      # An APK signed with any other key could not update the installed app: never publish one.
+      - name: Check who signed the APK
+        env:
+          EXPECTED: 806a70ada38d17859e064b80e9d8179d616a36db6d795c9b437ecb20cb4e468e
         run: |
           for apk in app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/debug/app-debug.apk; do
-            "$(ls -d $ANDROID_HOME/build-tools/*/ | tail -1)apksigner" verify --print-certs "$apk" | grep -E "SHA-256"
+            "$(ls -d $ANDROID_HOME/build-tools/*/ | tail -1)apksigner" verify --print-certs "$apk" | tee /dev/stderr | grep -q "SHA-256 digest: $EXPECTED"
           done
       - name: Publish the release
         if: github.ref_type == 'tag'

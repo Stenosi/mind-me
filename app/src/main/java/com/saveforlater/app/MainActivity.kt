@@ -59,6 +59,9 @@ import com.saveforlater.app.ui.settings.LanguageScreen
 import com.saveforlater.app.ui.settings.SettingsScreen
 import com.saveforlater.app.ui.settings.SettingsViewModel
 import com.saveforlater.app.ui.components.SyncPullRefresh
+import com.saveforlater.app.ui.components.UpdatePrompt
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import com.saveforlater.app.ui.theme.SaveForLaterTheme
 
 private object Routes {
@@ -129,7 +132,6 @@ class MainActivity : FragmentActivity() {
                 val overlays = remember { OverlayHost() }
                 val idArg = listOf(navArgument("id") { type = NavType.StringType })
 
-                val cloudConnected by container.driveAuth.connectedState.collectAsStateWithLifecycle()
                 val privacyClosed by container.privacy.closed.collectAsStateWithLifecycle(initialValue = true)
                 val privacyUi = PrivacyUi(
                     closed = privacyClosed,
@@ -139,8 +141,15 @@ class MainActivity : FragmentActivity() {
                     unlock = { authenticate(s(R.string.unlock_private_collections)) { container.privacy.unlocked.value = true } },
                 )
                 CompositionLocalProvider(LocalOverlayHost provides overlays, LocalPrivacy provides privacyUi) {
-                    // Pulling down on any screen syncs with the cloud (when an account is connected).
-                    SyncPullRefresh(enabled = cloudConnected, onRefresh = container.autoSync::refresh, modifier = Modifier.fillMaxSize()) {
+                    // Pulling down on any screen looks for a new version of the app and, when an account is
+                    // connected, syncs with the cloud.
+                    val onRefresh: suspend () -> Unit = {
+                        coroutineScope {
+                            launch { container.updates.check() }
+                            launch { container.autoSync.refresh() }
+                        }
+                    }
+                    SyncPullRefresh(onRefresh = onRefresh, modifier = Modifier.fillMaxSize()) {
                         NavHost(
                             navController = nav,
                             startDestination = Routes.HOME,
@@ -243,6 +252,7 @@ class MainActivity : FragmentActivity() {
                             }
                         }
 
+                        UpdatePrompt(container.updates)
                         OverlayLayers(overlays)
 
                         // Drawn last and opaque, so nothing of the app shows (or can be touched) while locked.

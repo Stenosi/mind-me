@@ -353,4 +353,18 @@
     <string name="demo_your_drive">Your Drive</string>
     <string name="demo_this_phone">This phone</string>
     <string name="demo_other_devices">Other devices</string>
+    <string name="update_available_title">New version</string>
+    <string name="update_available_message">Mind Me %1$s is ready. You have %2$s.</string>
+    <string name="update_now">Update</string>
+    <string name="update_later">Later</string>
+    <string name="update_permission_title">Allow updates</string>
+    <string name="update_permission_message">To update itself, Mind Me needs your permission to install apps. You only do this once.</string>
+    <string name="update_open_settings">Settings</string>
+    <string name="update_downloading">Downloading…</string>
+    <string name="update_ready_title">Ready to install</string>
+    <string name="update_ready_message">Android will ask you to confirm. Your saves stay where they are.</string>
+    <string name="update_install">Install</string>
+    <string name="update_failed_title">Update not downloaded</string>
+    <string name="update_failed_message">Check your connection and try again.</string>
+    <string name="update_retry">Retry</string>
 </resources>
