@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Colours of the home screen widgets, matched to the app's two themes. -->
+<resources>
+    <color name="widget_ink">#FF111111</color>
+    <color name="widget_muted">#FF5F5F66</color>
+    <color name="widget_ink_light">#FF111111</color>
+    <color name="widget_muted_light">#FF5F5F66</color>
+    <color name="widget_ink_dark">#FFF4F4F5</color>
+    <color name="widget_muted_dark">#FFB4B8C0</color>
+</resources>

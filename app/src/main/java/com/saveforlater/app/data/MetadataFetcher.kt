@@ -17,6 +17,8 @@ data class LinkMetadata(
     val isVideo: Boolean,
     /** Who made the video or post, for example "@name" or a channel name. */
     val author: String? = null,
+    /** Length of the video or song, when the site says it. */
+    val durationMs: Long? = null,
 )
 
 /**
@@ -33,7 +35,8 @@ class MetadataFetcher {
 
         val special = runCatching {
             when {
-                host == "youtube.com" || host.endsWith(".youtube.com") || host == "youtu.be" -> oEmbed("https://www.youtube.com/oembed?format=json&url=", secureUrl, "YouTube")
+                host == "youtube.com" || host.endsWith(".youtube.com") || host == "youtu.be" ->
+                    oEmbed("https://www.youtube.com/oembed?format=json&url=", secureUrl, "YouTube")?.let { it.copy(durationMs = youTubeDuration(secureUrl)) }
                 host == "vimeo.com" -> oEmbed("https://vimeo.com/api/oembed.json?url=", secureUrl, "Vimeo")
                 host.endsWith("tiktok.com") -> tikTok(secureUrl)
                 else -> null
@@ -70,8 +73,18 @@ class MetadataFetcher {
             faviconUrl = "https://${URI(url).host}/favicon.ico",
             isVideo = true,
             author = json.optString("author_name").takeIf { it.isNotBlank() },
+            // Vimeo says it here, in seconds; YouTube does not.
+            durationMs = secondsDurationMs(json.optString("duration")),
         )
     }
+
+    /** YouTube writes the length of a video only in its page. Null when the page does not give it. */
+    private fun youTubeDuration(url: String): Long? = runCatching {
+        // YouTube Music shows the same videos; its own page does not carry the length.
+        val page = url.replace("://music.youtube.com", "://www.youtube.com")
+        val doc = Jsoup.connect(page).userAgent(USER_AGENT).timeout(TIMEOUT_MS).followRedirects(true).maxBodySize(MAX_BODY_BYTES).get()
+        parse(doc).durationMs
+    }.getOrNull()
 
     /**
      * TikTok pages carry the video's details (caption, author, cover) as data inside the public page, which is
@@ -106,6 +119,7 @@ class MetadataFetcher {
             faviconUrl = "https://www.tiktok.com/favicon.ico",
             isVideo = true,
             author = authorId?.let { "@$it" },
+            durationMs = secondsDurationMs(video?.optString("duration")),
         )
     }
 
@@ -135,7 +149,10 @@ class MetadataFetcher {
             VIDEO_HOSTS.any { host.endsWith(it) } ||
             (host.endsWith("instagram.com") && (path.contains("/reel") || path.contains("/tv/")))
 
-        return LinkMetadata(title, description, image, site, favicon, isVideo, author = meta("author"))
+        val duration = secondsDurationMs(meta("music:duration", "video:duration", "og:video:duration"))
+            ?: isoDurationMs(doc.selectFirst("meta[itemprop=duration]")?.attr("content"))
+
+        return LinkMetadata(title, description, image, site, favicon, isVideo, author = meta("author"), durationMs = duration)
     }
 
     internal companion object {

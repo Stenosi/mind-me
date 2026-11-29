@@ -138,6 +138,7 @@ import com.saveforlater.app.ui.components.SiteCover
 import com.saveforlater.app.ui.components.LocalPrivacy
 import com.saveforlater.app.ui.components.PrivateLockedPane
 import com.saveforlater.app.ui.components.SecureWindowWhile
+import com.saveforlater.app.util.formatPlayTime
 import com.saveforlater.app.util.placeholderInitial
 
 @Composable
@@ -545,6 +546,19 @@ fun ItemCard(
                             fill = collectionBadge.second,
                             contentColor = Color(0xFF111111),
                             modifier = Modifier.align(Alignment.BottomStart).padding(8.dp).widthIn(max = 130.dp),
+                        )
+                    }
+                    item.durationMs?.let { length ->
+                        Text(
+                            formatPlayTime(length),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color.White,
+                            modifier = Modifier
+                                .align(Alignment.BottomEnd)
+                                .padding(6.dp)
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(Color(0xB3000000))
+                                .padding(horizontal = 6.dp, vertical = 2.dp),
                         )
                     }
                     if (item.isPending && !selecting) {

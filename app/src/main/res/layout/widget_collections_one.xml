@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The see-through frame is what the home screen rounds; the card inside keeps its own corners and shadow. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:padding="5dp">
+    <FrameLayout android:id="@+id/widget_card" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:background="@drawable/widget_card" android:paddingStart="8dp" android:paddingTop="8dp" android:paddingEnd="12dp" android:paddingBottom="12dp">
+        <GridView android:id="@+id/widget_list" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:numColumns="1" android:stretchMode="columnWidth" android:horizontalSpacing="8dp" android:verticalSpacing="8dp"
+            android:overScrollMode="never" android:scrollbars="none" android:listSelector="@android:color/transparent" />
+        <TextView android:id="@+id/widget_empty" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:gravity="center" android:padding="6dp" android:textStyle="bold" android:textSize="13sp" android:textColor="@color/widget_muted" />
+    </FrameLayout>
+</FrameLayout>

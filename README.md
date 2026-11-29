@@ -23,6 +23,9 @@
 - 💾 **Backup e ripristino** in un unico file `.zip`
 - ☁️ **Sincronizzazione** facoltativa con il tuo Google Drive, in una cartella nascosta che solo l'app può aprire
 - 🖼️ **Anteprime dei link** salvate nel telefono, così restano anche offline
+- 🎧 **Lettore audio e video** nell'app, anche per i vocali di WhatsApp: forma d'onda, barra trascinabile, velocità 1× / 1,5× / 2× e tasto per togliere l'audio ai video
+- ⏱️ **Durata** di video e brani, per i file salvati e per i link di YouTube, Vimeo, TikTok e Spotify
+- 🧩 **Widget** per la schermata Home: salva al volo, collezioni fissate, da rivedere, riscopri
 - 🔄 **Aggiornamenti dall'app**: trascina verso il basso e, se c'è una versione nuova, la scarichi e installi da lì
 - 🎬 **Guide animate** dentro l'app (How To)
 - 🌍 Italiano e inglese · 🌙 Tema chiaro e scuro

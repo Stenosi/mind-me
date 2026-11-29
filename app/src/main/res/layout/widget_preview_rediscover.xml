@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The see-through frame is what the home screen rounds; the card inside keeps its own corners and shadow. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:padding="5dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"
+        android:background="@drawable/widget_card" android:paddingStart="10dp" android:paddingTop="8dp" android:paddingEnd="14dp" android:paddingBottom="12dp">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:textColor="@color/widget_ink" android:ellipsize="end" android:textStyle="bold" android:text="@string/widget_rediscover_title" android:maxLines="1" />
+        <TextView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="4dp" android:layout_marginBottom="4dp"
+            android:gravity="center" android:background="@drawable/widget_face_accent" android:text="M" android:textSize="28sp" android:textStyle="bold" android:textColor="#111111" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:textColor="@color/widget_ink" android:ellipsize="end" android:textStyle="bold" android:text="@string/widget_sample_save_1" android:maxLines="1" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="10sp" android:textColor="@color/widget_muted" android:ellipsize="end" android:text="example.com" android:maxLines="1" />
+    </LinearLayout>
+</FrameLayout>

@@ -84,3 +84,13 @@ Per ogni salvataggio: `lastOpenedAt`, `openCount`, `snoozedUntil`, `muted`. Serv
 - Se la notifica di Chrome sul PC serve o basta il numero.
 - Cosa succede ai salvataggi di tipo file (foto/documenti): di norma esclusi dai "mai aperti", solo se fissati.
 - Orario e frequenze di default.
+
+## 3. Promemoria su un singolo link (idea del 2026-11-29, da progettare)
+
+Un promemoria legato a un salvataggio scelto, anche gia aperto e usato: "a questo orario, su questo link succede qualcosa". Esempio: la pagina dei giochi gratis dell Epic Games Store, che cambia il giovedi verso le 17: l app ricorda di aprirla.
+
+- Per un salvataggio: una volta, ogni giorno, in certi giorni della settimana (o ogni mese), a un orario scelto.
+- La notifica apre il link o la pagina del salvataggio; azioni Apri / Dopo / Disattiva.
+- Una vista tipo calendario, costruita sui salvataggi: non eventi, ma "in questo giorno e ora apri questo link".
+- Si aggiunge al riepilogo "Da rivedere" (fissati, nuovi e mai aperti), che resta separato; anche il widget "Da rivedere" potra tenerne conto.
+- Da decidere: permesso notifiche (Android 13+) e orari esatti (permesso a parte), cosa succede con le collezioni private, sincronizzazione tra dispositivi.

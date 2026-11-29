@@ -22,6 +22,8 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import com.saveforlater.app.widget.WidgetLinks
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -83,6 +85,9 @@ private object Routes {
  */
 private const val SLIDE_MS = 240
 
+/** The home screen, the search, or one save or collection by its id. */
+private val WIDGET_TARGET = Regex("home|search|(item|collection)/[A-Za-z0-9-]+")
+
 private fun NavController.isSettled() = currentBackStackEntry?.lifecycle?.currentState == Lifecycle.State.RESUMED
 
 private fun NavController.safeBack() {
@@ -107,6 +112,22 @@ class MainActivity : FragmentActivity() {
     /** The prompt opens by itself once per time the app comes to the foreground; the Unlock button asks again. */
     private var autoPrompted = false
 
+    /** Where a tapped widget wants to go; the screens take it and set it back to null. */
+    private var widgetTarget by mutableStateOf<String?>(null)
+
+    /** Reads the target of a widget tap, accepting only the addresses the widgets make. */
+    private fun takeWidgetTarget(intent: android.content.Intent?) {
+        // Coming back from the recent apps list must not jump to an old target again.
+        if (intent == null || intent.flags and android.content.Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        val target = intent.getStringExtra(WidgetLinks.EXTRA_OPEN) ?: return
+        if (WIDGET_TARGET.matches(target)) widgetTarget = target
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        takeWidgetTarget(intent)
+    }
+
     override fun onStop() {
         super.onStop()
         unlocked = false
@@ -117,6 +138,7 @@ class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        if (savedInstanceState == null) takeWidgetTarget(intent)
         val container = (application as SaveForLaterApp).container
         setContent {
             val themeMode by container.preferences.themeMode.collectAsStateWithLifecycle()
@@ -254,6 +276,14 @@ class MainActivity : FragmentActivity() {
 
                         UpdatePrompt(container.updates)
                         OverlayLayers(overlays)
+
+                        // After the screens exist: go where the widget asked, starting again from the home screen.
+                        LaunchedEffect(widgetTarget) {
+                            val target = widgetTarget ?: return@LaunchedEffect
+                            nav.popBackStack(Routes.HOME, inclusive = false)
+                            if (target != WidgetLinks.HOME) nav.navigate(target) { launchSingleTop = true }
+                            widgetTarget = null
+                        }
 
                         // Drawn last and opaque, so nothing of the app shows (or can be touched) while locked.
                         if (appLock && !unlocked) {

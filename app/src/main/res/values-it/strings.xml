@@ -376,4 +376,30 @@
         <item quantity="one">Tag aggiornati su %d salvato</item>
         <item quantity="other">Tag aggiornati su %d salvati</item>
     </plurals>
+    <string name="audio_cannot_play">Questo file non si può riprodurre qui. Aprilo con un\'altra app.</string>
+    <string name="play">Riproduci</string>
+    <string name="pause">Pausa</string>
+    <string name="widget_quick_save_name">Salva al volo</string>
+    <string name="widget_quick_save_description">Salva il link copiato, o cerca</string>
+    <string name="widget_paste">Incolla e salva</string>
+    <string name="widget_search">Cerca</string>
+    <string name="widget_collections_name">Collezioni fissate</string>
+    <string name="widget_collections_description">Apri le collezioni fissate</string>
+    <string name="widget_pin_a_collection">Fissa una collezione per vederla qui</string>
+    <string name="widget_review_title">Da rivedere</string>
+    <string name="widget_review_description">I salvataggi fissati e quelli non ancora aperti</string>
+    <string name="widget_nothing_to_review">Niente da rivedere</string>
+    <string name="widget_pinned">PIN</string>
+    <string name="widget_rediscover_title">Riscopri</string>
+    <string name="widget_rediscover_description">Un vecchio salvataggio, ogni giorno diverso</string>
+    <string name="widget_nothing_saved">Ancora niente di salvato</string>
+    <string name="widget_locked">Bloccato. Tocca per aprire Mind Me</string>
+    <string name="widget_sample_collection_1">Design</string>
+    <string name="widget_sample_collection_2">Ricette</string>
+    <string name="widget_sample_collection_3">Viaggi</string>
+    <string name="widget_sample_save_1">Sentieri in montagna</string>
+    <string name="widget_sample_save_2">Ricetta della focaccia</string>
+    <string name="widget_sample_save_3">Weekend al lago</string>
+    <string name="mute">Togli l\'audio</string>
+    <string name="unmute">Attiva l\'audio</string>
 </resources>

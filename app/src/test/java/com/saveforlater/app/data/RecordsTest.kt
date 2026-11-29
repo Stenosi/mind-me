@@ -37,7 +37,7 @@ class RecordsTest {
 
     @Test fun item_survivesAJsonRoundTrip() {
         val item = ItemEntity(
-            id = "i1", kind = ItemKind.LINK, url = "https://example.com", title = "T", description = "D", author = "@me",
+            id = "i1", kind = ItemKind.LINK, url = "https://example.com", title = "T", description = "D", author = "@me", durationMs = 635_000,
             collectionId = "c1", isPinned = true, pinnedAt = 5, isPending = false, createdAt = 1, updatedAt = 2,
         )
         assertEquals(item, records.itemFromJson(records.itemToJson(item)))

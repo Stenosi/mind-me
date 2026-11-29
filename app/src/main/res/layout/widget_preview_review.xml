@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The see-through frame is what the home screen rounds; the card inside keeps its own corners and shadow. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:padding="5dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"
+        android:background="@drawable/widget_card" android:paddingStart="12dp" android:paddingTop="10dp" android:paddingEnd="16dp" android:paddingBottom="12dp">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="15sp" android:textColor="@color/widget_ink" android:ellipsize="end" android:textStyle="bold" android:text="@string/widget_review_title" android:maxLines="1" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:layout_marginTop="8dp">
+            <TextView android:layout_width="44dp" android:layout_height="44dp" android:gravity="center" android:background="@drawable/widget_face_accent" android:text="M" android:textSize="20sp" android:textStyle="bold" android:textColor="#111111" />
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginStart="10dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" android:textColor="@color/widget_ink" android:ellipsize="end" android:textStyle="bold" android:text="@string/widget_sample_save_1" android:maxLines="1" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp" android:textColor="@color/widget_muted" android:ellipsize="end" android:text="example.com" android:maxLines="1" />
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:layout_marginTop="8dp">
+            <TextView android:layout_width="44dp" android:layout_height="44dp" android:gravity="center" android:background="@drawable/widget_face_accent" android:text="F" android:textSize="20sp" android:textStyle="bold" android:textColor="#111111" />
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginStart="10dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" android:textColor="@color/widget_ink" android:ellipsize="end" android:textStyle="bold" android:text="@string/widget_sample_save_2" android:maxLines="1" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp" android:textColor="@color/widget_muted" android:ellipsize="end" android:text="example.com" android:maxLines="1" />
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:layout_marginTop="8dp">
+            <TextView android:layout_width="44dp" android:layout_height="44dp" android:gravity="center" android:background="@drawable/widget_face_accent" android:text="W" android:textSize="20sp" android:textStyle="bold" android:textColor="#111111" />
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginStart="10dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" android:textColor="@color/widget_ink" android:ellipsize="end" android:textStyle="bold" android:text="@string/widget_sample_save_3" android:maxLines="1" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp" android:textColor="@color/widget_muted" android:ellipsize="end" android:text="example.com" android:maxLines="1" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

@@ -377,4 +377,30 @@
         <item quantity="one">Tags updated on %d save</item>
         <item quantity="other">Tags updated on %d saves</item>
     </plurals>
+    <string name="audio_cannot_play">This file cannot be played here. Open it with another app.</string>
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+    <string name="widget_quick_save_name">Quick save</string>
+    <string name="widget_quick_save_description">Save the copied link, or search</string>
+    <string name="widget_paste">Paste and save</string>
+    <string name="widget_search">Search</string>
+    <string name="widget_collections_name">Pinned collections</string>
+    <string name="widget_collections_description">Open your pinned collections</string>
+    <string name="widget_pin_a_collection">Pin a collection to see it here</string>
+    <string name="widget_review_title">To review</string>
+    <string name="widget_review_description">Pinned saves and the ones not opened yet</string>
+    <string name="widget_nothing_to_review">Nothing to review</string>
+    <string name="widget_pinned">PIN</string>
+    <string name="widget_rediscover_title">Rediscover</string>
+    <string name="widget_rediscover_description">An old save, a different one every day</string>
+    <string name="widget_nothing_saved">Nothing saved yet</string>
+    <string name="widget_locked">Locked. Tap to open Mind Me</string>
+    <string name="widget_sample_collection_1">Design</string>
+    <string name="widget_sample_collection_2">Recipes</string>
+    <string name="widget_sample_collection_3">Trips</string>
+    <string name="widget_sample_save_1">Mountain trails</string>
+    <string name="widget_sample_save_2">Focaccia recipe</string>
+    <string name="widget_sample_save_3">Weekend at the lake</string>
+    <string name="mute">Mute</string>
+    <string name="unmute">Unmute</string>
 </resources>

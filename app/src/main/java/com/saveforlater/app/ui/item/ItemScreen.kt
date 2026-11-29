@@ -128,13 +128,13 @@ import com.saveforlater.app.ui.components.TextPromptDialog
 import com.saveforlater.app.ui.components.NeoButton
 import com.saveforlater.app.ui.components.NeoCard
 import com.saveforlater.app.ui.components.NeoIconButton
-import com.saveforlater.app.ui.components.NeoProgressBar
 import com.saveforlater.app.ui.components.NeoBottomSheet
 import com.saveforlater.app.ui.components.NeoTextField
 import com.saveforlater.app.ui.components.SectionLabel
 import com.saveforlater.app.ui.components.neoSurface
 import com.saveforlater.app.ui.theme.Neo
 import com.saveforlater.app.ui.theme.NeoPalette
+import com.saveforlater.app.util.formatPlayTime
 import com.saveforlater.app.util.hostOf
 import com.saveforlater.app.util.placeholderInitial
 import java.text.DateFormat
@@ -195,11 +195,18 @@ fun ItemScreen(viewModel: ItemViewModel, onBack: () -> Unit) {
         if (mediaItem) MediaHeader(item, viewModel, onBack, onEnlarge = { showViewer = true }) else Box(
             Modifier
                 .fillMaxWidth()
-                .height(260.dp)
+                // A sound file needs room for its player.
+                .height(if (item.isPlayableAudio) 400.dp else 260.dp)
                 .background(c.accent)
                 .border(c.borderWidth, if (c.isDark) c.accent else c.border),
         ) {
-            if (item.usesSiteCover) {
+            if (item.isPlayableAudio) {
+                AudioPlayer(
+                    viewModel.fileUri(item.filePath!!),
+                    // Above the card that overlaps the bottom of the header.
+                    Modifier.align(Alignment.BottomCenter).padding(start = 32.dp, end = 32.dp, bottom = 56.dp),
+                )
+            } else if (item.usesSiteCover) {
                 SiteCover(item.favicon!!, size = 112.dp, modifier = Modifier.align(Alignment.Center))
             } else if (item.usesLetterPlaceholder) {
                 Text(
@@ -211,7 +218,7 @@ fun ItemScreen(viewModel: ItemViewModel, onBack: () -> Unit) {
             } else {
                 Icon(item.kind.icon(), null, tint = c.onAccent, modifier = Modifier.align(Alignment.Center).size(96.dp))
             }
-            if (item.previewModel() != null) {
+            if (item.previewModel() != null && !item.isPlayableAudio) {
                 AsyncImage(
                     model = item.previewModel(),
                     contentDescription = null,
@@ -246,7 +253,7 @@ fun ItemScreen(viewModel: ItemViewModel, onBack: () -> Unit) {
         ) {
             Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text(
-                    listOfNotNull(site, item.author).joinToString(" · "),
+                    listOfNotNull(site, item.author, item.durationMs?.let(::formatPlayTime)).joinToString(" · "),
                     style = MaterialTheme.typography.labelLarge,
                     color = c.ink,
                 )
@@ -712,7 +719,7 @@ private fun MediaHeader(item: ItemEntity, viewModel: ItemViewModel, onBack: () -
                         )
                     }
                     val videoUri = if (item.kind == ItemKind.VIDEO) item.filePath?.let { viewModel.fileUri(it) } else null
-                    if (videoUri != null) InlineVideo(videoUri)
+                    if (videoUri != null) VideoPlayer(videoUri)
                     if (item.kind == ItemKind.IMAGE) {
                         Icon(
                             Icons.Outlined.Fullscreen,
@@ -731,79 +738,4 @@ private fun MediaHeader(item: ItemEntity, viewModel: ItemViewModel, onBack: () -
             }
         }
     }
-}
-
-/**
- * The video itself, inside the media box: tap to play, tap again to pause. The player is created when the
- * page opens and released when it closes, and the video pauses whenever the app leaves the screen.
- */
-@Composable
-private fun InlineVideo(uri: Uri) {
-    val context = LocalContext.current
-    var playing by remember { mutableStateOf(false) }
-    val player = remember(uri) {
-        ExoPlayer.Builder(context).build().apply {
-            setAudioAttributes(AudioAttributes.DEFAULT, true)
-            setMediaItem(MediaItem.fromUri(uri))
-            prepare()
-        }
-    }
-    DisposableEffect(player) {
-        val listener = object : Player.Listener {
-            override fun onIsPlayingChanged(isPlaying: Boolean) {
-                playing = isPlaying
-            }
-        }
-        player.addListener(listener)
-        onDispose {
-            player.removeListener(listener)
-            player.release()
-        }
-    }
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { player.pause() }
-
-    Box(
-        Modifier
-            .fillMaxSize()
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
-                when {
-                    player.isPlaying -> player.pause()
-                    player.playbackState == Player.STATE_ENDED -> {
-                        player.seekTo(0)
-                        player.play()
-                    }
-                    else -> player.play()
-                }
-            },
-    ) {
-        AndroidView(
-            factory = { ctx ->
-                (LayoutInflater.from(ctx).inflate(R.layout.video_player_view, null) as PlayerView).also { it.player = player }
-            },
-            modifier = Modifier.matchParentSize(),
-        )
-        if (!playing) PlayBadge(Modifier.align(Alignment.Center), size = 72.dp)
-        VideoProgress(player, playing, Modifier.align(Alignment.BottomCenter).padding(horizontal = 18.dp, vertical = 16.dp))
-    }
-}
-
-/**
- * Progress bar of the video, display only (it cannot be dragged). While playing it follows the player on every
- * screen frame, so it glides instead of stepping; the state lives here so only the bar redraws.
- */
-@Composable
-private fun VideoProgress(player: Player, playing: Boolean, modifier: Modifier = Modifier) {
-    var progress by remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(player, playing) {
-        fun update() {
-            val duration = player.duration
-            progress = if (duration > 0 && duration != C.TIME_UNSET) player.currentPosition.toFloat() / duration else 0f
-        }
-        update()
-        while (playing) {
-            withFrameNanos { }
-            update()
-        }
-    }
-    NeoProgressBar(progress, modifier)
 }

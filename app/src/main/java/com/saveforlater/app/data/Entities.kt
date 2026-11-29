@@ -64,6 +64,8 @@ data class ItemEntity(
     @ColumnInfo(name = "collection_id") val collectionId: String,
     @ColumnInfo(name = "is_pinned") val isPinned: Boolean = false,
     @ColumnInfo(name = "pinned_at") val pinnedAt: Long? = null,
+    /** Length of a video or sound, when it is known. */
+    @ColumnInfo(name = "duration_ms") val durationMs: Long? = null,
     @ColumnInfo(name = "is_open") val isOpen: Boolean = false,
     /** True until the user has reviewed the save (drives the NEW badge and reminders). */
     @ColumnInfo(name = "is_pending") val isPending: Boolean = true,

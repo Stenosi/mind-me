@@ -31,6 +31,7 @@ class Records(private val filesDir: File) {
         .put("thumbnailUrl", i.thumbnailUrl ?: JSONObject.NULL).put("thumbnailLocal", rel(i.thumbnailLocal) ?: JSONObject.NULL)
         .put("favicon", i.favicon ?: JSONObject.NULL).put("siteName", i.siteName ?: JSONObject.NULL)
         .put("author", i.author ?: JSONObject.NULL).put("notes", i.notes ?: JSONObject.NULL)
+        .put("durationMs", i.durationMs ?: JSONObject.NULL)
         .put("collectionId", i.collectionId).put("isPinned", i.isPinned).put("pinnedAt", i.pinnedAt ?: JSONObject.NULL)
         .put("isOpen", i.isOpen).put("isPending", i.isPending).put("createdAt", i.createdAt).put("updatedAt", i.updatedAt)
 
@@ -49,6 +50,7 @@ class Records(private val filesDir: File) {
         siteName = o.optStringOrNull("siteName"),
         author = o.optStringOrNull("author"),
         notes = o.optStringOrNull("notes"),
+        durationMs = if (o.isNull("durationMs")) null else o.optLong("durationMs"),
         collectionId = o.getString("collectionId"),
         isPinned = o.optBoolean("isPinned"),
         pinnedAt = if (o.isNull("pinnedAt")) null else o.optLong("pinnedAt"),

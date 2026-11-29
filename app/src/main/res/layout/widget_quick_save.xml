@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The see-through frame is what the home screen rounds; the card inside keeps its own corners and shadow. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:padding="5dp">
+    <LinearLayout android:id="@+id/widget_card" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:layout_gravity="center" android:orientation="horizontal" android:background="@drawable/widget_card"
+        android:paddingStart="8dp" android:paddingTop="8dp" android:paddingEnd="9dp" android:paddingBottom="9dp">
+        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+            <ImageView android:id="@+id/widget_paste_shadow" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:layout_marginStart="3dp" android:layout_marginTop="3dp" android:background="@drawable/widget_shadow" android:importantForAccessibility="no" />
+            <LinearLayout android:id="@+id/widget_paste" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:layout_marginEnd="3dp" android:layout_marginBottom="3dp" android:orientation="horizontal" android:gravity="center"
+                android:background="@drawable/widget_face_accent" android:stateListAnimator="@animator/widget_press">
+                <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/widget_ic_paste" android:importantForAccessibility="no" />
+                <TextView android:id="@+id/widget_paste_label" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp" android:textStyle="bold" android:textSize="14sp" android:textColor="#111111"
+                    android:maxLines="1" android:ellipsize="end" android:text="@string/widget_paste" />
+            </LinearLayout>
+        </FrameLayout>
+        <FrameLayout android:layout_width="55dp" android:layout_height="match_parent" android:layout_marginStart="8dp">
+            <ImageView android:id="@+id/widget_search_shadow" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:layout_marginStart="3dp" android:layout_marginTop="3dp" android:background="@drawable/widget_shadow" android:importantForAccessibility="no" />
+            <FrameLayout android:id="@+id/widget_search" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:layout_marginEnd="3dp" android:layout_marginBottom="3dp" android:background="@drawable/widget_face" android:stateListAnimator="@animator/widget_press">
+                <ImageView android:id="@+id/widget_search_icon" android:layout_width="24dp" android:layout_height="24dp" android:layout_gravity="center"
+                    android:src="@drawable/widget_ic_search" android:tint="@color/widget_ink" android:importantForAccessibility="no" />
+            </FrameLayout>
+        </FrameLayout>
+    </LinearLayout>
+</FrameLayout>

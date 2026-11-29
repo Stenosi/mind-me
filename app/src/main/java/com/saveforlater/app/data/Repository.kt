@@ -137,6 +137,7 @@ class Repository(
                 size = stored.size,
                 title = stored.name,
                 thumbnailLocal = stored.thumbnailPath,
+                durationMs = if (stored.kind == ItemKind.VIDEO || stored.kind == ItemKind.AUDIO) fileDurationMs(stored.path) else null,
                 collectionId = collectionId,
                 isPinned = pinned,
                 pinnedAt = if (pinned) now else null,
@@ -198,11 +199,12 @@ class Repository(
                 favicon = found.faviconUrl ?: item.favicon,
                 siteName = found.siteName ?: item.siteName,
                 author = found.author ?: item.author,
+                durationMs = found.durationMs ?: item.durationMs,
                 mime = if (found.isVideo) MIME_VIDEO_LINK else item.mime,
                 updatedAt = System.currentTimeMillis(),
             ),
         )
-        sync.touch(SyncTracker.ITEM, id, listOf("title", "description", "thumbnailUrl", "thumbnailLocal", "favicon", "siteName", "author", "mime"))
+        sync.touch(SyncTracker.ITEM, id, listOf("title", "description", "thumbnailUrl", "thumbnailLocal", "favicon", "siteName", "author", "mime", "durationMs"))
         return true
     }
 
@@ -231,6 +233,34 @@ class Repository(
         (db.items().linksWithoutMetadata() + db.items().linksWithoutPreview() + genericOnReadableSite).distinctBy { it.id }.forEach { refreshMetadata(it.id) }
         repairInstagramPreviews()
         retryClosedSites()
+    }
+
+    /**
+     * Fills in the length of saves that do not have it yet (those made before the app kept it, or on another device).
+     * Files are read on the spot; links are asked a few per start, one after the other, and each only once.
+     */
+    suspend fun fillMissingDurations() {
+        val missing = db.items().allOnce().filter { it.durationMs == null }
+        withContext(Dispatchers.IO) {
+            missing.filter { it.filePath != null && (it.kind == ItemKind.VIDEO || it.kind == ItemKind.AUDIO) }
+                .forEach { item -> fileDurationMs(item.filePath!!)?.let { saveDuration(item.id, it) } }
+        }
+        missing.filter { it.kind == ItemKind.LINK && it.url != null && siteTellsDuration(it.url) }
+            .filterNot { preferences.getBoolean("duration_${it.id}", false) }
+            .take(DURATIONS_PER_START)
+            .forEach { item ->
+                // Without an answer (offline, for example) it is asked again another time.
+                val found = metadata.fetch(item.url!!) ?: return@forEach
+                preferences.edit().putBoolean("duration_${item.id}", true).apply()
+                found.durationMs?.let { saveDuration(item.id, it) }
+                kotlinx.coroutines.delay(RETRY_PAUSE_MS)
+            }
+    }
+
+    private suspend fun saveDuration(id: String, millis: Long) {
+        val current = db.items().get(id) ?: return
+        db.items().update(current.copy(durationMs = millis, updatedAt = System.currentTimeMillis()))
+        sync.touch(SyncTracker.ITEM, id, listOf("durationMs"))
     }
 
     /**
@@ -396,6 +426,7 @@ class Repository(
 
     companion object {
         const val TAG_MAX = 30
+        private const val DURATIONS_PER_START = 15
         private const val REPAIR_KEY = "repair_instagram_previews_1"
 
         /** At most this many Instagram/Threads saves are asked again at each start. */

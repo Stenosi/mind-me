@@ -1,0 +1,78 @@
+package com.saveforlater.app.ui
+
+import com.saveforlater.app.data.CollectionEntity
+import com.saveforlater.app.data.ItemEntity
+import com.saveforlater.app.data.ItemKind
+import com.saveforlater.app.util.formatPlayTime
+import com.saveforlater.app.widget.collectionTileHeight
+import com.saveforlater.app.widget.pinnedCollections
+import com.saveforlater.app.widget.rediscover
+import com.saveforlater.app.widget.reviewList
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+/** What the widgets show, and the time written on the audio player. */
+class WidgetSelectionTest {
+    private val day = 24L * 60 * 60 * 1000
+    private val now = 100 * day
+
+    private fun collection(id: String, pinned: Boolean = false, secret: Boolean = false, name: String = id) =
+        CollectionEntity(id = id, name = name, color = 0, icon = "folder", isPinned = pinned, isPrivate = secret, createdAt = 1, updatedAt = 1)
+
+    private fun item(id: String, age: Int = 1, new: Boolean = true, pinnedAt: Long? = null, collectionId: String = "open") =
+        ItemEntity(
+            id = id, kind = ItemKind.LINK, url = "https://example.com/$id", collectionId = collectionId,
+            isPinned = pinnedAt != null, pinnedAt = pinnedAt, isPending = new, createdAt = now - age * day, updatedAt = 1,
+        )
+
+    private val collections = listOf(collection("open"), collection("secret", pinned = true, secret = true))
+
+    @Test fun pinnedCollectionsAreShownPrivateOnesToo() {
+        val list = collections + collection("b", pinned = true, name = "beta") + collection("a", pinned = true, name = "Alpha")
+        assertEquals(listOf("a", "b", "secret"), pinnedCollections(list).map { it.id })
+    }
+
+    @Test fun toReviewPutsPinnedFirstThenNewestUnopened() {
+        val items = listOf(
+            item("old-new", age = 9), item("fresh-new", age = 1), item("seen", new = false),
+            item("pin-early", new = false, pinnedAt = 1), item("pin-late", pinnedAt = 2),
+        )
+        assertEquals(listOf("pin-late", "pin-early", "fresh-new", "old-new"), reviewList(items, collections).map { it.id })
+    }
+
+    @Test fun nothingSavedInAPrivateCollectionReachesAWidget() {
+        val hidden = listOf(item("s", age = 30, pinnedAt = 3, collectionId = "secret"))
+        assertEquals(emptyList<String>(), reviewList(hidden, collections).map { it.id })
+        assertNull(rediscover(hidden, collections, now, 0))
+    }
+
+    @Test fun rediscoverPrefersOldSavesNeverOpenedAndChangesEachDay() {
+        val items = listOf(item("a", age = 30), item("b", age = 20), item("seen", age = 40, new = false), item("fresh", age = 1))
+        assertEquals("a", rediscover(items, collections, now, 0)?.id)
+        assertEquals("b", rediscover(items, collections, now, 1)?.id)
+        assertEquals("a", rediscover(items, collections, now, 2)?.id)
+    }
+
+    @Test fun rediscoverStillShowsSomethingInANewLibrary() {
+        assertEquals("fresh", rediscover(listOf(item("fresh")), collections, now, 5)?.id)
+        assertNull(rediscover(emptyList(), collections, now, 5))
+    }
+
+    @Test fun collectionTilesFillTheWidget() {
+        // One row in a widget one cell tall, whether there is one collection or two.
+        assertEquals(70, collectionTileHeight(100, 1))
+        assertEquals(70, collectionTileHeight(100, 2))
+        // Two rows share the room; many rows stop at the smallest tile and scroll.
+        assertEquals(81, collectionTileHeight(200, 4))
+        assertEquals(44, collectionTileHeight(100, 8))
+        assertEquals(96, collectionTileHeight(400, 1))
+    }
+
+    @Test fun playTimes() {
+        assertEquals("0:00", formatPlayTime(0))
+        assertEquals("0:07", formatPlayTime(7_200))
+        assertEquals("12:34", formatPlayTime(754_000))
+        assertEquals("1:02:03", formatPlayTime(3_723_000))
+    }
+}

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A pressed button moves onto its shadow, like the buttons of the app. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <set>
+            <objectAnimator android:propertyName="translationX" android:valueTo="3dp" android:valueType="floatType" android:duration="60" />
+            <objectAnimator android:propertyName="translationY" android:valueTo="3dp" android:valueType="floatType" android:duration="60" />
+        </set>
+    </item>
+    <item>
+        <set>
+            <objectAnimator android:propertyName="translationX" android:valueTo="0dp" android:valueType="floatType" android:duration="90" />
+            <objectAnimator android:propertyName="translationY" android:valueTo="0dp" android:valueType="floatType" android:duration="90" />
+        </set>
+    </item>
+</selector>

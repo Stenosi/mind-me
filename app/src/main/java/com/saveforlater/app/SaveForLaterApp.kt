@@ -23,6 +23,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import com.saveforlater.app.widget.refreshWidgets
 
 /** Manual dependency container: the app is small enough that a DI framework would only add noise. */
 class AppContainer(app: Application) {
@@ -44,6 +48,15 @@ class AppContainer(app: Application) {
 
     init {
         sync.onLocalChange = autoSync::changed
+        // The widgets follow the library, the app lock, the language and the theme; several changes in a row become one
+        // redraw.
+        appScope.launch {
+            val look = combine(preferences.appLock, preferences.language, preferences.themeMode) { _, _, _ -> }
+            combine(repository.allItems, repository.allCollections, look) { _, _, _ -> }.collectLatest {
+                delay(800)
+                runCatching { refreshWidgets(app) }
+            }
+        }
         // Records that existed before changes were tracked get their starting point.
         appScope.launch { runCatching { sync.baseline() } }
     }
@@ -56,6 +69,12 @@ class SaveForLaterApp : Application(), ImageLoaderFactory {
 
     lateinit var container: AppContainer
         private set
+
+    /** The phone switched between light and dark (or changed something else): widgets that follow it are redrawn. */
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        refreshWidgets(this)
+    }
 
     /** Pictures load through this loader; the GIF decoder makes animated GIFs play wherever they are shown. */
     override fun newImageLoader(): ImageLoader = ImageLoader.Builder(this)
@@ -88,6 +107,7 @@ class SaveForLaterApp : Application(), ImageLoaderFactory {
             container.repository.ensureUnsorted()
             container.repository.migrateCollectionColors()
             container.repository.refreshMissingMetadata()
+            container.repository.fillMissingDurations()
         }
     }
 }
