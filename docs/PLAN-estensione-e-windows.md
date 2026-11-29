@@ -23,7 +23,7 @@ Stato: **decisioni confermate il 2026-11-08** (sezione 0). Le sezioni 5 e 11 son
 - **Sincronizzazione con Drive: sì**, stessa cartella nascosta di Android.
 - **Impostazioni**: tema (segue il sistema di default; se lo cambi, se lo ricorda) e lingua (italiano e inglese come su Android).
 - **App Google**: pubblicata (confermato dall'utente; lo verifico comunque con un account non di prova).
-- **Cartella del progetto**: separata, `C:\Users\david\Downloads\mindme-web`.
+- **Cartella del progetto**: separata, `mindme-web`.
 
 **Nota sulla scorciatoia modificabile.** Chrome decide da solo quali tasti attivano un'estensione: non si può costruire dentro l'estensione un
 campo che "registra" una combinazione e la rende attiva. Quindi il modo corretto è la pagina di Chrome `chrome://extensions/shortcuts`.

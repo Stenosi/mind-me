@@ -1,0 +1,76 @@
+# Mind Me <img src="docs/icon.svg" width="34" alt="">
+
+[![Italiano](https://img.shields.io/badge/lang-italiano-blue)](README.md) [![English](https://img.shields.io/badge/lang-english-lightgrey)](README.en.md)
+
+[![Release](https://img.shields.io/github/v/release/Stenosi/mind-me)](https://github.com/Stenosi/mind-me/releases/latest)
+[![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84)](#installazione)
+
+**Mind Me** è un'app Android per salvare «per dopo» link, foto, video, documenti e testi da qualsiasi app, e ritrovarli quando servono. Stile neobrutalista, tutto gratuito: niente pubblicità, niente limiti, nessun account obbligatorio.
+
+**→ [Scarica l'ultima versione](https://github.com/Stenosi/mind-me/releases/latest)** · [Sito](https://stenosi.github.io/mind-me-site/)
+
+---
+
+## Cosa puoi fare
+
+- 📥 **Salva da qualsiasi app** con il menu Condividi di Android: link, più link insieme, testi, foto, video e file
+- 🗂️ **Collezioni** con 27 colori e tante icone, ordinabili e fissabili in cima
+- 👆 **Menu rapido**: tieni premuto un salvataggio o una collezione per aprire, spostare, fissare, condividere o eliminare
+- 🏷️ **Tag e note** per ritrovare le cose con le tue parole
+- 📌 **Pin** e badge **NEW** sui salvataggi non ancora aperti
+- 🔎 **Ricerca** in titoli, indirizzi, descrizioni, note, siti, autori e tag, con filtri per tipo
+- 🔒 **Collezioni private** e blocco dell'app con impronta o blocco schermo
+- 💾 **Backup e ripristino** in un unico file `.zip`
+- ☁️ **Sincronizzazione** facoltativa con il tuo Google Drive, in una cartella nascosta che solo l'app può aprire
+- 🖼️ **Anteprime dei link** salvate nel telefono, così restano anche offline
+- 🎬 **Guide animate** dentro l'app (How To)
+- 🌍 Italiano e inglese · 🌙 Tema chiaro e scuro
+
+## Privacy
+
+I salvataggi restano sul tuo telefono. Se attivi la sincronizzazione, vanno nella cartella nascosta del **tuo** Google Drive: l'app non vede gli altri tuoi file. Le anteprime usano solo i dati pubblici delle pagine, e l'app si presenta sempre con la propria identità. Informativa: [privacy](https://stenosi.github.io/mind-me-site/privacy.html).
+
+## Installazione
+
+1. Dalla pagina dell'[ultima release](https://github.com/Stenosi/mind-me/releases/latest) scarica `MindMe-vX.Y.Z.apk` (il file `-debug` serve solo a cercare problemi).
+2. Aprilo sul telefono e, se richiesto, consenti l'installazione da questa origine.
+3. Le versioni successive si installano sopra la precedente, senza perdere i dati.
+
+Serve Android 8.0 o successivo.
+
+## Stack tecnologico
+
+| Ambito | Tecnologia |
+| --- | --- |
+| Linguaggio e interfaccia | Kotlin, Jetpack Compose, Material 3 |
+| Dati | Room |
+| Immagini | Coil |
+| Sicurezza | AndroidX Biometric |
+| Sincronizzazione | Google Drive API (`appDataFolder`) |
+| Font | [Sora](licenses/Sora-OFL.txt) (SIL OFL) |
+
+## Compilare dal codice
+
+Servono JDK 17 e l'Android SDK.
+
+```powershell
+git clone https://github.com/Stenosi/mind-me
+cd mind-me
+.\gradlew.bat assembleRelease
+```
+
+Test unitari:
+
+```powershell
+.\gradlew.bat testDebugUnitTest
+```
+
+La sincronizzazione con Drive funziona solo con una build firmata con una chiave registrata nel proprio progetto Google Cloud.
+
+## Ispirazione
+
+Mind Me è ispirata per funzioni e stile a **[Tuckii](https://play.google.com/store/apps/details?id=com.myCku.tuckii)**. È un progetto indipendente, non affiliato a Tuckii né ai suoi autori: codice, grafica, testi e nome sono propri.
+
+## Segnalare un bug
+
+Apri una [issue](https://github.com/Stenosi/mind-me/issues/new) indicando cosa stavi facendo, cosa ti aspettavi, cosa è successo e il modello del telefono.

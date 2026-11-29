@@ -56,7 +56,7 @@ Riferimento funzionale: `SPEC.md`. Riferimento visivo: `../tuckii-apk/screens/` 
   - *App desktop vera*: con Kotlin Multiplatform e Compose Multiplatform si può riusare buona parte del codice e dello stile (Room supporta già più piattaforme); alternativa web (Tauri o Electron) con più lavoro duplicato. Il menu Condividi di Windows richiede un'app pacchettizzata (MSIX); le notifiche di Windows si possono mandare dall'app
   - *Sincronizzazione*: oggi non esiste (tutto è locale). Opzioni: cartella cloud dell'utente (per esempio Google Drive appDataFolder, già nel punto 13), un piccolo server proprio, oppure rete locale diretta telefono-PC (senza cloud, ma solo quando i due sono sulla stessa rete). La parte difficile è unire le modifiche fatte su due dispositivi (conflitti) e trasferire i file copiati (foto, video, PDF): l'app di riferimento usa versioni per campo e un identificativo per dispositivo, un modello da imitare
   - Prima di partire serve decidere la sincronizzazione, perché condiziona tutto il resto. Collegare con le collezioni private (10c): le chiavi di cifratura non dovrebbero uscire dal telefono
-- **Estensione Chrome (piano confermato, vedi `docs/PLAN-estensione-e-windows.md`)**: progetto separato `C:\Users\david\Downloads\mindme-web` (TypeScript, interfaccia web condivisa, modulo di sincronizzazione condiviso). Solo Chrome per ora. Prima versione:
+- **Estensione Chrome (piano confermato, vedi `docs/PLAN-estensione-e-windows.md`)**: progetto separato `mindme-web` (TypeScript, interfaccia web condivisa, modulo di sincronizzazione condiviso). Solo Chrome per ora. Prima versione:
   - scorciatoia `Alt+Shift+S` (modificabile dalla pagina di Chrome) che salva la scheda e apre un popup con l'elenco delle collezioni, scelta con clic o tasto (`1`…`9`, `0`, poi lettere in ordine di tastiera), il popup si chiude
   - tasto destro: salva link, immagine, video, testo selezionato o pagina, con lo stesso elenco di collezioni
   - clic sull'icona: pannello per aggiungere un link a mano; nessun tag al salvataggio
@@ -124,7 +124,7 @@ Condivisione di un testo con più link, uno per riga, verso l'app: ogni link div
 
 - Collezioni fissate (2026-11-23): voce Fissa/Togli il pin nel menu radiale della collezione; le fissate stanno in cima alla Home con una puntina sulla tessera, qualunque sia l ordinamento. Il flag isPinned si sincronizza. Da provare.
 - **Promemoria e IA (2026-11-23):** ricerca sull'IA fatta e progetto dei promemoria scritto in `docs/IA-E-PROMEMORIA.md` (punti 6, 12b e 13b rimandano lì). Promemoria "Da rivedere": fissati, nuovi e mai aperti (nuovi campi lastOpenedAt/openCount/snoozedUntil/muted), azioni Apri / Fatto / Dopo / Non notificare, un solo riepilogo periodico, nulla viene cancellato in automatico. Estensione: pulsante a destra nel popup con vista "Da rivedere" (mockup mostrato in chat, da confermare). L'IA conviene iniziare con ML Kit sul telefono (OCR, etichette); il piano studenti Google NON include l'API per l'app.
-- Aggiornamenti dall app: il repository e privato e per ora resta tale; l avviso di nuova versione richiede un repository solo-release o una pagina pubblica (da riprendere).
+- Aggiornamenti dall app: dal 2026-11-29 il repository e pubblico, quindi l avviso di nuova versione puo leggere l ultima release di GitHub (da riprendere).
 
 
 ## Guide How To con animazioni (2026-11-23)
