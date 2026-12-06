@@ -426,4 +426,12 @@
     <string name="model_turn">Ruota il modello</string>
     <string name="model_use_preview">Usa come anteprima</string>
     <string name="model_preview_saved">Anteprima salvata</string>
+    <string name="models_guide_title">Modelli 3D</string>
+    <string name="models_guide_summary">Ruota un modello e scegli l’anteprima</string>
+    <string name="models_guide_open_name">Aprilo</string>
+    <string name="models_guide_open">tocca l’immagine. Un dito lo ruota, due dita lo ingrandiscono e lo spostano. Va con GLB, GLTF, STL, OBJ, FBX e BBMODEL.</string>
+    <string name="models_guide_turn_name">Raddrizzalo</string>
+    <string name="models_guide_turn">il tasto di rotazione lo gira di 90° se è stato salvato storto.</string>
+    <string name="models_guide_preview_name">Scegli l’anteprima</string>
+    <string name="models_guide_preview">«Usa come anteprima» salva ciò che sta tra le due righe, e il modello riparte da quella vista.</string>
 </resources>

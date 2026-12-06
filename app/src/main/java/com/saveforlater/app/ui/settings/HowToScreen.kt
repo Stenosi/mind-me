@@ -35,6 +35,7 @@ import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.Sell
+import androidx.compose.material.icons.outlined.ViewInAr
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -158,6 +159,14 @@ private fun guides() = listOf(
         summary = s(R.string.widgets_guide_summary),
         // Its lines follow the animation (and jump to their part), so it draws them itself.
         animation = { WidgetsAnimation() },
+        steps = emptyList(),
+    ),
+    Guide(
+        section = s(R.string.guides_finding),
+        icon = Icons.Outlined.ViewInAr,
+        title = s(R.string.models_guide_title),
+        summary = s(R.string.models_guide_summary),
+        animation = { Models3dAnimation() },
         steps = emptyList(),
     ),
     Guide(

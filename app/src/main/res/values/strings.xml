@@ -427,4 +427,12 @@
     <string name="model_turn">Turn the model</string>
     <string name="model_use_preview">Use as preview</string>
     <string name="model_preview_saved">Preview saved</string>
+    <string name="models_guide_title">3D models</string>
+    <string name="models_guide_summary">Turn a model and choose its preview</string>
+    <string name="models_guide_open_name">Open it</string>
+    <string name="models_guide_open">tap the picture. One finger turns it, two fingers bring it closer and move it. Works with GLB, GLTF, STL, OBJ, FBX and BBMODEL.</string>
+    <string name="models_guide_turn_name">Straighten it</string>
+    <string name="models_guide_turn">the turn button spins it by 90° if it was saved lying down.</string>
+    <string name="models_guide_preview_name">Pick the preview</string>
+    <string name="models_guide_preview">\"Use as preview\" keeps what is between the two lines, and the model will start from that view.</string>
 </resources>
