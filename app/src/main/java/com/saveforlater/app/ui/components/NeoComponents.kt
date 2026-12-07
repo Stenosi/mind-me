@@ -482,7 +482,8 @@ fun NeoToggle(
                 .size(thumb)
                 .clip(RoundedCornerShape(50))
                 .background(Color.White)
-                .border(1.5.dp, c.border, RoundedCornerShape(50)),
+                // The outline is for the light theme only: on dark, the white thumb stands on its own.
+                .then(if (c.isDark) Modifier else Modifier.border(1.5.dp, c.border, RoundedCornerShape(50))),
         )
     }
 }

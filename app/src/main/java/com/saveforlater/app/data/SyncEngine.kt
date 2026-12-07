@@ -99,6 +99,9 @@ class SyncEngine(
 
         // Order matters: collections and tags first, then saves, then the links between saves and tags.
         // Inside one kind the records do not depend on each other, so several are fetched at once.
+        // A deleted collection is only removed after the saves have been read: those deleted with it must go first,
+        // or they would be moved to Unsorted as if they had just been added to it, and would come back everywhere.
+        val goneCollections = ConcurrentHashMap<String, JSONObject>()
         for (entity in listOf(SyncTracker.COLLECTION, SyncTracker.TAG, SyncTracker.ITEM, SyncTracker.ITEM_TAG)) {
             coroutineScope {
                 for ((name, file) in remote.entries.toList()) {
@@ -111,6 +114,10 @@ class SyncEngine(
                     launch {
                         gate.withPermit {
                             val json = JSONObject(String(api.download(token, file.id)))
+                            if (entity == SyncTracker.COLLECTION && json.optBoolean("deleted")) {
+                                goneCollections[key] = json
+                                return@withPermit
+                            }
                             when (merge(entity, key, json, tagAlias)) {
                                 Merge.APPLIED -> pulled.incrementAndGet()
                                 Merge.REMOVED -> removed.incrementAndGet()
@@ -120,6 +127,10 @@ class SyncEngine(
                     }
                 }
             }
+        }
+
+        for ((key, json) in goneCollections) {
+            if (merge(SyncTracker.COLLECTION, key, json, tagAlias) == Merge.REMOVED) removed.incrementAndGet()
         }
 
         val pushed = AtomicInteger()

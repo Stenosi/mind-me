@@ -175,3 +175,13 @@ Condivisione di un testo con più link, uno per riga, verso l'app: ogni link div
 - **Idea futura: promemoria su un singolo link, con vista a calendario** (vedi `docs/IA-E-PROMEMORIA.md`, punto 3).
 - **Guida How To «Modelli 3D» (release 0.9.1):** `ui/settings/GuideAnimations3d.kt`, note in `docs/GUIDE-3D.md`. Provata su emulatore in chiaro e inglese; mancano tema scuro, italiano e un telefono vero.
 - **App Windows, regola (2026-12-07):** deve avere tutte le funzioni dell'app Android, con la stessa estetica chiara e scura; ogni modifica ad Android va portata anche sul PC, che può avere cose in più. Le funzioni che sul PC non hanno senso o vanno fatte diversamente si decidono insieme.
+- **App Windows, prima versione (2026-12-07):** in `mindme-web/desktop`: accesso a Drive, libreria in sola lettura a tre colonne, ricerca, apri/copia, bandiere per la lingua, avvio con Windows. Da provare con l'account vero. Poi: mini finestra e scorciatoie, salvare dal PC, sync nei due sensi, file e media, Windows Hello, aggiornamenti, guide.
+- **App Windows, ricerca (2026-12-07):** Ctrl+K nella finestra (collezioni e salvataggi), mini ricerca da qualsiasi programma (Ctrl+Alt+K, si può spegnere e cambiare), tema di Windows finché non se ne sceglie uno.
+- **Idea, da non fare ancora: plugin Flow Launcher** per cercare in Mind Me da Flow Launcher (studiata, solo per uso personale).
+- **App Windows (2026-12-07, notte):** private con Windows Hello (da provare col PIN vero), salvare un link dal PC (da provare: deve comparire sul telefono), tema "Sistema".
+- **App Windows (2026-12-07, mattina):** PIN di Windows Hello confermato; finestre e menu animati e chiudibili cliccando fuori, filtri animati, barre di scorrimento in stile, contorno della scelta sistemato; installata e avvio con Windows attivo (riavvio non ancora provato).
+- **App Windows, regola:** tutti i modal compaiono animati e si chiudono cliccando fuori.
+- **App Windows, da rivedere:** il modulo "aggiungi link".
+- **Interruttori in scuro:** via il bordo del pallino anche sul telefono (release 0.9.2).
+- **App Windows, tasto destro (2026-12-07):** elimina (subito, con Annulla), fissa, sposta, apri/scarica/copia immagine, mostra nella collezione; sulle collezioni nuovo link, fissa, elimina con conferma. Non richiesti: rinomina, note, tag, copia tutti i link. Da provare con l'account vero.
+- **Release 0.9.2:** eliminando una collezione da un altro dispositivo i suoi salvataggi tornavano in «Non ordinati»: corretto in `SyncEngine`. Da provare tra PC e telefono con una collezione di prova.
