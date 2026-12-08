@@ -228,7 +228,7 @@ class MainActivity : FragmentActivity() {
                                     factory = viewModelFactory {
                                         initializer {
                                             com.saveforlater.app.ui.settings.CloudSyncViewModel(
-                                                container.driveAuth, container.driveApi, container.sync.deviceId, container.syncEngine, container.appScope,
+                                                container.driveAuth, container.driveApi, container.sync.deviceId, container.syncEngine, container.appScope, container.preferences,
                                             )
                                         }
                                     },

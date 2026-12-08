@@ -126,8 +126,24 @@ data class DriveFile(
 
 class DriveException(val code: Int, message: String) : Exception(message)
 
+/** Where the uploads left halfway are remembered, so that a big file goes on from where it was. */
+interface UploadSessions {
+    operator fun get(key: String): String?
+    operator fun set(key: String, address: String?)
+}
+
+class SavedUploadSessions(context: Context) : UploadSessions {
+    private val store = context.getSharedPreferences("uploads", Context.MODE_PRIVATE)
+    override fun get(key: String): String? = store.getString(key, null)
+    override fun set(key: String, address: String?) = store.edit().putString(key, address).apply()
+}
+
 /** The few Drive calls the sync needs, straight over HTTPS. All of them act only on the app's hidden folder. */
-class DriveApi {
+class DriveApi(
+    private val sessions: UploadSessions? = null,
+    private val uploadBase: String = UPLOAD,
+    private val pieceSize: Long = PIECE,
+) {
 
     /** Name and e-mail of the signed-in account, for showing "Connected as ...". */
     suspend fun account(token: String): String? = withContext(Dispatchers.IO) {
@@ -197,6 +213,8 @@ class DriveApi {
         val meta = JSONObject().put("name", name)
         if (props.isNotEmpty()) meta.put("appProperties", JSONObject(props))
         if (existingId == null) meta.put("parents", JSONArray().put("appDataFolder"))
+        // A big file goes in pieces, so that a lost connection or a closed app does not send it all again.
+        if (existingId == null && file.length() > pieceSize) return@withContext uploadInPieces(token, name, file, mime, meta)
         val boundary = "mindme" + System.nanoTime()
         val head = "--$boundary\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n$meta\r\n--$boundary\r\nContent-Type: $mime\r\n\r\n".toByteArray()
         val tail = "\r\n--$boundary--".toByteArray()
@@ -226,6 +244,91 @@ class DriveApi {
         }
     }
 
+    private class Answer(val code: Int, val range: String?, val location: String?, val body: String)
+
+    /** One request of a resumable upload. The content is [length] bytes of [file] from [from], or none. */
+    private fun send(method: String, url: String, token: String, headers: Map<String, String>, content: ByteArray? = null, file: java.io.File? = null, from: Long = 0, length: Long = 0): Answer {
+        val connection = URL(url).openConnection() as HttpURLConnection
+        try {
+            connection.requestMethod = method
+            // 308 here means "go on", not "look elsewhere".
+            connection.instanceFollowRedirects = false
+            connection.setRequestProperty("Authorization", "Bearer $token")
+            headers.forEach(connection::setRequestProperty)
+            connection.connectTimeout = 15_000
+            connection.readTimeout = 120_000
+            connection.doOutput = true
+            if (file != null) {
+                connection.setFixedLengthStreamingMode(length)
+                connection.outputStream.use { out ->
+                    java.io.RandomAccessFile(file, "r").use { source ->
+                        source.seek(from)
+                        val buffer = ByteArray(64 * 1024)
+                        var left = length
+                        while (left > 0) {
+                            val read = source.read(buffer, 0, minOf(buffer.size.toLong(), left).toInt())
+                            if (read < 0) throw java.io.IOException("The file became shorter while it was being sent")
+                            out.write(buffer, 0, read)
+                            left -= read
+                        }
+                    }
+                }
+            } else {
+                val bytes = content ?: ByteArray(0)
+                connection.setFixedLengthStreamingMode(bytes.size)
+                connection.outputStream.use { it.write(bytes) }
+            }
+            val code = connection.responseCode
+            val body = (if (code in 200..299) connection.inputStream else connection.errorStream)?.use { String(it.readBytes()) }.orEmpty()
+            return Answer(code, connection.getHeaderField("Range"), connection.getHeaderField("Location"), body)
+        } finally {
+            connection.errorStream?.close()
+        }
+    }
+
+    private fun failure(answer: Answer) = DriveException(answer.code, answer.body.take(600).ifBlank { "HTTP ${answer.code}" })
+
+    /** Drive's resumable upload: first an address for this file is asked, then the pieces are sent to it in order. */
+    private fun uploadInPieces(token: String, name: String, file: java.io.File, mime: String, meta: JSONObject): String {
+        val total = file.length()
+        val key = "$name|$total|${file.lastModified()}"
+        var address = sessions?.get(key)
+        var offset = 0L
+        if (address != null) {
+            // How far did it get the last time? An address Drive no longer knows is thrown away.
+            val state = send("PUT", address, token, mapOf("Content-Range" to "bytes */$total"))
+            when (state.code) {
+                200, 201 -> return JSONObject(state.body).getString("id").also { sessions?.set(key, null) }
+                308 -> offset = nextByte(state.range)
+                else -> address = null
+            }
+        }
+        if (address == null) {
+            val start = send(
+                "POST", "$uploadBase/files?uploadType=resumable&fields=id", token,
+                mapOf("Content-Type" to "application/json; charset=UTF-8", "X-Upload-Content-Type" to mime, "X-Upload-Content-Length" to total.toString()),
+                content = meta.toString().toByteArray(),
+            )
+            if (start.code !in 200..299) throw failure(start)
+            address = start.location ?: throw DriveException(start.code, "No upload address")
+            sessions?.set(key, address)
+        }
+        while (offset < total) {
+            val length = minOf(pieceSize, total - offset)
+            val answer = send("PUT", address, token, mapOf("Content-Range" to "bytes $offset-${offset + length - 1}/$total"), file = file, from = offset, length = length)
+            when (answer.code) {
+                200, 201 -> return JSONObject(answer.body).getString("id").also { sessions?.set(key, null) }
+                308 -> {
+                    val next = nextByte(answer.range)
+                    if (next <= offset) throw DriveException(308, "The upload did not move on")
+                    offset = next
+                }
+                else -> throw failure(answer)
+            }
+        }
+        throw DriveException(308, "The upload did not finish")
+    }
+
     /** Streams a Drive file into [target]. */
     suspend fun downloadTo(token: String, id: String, target: java.io.File) = withContext(Dispatchers.IO) {
         val connection = URL("$API/files/$id?alt=media").openConnection() as HttpURLConnection
@@ -237,7 +340,12 @@ class DriveApi {
             if (code !in 200..299) throw DriveException(code, "HTTP $code")
             target.parentFile?.mkdirs()
             val partial = java.io.File(target.path + ".part")
-            connection.inputStream.use { input -> partial.outputStream().use { input.copyTo(it) } }
+            try {
+                connection.inputStream.use { input -> partial.outputStream().use { input.copyTo(it) } }
+            } catch (e: Exception) {
+                partial.delete()
+                throw e
+            }
             if (!partial.renameTo(target)) {
                 partial.copyTo(target, overwrite = true)
                 partial.delete()
@@ -277,7 +385,13 @@ class DriveApi {
         }
     }
 
-    private companion object {
+    internal companion object {
+        /** Pieces of a resumable upload; Drive wants multiples of 256 KB. */
+        const val PIECE = 8L * 1024 * 1024
+
+        /** From Drive's "Range: bytes=0-N" to the first byte it still needs. */
+        fun nextByte(range: String?): Long = range?.substringAfterLast('-')?.toLongOrNull()?.plus(1) ?: 0L
+
         const val API = "https://www.googleapis.com/drive/v3"
         const val UPLOAD = "https://www.googleapis.com/upload/drive/v3"
     }

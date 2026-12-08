@@ -21,7 +21,7 @@
 - 🔎 **Ricerca** in titoli, indirizzi, descrizioni, note, siti, autori e tag, con filtri per tipo
 - 🔒 **Collezioni private** e blocco dell'app con impronta o blocco schermo
 - 💾 **Backup e ripristino** in un unico file `.zip`
-- ☁️ **Sincronizzazione** facoltativa con il tuo Google Drive, in una cartella nascosta che solo l'app può aprire
+- ☁️ **Sincronizzazione** facoltativa con il tuo Google Drive, in una cartella nascosta che solo l'app può aprire; scegli tu la dimensione massima dei file (25, 50, 100 MB o illimitata) e se chiedere prima di usare i dati mobili
 - 🖼️ **Anteprime dei link** salvate nel telefono, così restano anche offline
 - 🎧 **Lettore audio e video** nell'app, anche per i vocali di WhatsApp: forma d'onda, barra trascinabile, velocità 1× / 1,5× / 2× e tasto per togliere l'audio ai video
 - ⏱️ **Durata** di video e brani, per i file salvati e per i link di YouTube, Vimeo, TikTok e Spotify

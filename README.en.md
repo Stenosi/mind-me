@@ -21,7 +21,7 @@
 - 🔎 **Search** across titles, addresses, descriptions, notes, sites, authors and tags, with filters by type
 - 🔒 **Private collections** and an app lock with fingerprint or screen lock
 - 💾 **Backup and restore** in a single `.zip` file
-- ☁️ Optional **sync** with your own Google Drive, in a hidden folder only the app can open
+- ☁️ Optional **sync** with your own Google Drive, in a hidden folder only the app can open; you choose the largest file to upload (25, 50, 100 MB or no limit) and whether to be asked before using mobile data
 - 🖼️ **Link previews** stored on the phone, so they stay available offline
 - 🎧 **Audio and video player** in the app, WhatsApp voice messages included: waveform, draggable bar, 1× / 1.5× / 2× speed and a mute button on videos
 - ⏱️ **Length** of videos and songs, for saved files and for YouTube, Vimeo, TikTok and Spotify links

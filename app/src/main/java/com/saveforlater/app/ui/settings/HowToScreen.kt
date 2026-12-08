@@ -189,6 +189,7 @@ private fun guides() = listOf(
         steps = listOf(
             s(R.string.cloud_guide_privacy),
             s(R.string.cloud_guide_auto),
+            s(R.string.cloud_guide_files),
         ),
     ),
 )

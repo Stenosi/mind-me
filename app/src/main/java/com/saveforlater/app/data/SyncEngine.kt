@@ -3,7 +3,9 @@ package com.saveforlater.app.data
 import com.saveforlater.app.util.viewableModelType
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
@@ -13,7 +15,18 @@ import kotlinx.coroutines.sync.withLock
 import org.json.JSONObject
 
 /** What one synchronisation did. */
-data class SyncSummary(val pulled: Int, val pushed: Int, val removed: Int, val filesUp: Int = 0, val filesDown: Int = 0, val filesSkipped: Int = 0, val waitingMobileBytes: Long = 0L)
+data class SyncSummary(
+    val pulled: Int,
+    val pushed: Int,
+    val removed: Int,
+    val filesUp: Int = 0,
+    val filesDown: Int = 0,
+    val filesSkipped: Int = 0,
+    val waitingMobileBytes: Long = 0L,
+    /** Files that did not go this time and will be tried again, and whether Drive said it is full. */
+    val filesFailed: Int = 0,
+    val driveFull: Boolean = false,
+)
 
 sealed interface SyncOutcome {
     data class Done(val summary: SyncSummary) : SyncOutcome
@@ -41,6 +54,7 @@ class SyncEngine(
     private val auth: DriveAuth,
     private val api: DriveApi,
     private val context: android.content.Context,
+    private val preferences: AppPreferences,
 ) {
     private val filesDir: File = context.filesDir
 
@@ -50,9 +64,6 @@ class SyncEngine(
     private companion object {
         /** How many Drive requests run at the same time. */
         const val PARALLEL = 6
-
-        /** Files above this size stay on the device that has them. */
-        const val FILE_LIMIT = 25L * 1024 * 1024
 
         /** On mobile data, files are only sent without asking when everything together is this small. */
         const val ASK_ABOVE = 1L * 1024 * 1024
@@ -155,10 +166,10 @@ class SyncEngine(
 
         // The records of deleted saves are gone from Drive's point of view: their files and previews go too.
         val files = syncFiles(token, remote, gate, allowMetered)
-        return SyncSummary(pulled.get(), pushed.get(), removed.get(), files.up, files.down, files.skipped, files.waiting)
+        return SyncSummary(pulled.get(), pushed.get(), removed.get(), files.up, files.down, files.skipped, files.waiting, files.failed, files.full)
     }
 
-    private class FileCounts(val up: Int, val down: Int, val skipped: Int, val waiting: Long = 0L)
+    private class FileCounts(val up: Int, val down: Int, val skipped: Int, val waiting: Long = 0L, val failed: Int = 0, val full: Boolean = false)
 
     /** True when the connection is a metered one (mobile data), where the user is asked before files travel. */
     private fun onMeteredNetwork(): Boolean {
@@ -170,10 +181,11 @@ class SyncEngine(
     private class Transfer(val bytes: Long, val up: Boolean, val run: suspend () -> Unit)
 
     /**
-     * The copied files and previews of saves. A file of up to [FILE_LIMIT] bytes is uploaded once (as f_<id>_<name>)
-     * and a preview picture as p_<id>; files above the limit stay on the device that has them. A save that arrives
-     * without its file gets it downloaded when Drive has it. Everything travels on any connection; on mobile data
-     * nothing starts until the caller says so (the summary reports how many bytes are waiting).
+     * The copied files and previews of saves. A file within the size chosen by the user is uploaded once (as
+     * f_<id>_<name>) and a preview picture as p_<id>; larger files stay on the device that has them. A save that
+     * arrives without its file gets it downloaded when Drive has it, whatever its size. Unless the user turned the
+     * question off, on mobile data nothing big starts until the caller says so (the summary reports how many bytes
+     * are waiting). A transfer that fails does not stop the others.
      */
     private suspend fun syncFiles(token: String, remote: Map<String, DriveFile>, gate: Semaphore, allowMetered: Boolean): FileCounts {
         var skipped = 0
@@ -187,7 +199,7 @@ class SyncEngine(
             val file = item.filePath?.let(::File)?.takeIf { it.isFile }
             // upload the file
             if (file != null && item.id !in fileByItem) {
-                if (file.length() > FILE_LIMIT) skipped++ else transfers += Transfer(file.length(), true) {
+                if (!FileLimit.allows(file.length(), preferences.fileLimitMb.value)) skipped++ else transfers += Transfer(file.length(), true) {
                     api.uploadFile(token, "f_${item.id}_${file.name}", file, mime = item.mime ?: "application/octet-stream")
                 }
             }
@@ -225,18 +237,29 @@ class SyncEngine(
 
         // On mobile data nothing big moves without the user's word.
         val total = transfers.sumOf { it.bytes }
-        if (transfers.isNotEmpty() && !allowMetered && onMeteredNetwork() && total > ASK_ABOVE) {
+        if (transfers.isNotEmpty() && !allowMetered && preferences.askMobileData.value && onMeteredNetwork() && total > ASK_ABOVE) {
             return FileCounts(0, 0, skipped, waiting = total)
         }
 
         val up = AtomicInteger()
         val down = AtomicInteger()
+        val failed = AtomicInteger()
+        val full = AtomicBoolean()
         coroutineScope {
             for (t in transfers) {
                 launch {
                     gate.withPermit {
-                        t.run()
-                        if (t.up) up.incrementAndGet() else down.incrementAndGet()
+                        try {
+                            t.run()
+                            if (t.up) up.incrementAndGet() else down.incrementAndGet()
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            // An expired token is not this file's fault: the whole run is tried again with a new one.
+                            if (e is DriveException && e.code == 401) throw e
+                            if (e is DriveException && e.message.orEmpty().contains("quota", ignoreCase = true)) full.set(true)
+                            failed.incrementAndGet()
+                        }
                     }
                 }
             }
@@ -253,7 +276,7 @@ class SyncEngine(
                 if (meta?.deleted == true) launch { gate.withPermit { api.delete(token, orphan.id) } }
             }
         }
-        return FileCounts(up.get(), down.get(), skipped)
+        return FileCounts(up.get(), down.get(), skipped, failed = failed.get(), full = full.get())
     }
 
     private fun md5(file: File): String =

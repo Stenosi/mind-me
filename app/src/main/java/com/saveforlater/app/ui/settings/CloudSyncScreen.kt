@@ -30,6 +30,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -40,6 +43,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.saveforlater.app.R
+import com.saveforlater.app.data.AppPreferences
+import com.saveforlater.app.data.FileLimit
 import com.saveforlater.app.data.DriveAccess
 import com.saveforlater.app.data.DriveApi
 import com.saveforlater.app.data.DriveAuth
@@ -51,6 +56,8 @@ import com.saveforlater.app.ui.components.NeoButton
 import com.saveforlater.app.ui.components.NeoCard
 import com.saveforlater.app.ui.components.NeoDialog
 import com.saveforlater.app.ui.components.NeoIconButton
+import com.saveforlater.app.ui.components.NeoStepSlider
+import com.saveforlater.app.ui.components.NeoToggle
 import com.saveforlater.app.ui.theme.Neo
 import com.saveforlater.app.util.s
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -86,7 +93,15 @@ class CloudSyncViewModel(
     private val deviceId: String,
     private val engine: SyncEngine,
     private val appScope: kotlinx.coroutines.CoroutineScope,
+    private val preferences: AppPreferences,
 ) : ViewModel() {
+
+    val askMobileData: StateFlow<Boolean> = preferences.askMobileData
+    val fileLimitMb: StateFlow<Int> = preferences.fileLimitMb
+
+    fun setAskMobileData(enabled: Boolean) = preferences.setAskMobileData(enabled)
+
+    fun setFileLimitMb(megabytes: Int) = preferences.setFileLimitMb(megabytes)
 
     private val _state = MutableStateFlow(CloudUiState(connected = auth.connected, lastSync = auth.lastSyncAt))
     val state: StateFlow<CloudUiState> = _state
@@ -181,6 +196,56 @@ class CloudSyncViewModel(
     }
 }
 
+/** What may go to Drive: whether mobile data is asked about, and the largest file sent. */
+@Composable
+private fun FileSettings(viewModel: CloudSyncViewModel) {
+    val c = Neo.colors
+    val ask by viewModel.askMobileData.collectAsStateWithLifecycle()
+    val limit by viewModel.fileLimitMb.collectAsStateWithLifecycle()
+    var confirmNoLimit by remember { mutableStateOf(false) }
+    val labels = FileLimit.choices.map { if (it == FileLimit.NONE) s(R.string.no_limit) else s(R.string.megabytes, it) }
+
+    NeoCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.weight(1f)) {
+                    Text(s(R.string.ask_mobile_data), style = MaterialTheme.typography.titleMedium, color = c.ink)
+                    Text(s(if (ask) R.string.ask_mobile_data_on else R.string.ask_mobile_data_off), style = MaterialTheme.typography.bodyMedium, color = c.inkMuted)
+                }
+                NeoToggle(ask, viewModel::setAskMobileData)
+            }
+            Text(s(R.string.largest_file), style = MaterialTheme.typography.titleMedium, color = c.ink)
+            NeoStepSlider(
+                labels = labels,
+                // While the question is open, the slider already shows what is being asked about.
+                selected = if (confirmNoLimit) FileLimit.choices.lastIndex else FileLimit.choices.indexOf(limit).coerceAtLeast(0),
+                onPick = { index ->
+                    val chosen = FileLimit.choices[index]
+                    if (chosen != FileLimit.NONE) viewModel.setFileLimitMb(chosen) else if (limit != FileLimit.NONE) confirmNoLimit = true
+                },
+                description = s(R.string.largest_file),
+            )
+            Text(s(if (limit == FileLimit.NONE) R.string.largest_file_hint_none else R.string.largest_file_hint), style = MaterialTheme.typography.bodyMedium, color = c.inkMuted)
+        }
+    }
+
+    if (confirmNoLimit) {
+        NeoDialog(
+            title = s(R.string.no_limit_title),
+            message = s(R.string.no_limit_message),
+            confirmLabel = s(R.string.no_limit_confirm),
+            dismissLabel = s(R.string.cancel),
+            onConfirm = {
+                viewModel.setFileLimitMb(FileLimit.NONE)
+                true
+            },
+            onDismiss = { confirmNoLimit = false },
+        ) {
+            Text(s(R.string.no_limit_reasons), style = MaterialTheme.typography.bodyMedium, color = c.ink)
+        }
+    }
+}
+
 @Composable
 fun CloudSyncScreen(viewModel: CloudSyncViewModel, onBack: () -> Unit) {
     val c = Neo.colors
@@ -268,10 +333,13 @@ fun CloudSyncScreen(viewModel: CloudSyncViewModel, onBack: () -> Unit) {
                 NeoButton(onClick = viewModel::connect, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) {
                     Text(s(R.string.connect_google_drive), style = MaterialTheme.typography.labelLarge)
                 }
+                // Can be chosen before the first synchronisation.
+                FileSettings(viewModel)
             } else {
                 NeoButton(onClick = viewModel::syncNow, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) {
                     Text(s(R.string.sync_now), style = MaterialTheme.typography.labelLarge)
                 }
+                FileSettings(viewModel)
                 NeoButton(
                     onClick = viewModel::test,
                     enabled = !state.busy,
@@ -309,7 +377,10 @@ fun CloudSyncScreen(viewModel: CloudSyncViewModel, onBack: () -> Unit) {
                     )
                 }
                 is CloudOutcome.Synced -> Text(
-                    s(R.string.sync_done, o.summary.pulled, o.summary.pushed, o.summary.removed) + (if (o.summary.filesUp + o.summary.filesDown + o.summary.filesSkipped > 0) "\n" + s(R.string.sync_files_done, o.summary.filesUp, o.summary.filesDown, o.summary.filesSkipped) else ""),
+                    s(R.string.sync_done, o.summary.pulled, o.summary.pushed, o.summary.removed) +
+                        (if (o.summary.filesUp + o.summary.filesDown + o.summary.filesSkipped > 0) "\n" + s(R.string.sync_files_done, o.summary.filesUp, o.summary.filesDown, o.summary.filesSkipped) else "") +
+                        (if (o.summary.filesFailed > 0) "\n" + s(R.string.sync_files_failed, o.summary.filesFailed) else "") +
+                        (if (o.summary.driveFull) "\n" + s(R.string.sync_drive_full) else ""),
                     style = MaterialTheme.typography.bodyLarge,
                     color = c.ink,
                 )

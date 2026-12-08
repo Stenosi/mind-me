@@ -185,3 +185,9 @@ Condivisione di un testo con più link, uno per riga, verso l'app: ogni link div
 - **Interruttori in scuro:** via il bordo del pallino anche sul telefono (release 0.9.2).
 - **App Windows, tasto destro (2026-12-07):** elimina (subito, con Annulla), fissa, sposta, apri/scarica/copia immagine, mostra nella collezione; sulle collezioni nuovo link, fissa, elimina con conferma. Non richiesti: rinomina, note, tag, copia tutti i link. Da provare con l'account vero.
 - **Release 0.9.2:** eliminando una collezione da un altro dispositivo i suoi salvataggi tornavano in «Non ordinati»: corretto in `SyncEngine`. Da provare tra PC e telefono con una collezione di prova.
+- **App Windows, memoria (2026-12-07):** con la finestra chiusa da circa 104 MB a 6 MB (le finestre si chiudono davvero). Con i promemoria sul PC andrà rivista la sincronizzazione in background.
+- **App Windows, aggiornamenti:** non si aggiorna da sola. Da decidere dove pubblicare le versioni (l'installer contiene le credenziali del client Google).
+- **App Windows, info dei link (2026-12-07):** titolo, copertina e durata al salvataggio e col pulsante «Recupera» nelle impostazioni; Instagram e Threads restano all'estensione. Provate pagine pubbliche (YouTube, Vimeo, Spotify, Wikipedia, GitHub); TikTok non risponde. Da provare con l'account vero.
+- **App Windows, installazione:** niente collegamento sul desktop (solo menu Start); gli aggiornamenti si installano con `/S /NS`.
+- **Fatto in 0.10.0 (2026-12-08):** in Cloud Sync interruttore per la richiesta sui dati mobili e slider 25 / 50 / 100 MB / illimitato (con avviso); i file oltre 8 MB si caricano a pezzi e riprendono; l'app Windows apre e scarica file di qualsiasi dimensione. Da provare con un file grande vero e l'account Google.
+- **Caricamenti lunghi:** vanno avanti finché Android tiene viva l'app e riprendono alla sincronizzazione successiva; per farli andare in background servirebbe un servizio dedicato (WorkManager).

@@ -61,6 +61,26 @@ class AppPreferences(context: Context) {
         get() = sortStore.getString(HOME_SORT_KEY, null)
         set(value) { sortStore.edit().putString(HOME_SORT_KEY, value).apply() }
 
+    private val _askMobileData = MutableStateFlow(store.getBoolean(KEY_ASK_MOBILE, true))
+
+    /** When on, files wait for a yes before travelling on mobile data (see SyncEngine). */
+    val askMobileData: StateFlow<Boolean> = _askMobileData
+
+    private val _fileLimitMb = MutableStateFlow(store.getInt(KEY_FILE_LIMIT, FileLimit.DEFAULT))
+
+    /** The largest file sent to Drive, in MB; [FileLimit.NONE] sends any size. */
+    val fileLimitMb: StateFlow<Int> = _fileLimitMb
+
+    fun setAskMobileData(enabled: Boolean) {
+        store.edit().putBoolean(KEY_ASK_MOBILE, enabled).apply()
+        _askMobileData.value = enabled
+    }
+
+    fun setFileLimitMb(megabytes: Int) {
+        store.edit().putInt(KEY_FILE_LIMIT, megabytes).apply()
+        _fileLimitMb.value = megabytes
+    }
+
     fun setThemeMode(mode: ThemeMode) {
         store.edit().putString(KEY_THEME, mode.name).apply()
         _themeMode.value = mode
@@ -92,7 +112,18 @@ class AppPreferences(context: Context) {
         const val KEY_REMINDERS = "reminders"
         const val KEY_LANGUAGE = "language"
         const val KEY_APP_LOCK = "app_lock"
+        const val KEY_ASK_MOBILE = "ask_mobile_data"
+        const val KEY_FILE_LIMIT = "file_limit_mb"
     }
+}
+
+/** The choices for the largest file sent to Drive. */
+object FileLimit {
+    const val NONE = 0
+    const val DEFAULT = 25
+    val choices = listOf(25, 50, 100, NONE)
+
+    fun allows(bytes: Long, limitMb: Int): Boolean = limitMb == NONE || bytes <= limitMb * 1024L * 1024
 }
 
 /** Flags the app can draw next to a language; the drawings live in ui/components/Flags.kt. */

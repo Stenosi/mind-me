@@ -36,7 +36,8 @@ class AutoSync(
         pending?.cancel()
         pending = scope.launch {
             delay(CHANGE_DELAY_MS)
-            run()
+            // On its own: the next change cancels the waiting, never a run (a big file may be on its way).
+            start()
         }
     }
 
@@ -49,7 +50,7 @@ class AutoSync(
         ticker = scope.launch {
             while (true) {
                 delay(PERIOD_MS)
-                run()
+                start().join()
             }
         }
     }
@@ -63,8 +64,10 @@ class AutoSync(
 
     /** Pull-to-refresh: runs now and returns when it is over. */
     suspend fun refresh() {
-        if (auth.connected) run()
+        if (auth.connected) start().join()
     }
+
+    private fun start(): Job = scope.launch { run() }
 
     private suspend fun run() {
         _syncing.value = true
