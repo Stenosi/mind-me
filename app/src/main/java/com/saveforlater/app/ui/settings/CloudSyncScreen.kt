@@ -60,6 +60,11 @@ import com.saveforlater.app.ui.components.NeoIconButton
 import com.saveforlater.app.ui.components.NeoProgressBar
 import com.saveforlater.app.ui.components.NeoStepSlider
 import com.saveforlater.app.ui.components.NeoToggle
+import com.saveforlater.app.ui.components.rememberTapPress
+import com.saveforlater.app.ui.components.FLAT_PRESS_SHIFT
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.clickable
 import com.saveforlater.app.ui.theme.Neo
 import com.saveforlater.app.ui.theme.NeoPalette
 import com.saveforlater.app.util.spaceText
@@ -243,27 +248,42 @@ private fun FileSettings(viewModel: CloudSyncViewModel, space: DriveSpace?) {
     val labels = FileLimit.choices.map { if (it == FileLimit.NONE) s(R.string.no_limit) else s(R.string.megabytes, it) }
 
     NeoCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.fillMaxWidth()) {
+            // The whole row of the switch can be tapped, and presses down like the rows in Settings.
+            val interaction = remember { MutableInteractionSource() }
+            val tap = rememberTapPress(interaction)
+            val shift = if (tap.pressed) FLAT_PRESS_SHIFT else 0.dp
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .background(if (tap.pressed) c.surfaceMuted else Color.Transparent)
+                    .clickable(interactionSource = interaction, indication = null, onClick = { tap.tap { viewModel.setAskMobileData(!ask) } })
+                    .offset(shift, shift)
+                    .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
                 Column(Modifier.weight(1f)) {
                     Text(s(R.string.ask_mobile_data), style = MaterialTheme.typography.titleMedium, color = c.ink)
                     Text(s(if (ask) R.string.ask_mobile_data_on else R.string.ask_mobile_data_off), style = MaterialTheme.typography.bodyMedium, color = c.inkMuted)
                 }
                 NeoToggle(ask, viewModel::setAskMobileData)
             }
-            if (space != null) SpaceBar(space)
-            Text(s(R.string.largest_file), style = MaterialTheme.typography.titleMedium, color = c.ink)
-            NeoStepSlider(
-                labels = labels,
-                // While the question is open, the slider already shows what is being asked about.
-                selected = if (confirmNoLimit) FileLimit.choices.lastIndex else FileLimit.choices.indexOf(limit).coerceAtLeast(0),
-                onPick = { index ->
-                    val chosen = FileLimit.choices[index]
-                    if (chosen != FileLimit.NONE) viewModel.setFileLimitMb(chosen) else if (limit != FileLimit.NONE) confirmNoLimit = true
-                },
-                description = s(R.string.largest_file),
-            )
-            Text(s(if (limit == FileLimit.NONE) R.string.largest_file_hint_none else R.string.largest_file_hint), style = MaterialTheme.typography.bodyMedium, color = c.inkMuted)
+            Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (space != null) SpaceBar(space)
+                Text(s(R.string.largest_file), style = MaterialTheme.typography.titleMedium, color = c.ink)
+                NeoStepSlider(
+                    labels = labels,
+                    // While the question is open, the slider already shows what is being asked about.
+                    selected = if (confirmNoLimit) FileLimit.choices.lastIndex else FileLimit.choices.indexOf(limit).coerceAtLeast(0),
+                    onPick = { index ->
+                        val chosen = FileLimit.choices[index]
+                        if (chosen != FileLimit.NONE) viewModel.setFileLimitMb(chosen) else if (limit != FileLimit.NONE) confirmNoLimit = true
+                    },
+                    description = s(R.string.largest_file),
+                )
+                Text(s(if (limit == FileLimit.NONE) R.string.largest_file_hint_none else R.string.largest_file_hint), style = MaterialTheme.typography.bodyMedium, color = c.inkMuted)
+            }
         }
     }
 
