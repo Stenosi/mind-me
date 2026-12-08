@@ -128,6 +128,13 @@ class MainActivity : FragmentActivity() {
         takeWidgetTarget(intent)
     }
 
+    /** Opening the app looks for a new version, at most once a day (see Updates). */
+    override fun onStart() {
+        super.onStart()
+        val container = (application as SaveForLaterApp).container
+        container.appScope.launch { container.updates.checkOnOpen() }
+    }
+
     override fun onStop() {
         super.onStop()
         unlocked = false
@@ -214,6 +221,7 @@ class MainActivity : FragmentActivity() {
                                     vm,
                                     onBack = { nav.safeBack() },
                                     onOpenHowTo = { nav.safeNavigate(Routes.HOWTO) },
+                                    onCheckUpdates = container.updates::check,
                                     onOpenLanguage = { nav.safeNavigate(Routes.LANGUAGE) },
                                     onOpenCloud = { nav.safeNavigate(Routes.CLOUD) },
                                     canUseAppLock = ::canUseAppLock,

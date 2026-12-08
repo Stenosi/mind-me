@@ -28,19 +28,19 @@
 - ⏱️ **Length** of videos and songs, for saved files and for YouTube, Vimeo, TikTok and Spotify links
 - 🧊 **3D models** (GLB, GLTF, STL, OBJ, FBX, Blockbench BBMODEL): rotate and zoom them in the app, offline, and pick the view used as preview. Parts kept in separate files (textures, materials) and Draco/KTX2 compression are not supported yet
 - 🧩 **Home screen widgets**: quick save, pinned collections, to review, rediscover
-- 🔄 **In-app updates**: pull down and, if there is a new version, download and install it from there
+- 🔄 **In-app updates**: the app tells you when there is a new version; download and install it from there
 - 🎬 **Animated guides** inside the app (How To)
 - 🌍 English and Italian · 🌙 Light and dark themes
 
 ## Privacy
 
-Your saves stay on your phone. If you turn sync on, they go to a hidden folder of **your** Google Drive: the app cannot see your other files. When you pull down, the app asks GitHub for the latest version, sending nothing about you or your saves. Previews use only the public data of pages, and the app always identifies itself as what it is. Policy: [privacy](https://stenosi.github.io/mind-me-site/privacy.html).
+Your saves stay on your phone. If you turn sync on, they go to a hidden folder of **your** Google Drive: the app cannot see your other files. When you open it (at most once a day), pull down or ask from Settings, the app asks GitHub for the latest version, sending nothing about you or your saves. Previews use only the public data of pages, and the app always identifies itself as what it is. Policy: [privacy](https://stenosi.github.io/mind-me-site/privacy.html).
 
 ## Installation
 
 1. From the [latest release](https://github.com/Stenosi/mind-me/releases/latest) download `MindMe-vX.Y.Z.apk` (the `-debug` file is only for tracking down problems).
 2. Open it on your phone and, if asked, allow installing from that source.
-3. From version 0.5.0, later ones come through the app: pull down, tap **Update** and confirm. The first time, Android asks you to allow Mind Me to install apps. Your data stays.
+3. From version 0.5.0, later ones come through the app: when it offers one (or you pull down, or tap **Check for updates** in Settings), tap **Update** and confirm. The first time, Android asks you to allow Mind Me to install apps. Your data stays.
 
 Android 8.0 or newer is required.
 

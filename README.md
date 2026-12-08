@@ -28,19 +28,19 @@
 - ⏱️ **Durata** di video e brani, per i file salvati e per i link di YouTube, Vimeo, TikTok e Spotify
 - 🧊 **Modelli 3D** (GLB, GLTF, STL, OBJ, FBX, BBMODEL di Blockbench): li ruoti e ingrandisci nell'app, senza rete, e scegli tu la vista da usare come anteprima. Per ora le parti in file separati (texture, materiali) e la compressione Draco/KTX2 non sono supportate
 - 🧩 **Widget** per la schermata Home: salva al volo, collezioni fissate, da rivedere, riscopri
-- 🔄 **Aggiornamenti dall'app**: trascina verso il basso e, se c'è una versione nuova, la scarichi e installi da lì
+- 🔄 **Aggiornamenti dall'app**: l'app ti avvisa quando c'è una versione nuova, e la scarichi e installi da lì
 - 🎬 **Guide animate** dentro l'app (How To)
 - 🌍 Italiano e inglese · 🌙 Tema chiaro e scuro
 
 ## Privacy
 
-I salvataggi restano sul tuo telefono. Se attivi la sincronizzazione, vanno nella cartella nascosta del **tuo** Google Drive: l'app non vede gli altri tuoi file. Quando trascini verso il basso, l'app chiede a GitHub qual è l'ultima versione, senza inviare nulla di te o dei tuoi salvataggi. Le anteprime usano solo i dati pubblici delle pagine, e l'app si presenta sempre con la propria identità. Informativa: [privacy](https://stenosi.github.io/mind-me-site/privacy.html).
+I salvataggi restano sul tuo telefono. Se attivi la sincronizzazione, vanno nella cartella nascosta del **tuo** Google Drive: l'app non vede gli altri tuoi file. All'apertura (al massimo una volta al giorno), quando trascini verso il basso o da Impostazioni, l'app chiede a GitHub qual è l'ultima versione, senza inviare nulla di te o dei tuoi salvataggi. Le anteprime usano solo i dati pubblici delle pagine, e l'app si presenta sempre con la propria identità. Informativa: [privacy](https://stenosi.github.io/mind-me-site/privacy.html).
 
 ## Installazione
 
 1. Dalla pagina dell'[ultima release](https://github.com/Stenosi/mind-me/releases/latest) scarica `MindMe-vX.Y.Z.apk` (il file `-debug` serve solo a cercare problemi).
 2. Aprilo sul telefono e, se richiesto, consenti l'installazione da questa origine.
-3. Dalla versione 0.5.0 le successive arrivano dall'app: trascina verso il basso, tocca **Aggiorna** e conferma. La prima volta Android chiede di consentire a Mind Me di installare app. I dati restano.
+3. Dalla versione 0.5.0 le successive arrivano dall'app: quando te la propone (oppure trascinando verso il basso, o con **Cerca aggiornamenti** nelle Impostazioni), tocca **Aggiorna** e conferma. La prima volta Android chiede di consentire a Mind Me di installare app. I dati restano.
 
 Serve Android 8.0 o successivo.
 

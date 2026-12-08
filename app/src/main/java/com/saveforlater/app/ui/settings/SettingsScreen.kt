@@ -72,6 +72,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.saveforlater.app.BuildConfig
+import com.saveforlater.app.data.UpdateCheck
+import androidx.compose.material.icons.outlined.SystemUpdate
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import com.saveforlater.app.data.ThemeMode
 import com.saveforlater.app.ui.components.NeoButton
 import com.saveforlater.app.ui.components.NeoCard
@@ -88,6 +92,7 @@ fun SettingsScreen(
     viewModel: SettingsViewModel,
     onBack: () -> Unit,
     onOpenHowTo: () -> Unit,
+    onCheckUpdates: suspend () -> UpdateCheck,
     onOpenLanguage: () -> Unit,
     onOpenCloud: () -> Unit,
     /** True when the phone has a fingerprint or screen lock that the app lock can use. */
@@ -108,6 +113,19 @@ fun SettingsScreen(
         androidx.activity.result.contract.ActivityResultContracts.OpenDocument(),
     ) { uri -> if (uri != null) viewModel.restoreBackup(context.contentResolver, uri) }
     var showNoLock by remember { mutableStateOf(false) }
+    var checkingUpdates by remember { mutableStateOf(false) }
+    var updateAnswer by remember { mutableStateOf<UpdateCheck?>(null) }
+    val scope = rememberCoroutineScope()
+
+    fun checkUpdates() {
+        if (checkingUpdates) return
+        checkingUpdates = true
+        scope.launch {
+            // A new version is offered by UpdatePrompt; only the other two answers are said here.
+            updateAnswer = onCheckUpdates().takeIf { it != UpdateCheck.AVAILABLE }
+            checkingUpdates = false
+        }
+    }
 
     fun toggleAppLock() {
         val enable = !state.appLock
@@ -210,6 +228,12 @@ fun SettingsScreen(
                     trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = c.inkMuted) },
                     onClick = onOpenHowTo,
                 )
+                Divider()
+                SettingsRow(
+                    Icons.Outlined.SystemUpdate, s(R.string.check_for_updates),
+                    s(if (checkingUpdates) R.string.checking_for_updates else R.string.see_if_there_is_a_new_version),
+                    onClick = ::checkUpdates,
+                )
             }
 
             SectionLabel(s(R.string.account), Modifier.padding(top = 16.dp))
@@ -258,6 +282,22 @@ fun SettingsScreen(
             message = if (b.restoring) s(R.string.not_a_backup_file) else s(R.string.backup_not_saved),
             onDismiss = viewModel::dismissBackup,
         )
+    }
+
+    when (updateAnswer) {
+        UpdateCheck.UP_TO_DATE -> NeoDialog(
+            title = s(R.string.up_to_date_title),
+            message = s(R.string.up_to_date_message, BuildConfig.VERSION_NAME),
+            icon = Icons.Outlined.CheckCircle,
+            iconTint = com.saveforlater.app.ui.theme.NeoPalette.Green,
+            onDismiss = { updateAnswer = null },
+        )
+        UpdateCheck.UNREACHABLE -> NeoDialog(
+            title = s(R.string.update_check_failed_title),
+            message = s(R.string.update_check_failed_message),
+            onDismiss = { updateAnswer = null },
+        )
+        else -> Unit
     }
 
     if (showNoLock) {

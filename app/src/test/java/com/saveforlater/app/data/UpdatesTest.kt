@@ -44,4 +44,15 @@ class UpdatesTest {
         assertFalse(isNewerVersion("0.5", "0.5.0"))
         assertFalse(isNewerVersion("nightly", "0.5.0"))
     }
+
+    @Test
+    fun `opening the app asks GitHub at most once a day`() {
+        val day = 24 * 60 * 60 * 1000L
+        val now = 1_800_000_000_000L
+        assertTrue(isDailyCheckDue(0L, now))
+        assertFalse(isDailyCheckDue(now - day + 1, now))
+        assertTrue(isDailyCheckDue(now - day, now))
+        // A clock moved back must not silence the checks until it catches up.
+        assertTrue(isDailyCheckDue(now + day, now))
+    }
 }

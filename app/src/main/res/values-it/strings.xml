@@ -488,4 +488,11 @@
     <string name="transfer_total_up">Caricati %1$d di %2$d file: %3$s di %4$s</string>
     <string name="transfer_total_down">Scaricati %1$d di %2$d file: %3$s di %4$s</string>
     <string name="transfer_total_both">Trasferiti %1$d di %2$d file: %3$s di %4$s</string>
+    <string name="check_for_updates">Cerca aggiornamenti</string>
+    <string name="see_if_there_is_a_new_version">Guarda se c\'è una nuova versione di Mind Me</string>
+    <string name="checking_for_updates">Controllo in corso…</string>
+    <string name="up_to_date_title">Sei aggiornato</string>
+    <string name="up_to_date_message">Hai l\'ultima versione, la %1$s.</string>
+    <string name="update_check_failed_title">Controllo non riuscito</string>
+    <string name="update_check_failed_message">Controlla la connessione e riprova.</string>
 </resources>

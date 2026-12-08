@@ -49,6 +49,14 @@ internal fun isNewerVersion(candidate: String, current: String): Boolean {
     return false
 }
 
+/** What asking GitHub for the latest version led to. */
+enum class UpdateCheck { AVAILABLE, UP_TO_DATE, UNREACHABLE }
+
+private const val DAY_MS = 24 * 60 * 60 * 1000L
+
+/** Whether the app, being opened [now], should ask again: a day has passed, or the phone's clock went back. */
+internal fun isDailyCheckDue(lastAnswer: Long, now: Long): Boolean = now < lastAnswer || now - lastAnswer >= DAY_MS
+
 /** Where the update offered to the user stands. */
 sealed interface UpdateState {
     data object None : UpdateState
@@ -59,9 +67,10 @@ sealed interface UpdateState {
 }
 
 /**
- * New versions of the app come from the releases of its public repository. GitHub is asked only when the user pulls
- * down to refresh; nothing about the user or the library is sent. Android itself asks before installing, and refuses
- * a file signed with a different key than the installed app.
+ * New versions of the app come from the releases of its public repository. GitHub is asked when the app is opened, at
+ * most once a day, and whenever the user pulls down to refresh or asks from Settings; nothing about the user or the
+ * library is sent. Android itself asks before installing, and refuses a file signed with a different key than the
+ * installed app.
  */
 class Updates(
     private val context: Context,
@@ -72,24 +81,38 @@ class Updates(
     val state: StateFlow<UpdateState> = _state.asStateFlow()
 
     private var download: Job? = null
+    private val store = context.getSharedPreferences("updates", Context.MODE_PRIVATE)
     private val folder get() = File(context.cacheDir, "updates")
 
-    /** Looks for a newer version. Quiet when there is none, or when GitHub cannot be reached. */
-    suspend fun check() {
-        if (_state.value is UpdateState.Downloading) return
-        val release = withContext(Dispatchers.IO) {
+    /** The check made by opening the app. Without an answer from GitHub, the next opening asks again. */
+    suspend fun checkOnOpen() {
+        if (isDailyCheckDue(store.getLong(KEY_LAST_ANSWER, 0L), System.currentTimeMillis())) check()
+    }
+
+    /** Looks for a newer version and offers it. Says nothing by itself when there is none. */
+    suspend fun check(): UpdateCheck {
+        if (isBusy()) return UpdateCheck.AVAILABLE
+        val answer = withContext(Dispatchers.IO) {
             runCatching {
                 val connection = open(LATEST_URL)
                 try {
-                    if (connection.responseCode != 200) null
-                    else parseRelease(connection.inputStream.bufferedReader().use { it.readText() })
+                    check(connection.responseCode == 200)
+                    connection.inputStream.bufferedReader().use { it.readText() }
                 } finally {
                     connection.disconnect()
                 }
             }.getOrNull()
-        }
-        if (release != null && isNewerVersion(release.version, installedVersion)) _state.value = UpdateState.Available(release)
+        } ?: return UpdateCheck.UNREACHABLE
+        store.edit().putLong(KEY_LAST_ANSWER, System.currentTimeMillis()).apply()
+        val release = parseRelease(answer)?.takeIf { isNewerVersion(it.version, installedVersion) }
+            ?: return UpdateCheck.UP_TO_DATE
+        // The download may have started while GitHub was answering.
+        if (!isBusy()) _state.value = UpdateState.Available(release)
+        return UpdateCheck.AVAILABLE
     }
+
+    /** An update already on its way, or waiting to be installed, is not offered again. */
+    private fun isBusy() = _state.value.let { it is UpdateState.Downloading || it is UpdateState.Ready }
 
     fun download(release: AppRelease) {
         download?.cancel()
@@ -164,5 +187,6 @@ class Updates(
     private companion object {
         const val LATEST_URL = "https://api.github.com/repos/Stenosi/mind-me/releases/latest"
         const val TIMEOUT_MS = 10_000
+        const val KEY_LAST_ANSWER = "last_answer"
     }
 }

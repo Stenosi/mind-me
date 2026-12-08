@@ -489,4 +489,11 @@
     <string name="transfer_total_up">Uploaded %1$d of %2$d files: %3$s of %4$s</string>
     <string name="transfer_total_down">Downloaded %1$d of %2$d files: %3$s of %4$s</string>
     <string name="transfer_total_both">Transferred %1$d of %2$d files: %3$s of %4$s</string>
+    <string name="check_for_updates">Check for updates</string>
+    <string name="see_if_there_is_a_new_version">See if there is a new version of Mind Me</string>
+    <string name="checking_for_updates">Checking…</string>
+    <string name="up_to_date_title">You\'re up to date</string>
+    <string name="up_to_date_message">You have the latest version, %1$s.</string>
+    <string name="update_check_failed_title">Couldn\'t check</string>
+    <string name="update_check_failed_message">Check your connection and try again.</string>
 </resources>
