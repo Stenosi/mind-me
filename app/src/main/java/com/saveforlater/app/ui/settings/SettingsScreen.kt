@@ -1,5 +1,6 @@
 package com.saveforlater.app.ui.settings
 
+import com.saveforlater.app.ui.components.driveConnected
 import com.saveforlater.app.ui.components.FLAT_PRESS_SHIFT
 import com.saveforlater.app.ui.components.rememberTapPress
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -270,7 +271,7 @@ fun SettingsScreen(
     if (showDeleteAll) {
         NeoDialog(
             title = s(R.string.delete_all_data_2),
-            message = s(R.string.every_save_collection_tag_and_copied_f),
+            message = s(if (driveConnected()) R.string.every_save_collection_drive_stays else R.string.every_save_collection_tag_and_copied_f),
             icon = Icons.Outlined.DeleteOutline,
             iconTint = c.danger,
             confirmLabel = s(R.string.delete_everything),

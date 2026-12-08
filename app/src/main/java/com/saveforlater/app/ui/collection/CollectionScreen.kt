@@ -1,6 +1,11 @@
 package com.saveforlater.app.ui.collection
 
 import com.saveforlater.app.util.viewableModelType
+import com.saveforlater.app.ui.components.driveConnected
+import com.saveforlater.app.ui.components.TransferBadge
+import com.saveforlater.app.ui.components.transferOf
+import com.saveforlater.app.ui.components.rememberDownloader
+import androidx.compose.material.icons.outlined.Download
 import com.saveforlater.app.ui.item.ModelPreviewBackground
 import com.saveforlater.app.ui.components.withNameFmt
 
@@ -154,6 +159,7 @@ fun CollectionScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val collection = state.collection?.collection
+    val download = rememberDownloader()
 
     var showMenu by remember { mutableStateOf(false) }
     var showAddLink by remember { mutableStateOf(false) }
@@ -281,7 +287,9 @@ fun CollectionScreen(
                     ) {
                         RadialMenu(
                             actions = listOf(
-                                RadialAction(Icons.AutoMirrored.Outlined.OpenInNew, s(R.string.open)) { openItem(context, item, viewModel::fileUri) },
+                                // A file here on the phone is downloaded; tapping the card is how it is opened.
+                                if (item.filePath != null) RadialAction(Icons.Outlined.Download, s(R.string.save_to_phone)) { download(listOf(item)) }
+                                else RadialAction(Icons.AutoMirrored.Outlined.OpenInNew, s(R.string.open)) { openItem(context, item, viewModel::fileUri) },
                                 RadialAction(Icons.AutoMirrored.Outlined.DriveFileMove, s(R.string.move)) { moveSingle = item },
                                 RadialAction(if (item.isPinned) Icons.Filled.PushPin else Icons.Outlined.PushPin, if (item.isPinned) s(R.string.unpin) else s(R.string.pin)) { viewModel.togglePin(item) },
                                 RadialAction(Icons.Outlined.Share, s(R.string.share)) { shareItems(context, listOf(item), viewModel::fileUri) },
@@ -315,6 +323,8 @@ fun CollectionScreen(
         SelectionActions(
             enabled = state.selected.isNotEmpty(),
             onShare = { shareItems(context, state.items.filter { it.id in state.selected }, viewModel::fileUri) },
+            canDownload = state.items.any { it.id in state.selected && it.filePath != null },
+            onDownload = { download(state.items.filter { it.id in state.selected }) },
             onMove = { showMove = true },
             onTag = { showTags = true },
         )
@@ -399,7 +409,10 @@ fun CollectionScreen(
         val n = state.selected.size
         NeoDialog(
             title = if (n == 1) s(R.string.delete_this_save) else plural(R.plurals.delete_saves_title, n),
-            message = s(R.string.they_will_be_removed_from_this_device),
+            message = s(
+                if (n == 1) { if (driveConnected()) R.string.it_will_be_deleted_everywhere else R.string.it_will_be_removed_from_this_device }
+                else { if (driveConnected()) R.string.they_will_be_deleted_everywhere else R.string.they_will_be_removed_from_this_device },
+            ),
             icon = Icons.Outlined.DeleteOutline,
             iconTint = c.danger,
             confirmLabel = s(R.string.delete),
@@ -417,7 +430,7 @@ fun CollectionScreen(
     pendingItemDelete?.let { target ->
         NeoDialog(
             title = s(R.string.delete_this_save),
-            message = s(R.string.it_will_be_removed_from_this_device),
+            message = s(if (driveConnected()) R.string.it_will_be_deleted_everywhere else R.string.it_will_be_removed_from_this_device),
             icon = Icons.Outlined.DeleteOutline,
             iconTint = c.danger,
             confirmLabel = s(R.string.delete),
@@ -433,9 +446,17 @@ fun CollectionScreen(
     }
 }
 
-/** The actions on the chosen saves, at the bottom of the screen: share, move, tag. */
+/** The actions on the chosen saves, at the bottom of the screen: share, download, move, tag. */
 @Composable
-private fun SelectionActions(enabled: Boolean, onShare: () -> Unit, onMove: () -> Unit, onTag: () -> Unit) {
+private fun SelectionActions(
+    enabled: Boolean,
+    onShare: () -> Unit,
+    /** Only when at least one chosen save has a file. */
+    canDownload: Boolean,
+    onDownload: () -> Unit,
+    onMove: () -> Unit,
+    onTag: () -> Unit,
+) {
     val c = Neo.colors
     NeoCard(
         Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 16.dp),
@@ -443,6 +464,8 @@ private fun SelectionActions(enabled: Boolean, onShare: () -> Unit, onMove: () -
     ) {
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
             ActionCell(s(R.string.share), Icons.Outlined.Share, c.ink, onShare, Modifier.weight(1f), enabled)
+            Box(Modifier.divider().background(c.border))
+            ActionCell(s(R.string.save_to_phone), Icons.Outlined.Download, c.ink, onDownload, Modifier.weight(1f), canDownload)
             Box(Modifier.divider().background(c.border))
             ActionCell(s(R.string.move), Icons.AutoMirrored.Outlined.DriveFileMove, c.ink, onMove, Modifier.weight(1f), enabled)
             Box(Modifier.divider().background(c.border))
@@ -508,6 +531,7 @@ fun ItemCard(
     val c = Neo.colors
     // A link with a known author shows it ("@name") next to the site's icon, which already says where it comes from.
     val site = if (item.kind == ItemKind.LINK && item.author != null) item.author else item.subtitle()
+    val transfer = transferOf(item.id)
     NeoCard(
         modifier = modifier.fillMaxHeight(),
         onClick = if (clickable) onClick else null,
@@ -545,7 +569,7 @@ fun ItemCard(
                     }
                     // Link videos show the site's own picture as it is; only video files get the app's play badge.
                     if (item.kind == ItemKind.VIDEO) PlayBadge(Modifier.align(Alignment.Center), size = 44.dp)
-                    if (collectionBadge != null) {
+                    if (collectionBadge != null && transfer == null) {
                         NeoChip(
                             collectionBadge.first,
                             fill = collectionBadge.second,
@@ -553,7 +577,7 @@ fun ItemCard(
                             modifier = Modifier.align(Alignment.BottomStart).padding(8.dp).widthIn(max = 130.dp),
                         )
                     }
-                    item.durationMs?.let { length ->
+                    item.durationMs?.takeIf { transfer == null }?.let { length ->
                         Text(
                             formatPlayTime(length),
                             style = MaterialTheme.typography.labelSmall,
@@ -566,6 +590,7 @@ fun ItemCard(
                                 .padding(horizontal = 6.dp, vertical = 2.dp),
                         )
                     }
+                    transfer?.let { TransferBadge(it, Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(6.dp)) }
                     if (item.isPending && !selecting) {
                         NeoChip(
                             s(R.string.new_badge),

@@ -40,7 +40,11 @@ class AppContainer(app: Application) {
     val backup = Backup(app, database, sync)
     val driveAuth = DriveAuth(app)
     val driveApi = DriveApi(com.saveforlater.app.data.SavedUploadSessions(app))
-    val syncEngine = SyncEngine(database, fileStore, sync, driveAuth, driveApi, app, preferences)
+    private val driveFiles = app.getSharedPreferences("drive_files", Context.MODE_PRIVATE)
+    val transfers = com.saveforlater.app.data.Transfers(driveFiles.getStringSet("ids", null).orEmpty().toSet()) {
+        driveFiles.edit().putStringSet("ids", it).apply()
+    }
+    val syncEngine = SyncEngine(database, fileStore, sync, driveAuth, driveApi, app, preferences, transfers)
     val repository = Repository(database, MetadataFetcher(), fileStore, appScope, app.getSharedPreferences("maintenance", Context.MODE_PRIVATE), sync)
 
     val autoSync = AutoSync(appScope, driveAuth, syncEngine)

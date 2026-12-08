@@ -46,7 +46,9 @@
     <string name="sort_saves">Ordina salvataggi</string>
     <string name="delete_this_save">Eliminare questo salvataggio?</string>
     <string name="they_will_be_removed_from_this_device">Verranno rimossi da questo dispositivo.</string>
+    <string name="they_will_be_deleted_everywhere">Verranno eliminati anche da Google Drive e dagli altri tuoi dispositivi.</string>
     <string name="it_will_be_removed_from_this_device">Verrà rimosso da questo dispositivo.</string>
+    <string name="it_will_be_deleted_everywhere">Verrà eliminato anche da Google Drive e dagli altri tuoi dispositivi.</string>
     <string name="all">Tutti</string>
     <string name="move">Sposta</string>
     <string name="cancel_selection">Annulla selezione</string>
@@ -136,6 +138,7 @@
     <string name="to_lock_the_app_first_set_a_fingerprin">Per bloccare l\'app, imposta prima un\'impronta, un PIN, una sequenza o una password nelle impostazioni di sicurezza del telefono.</string>
     <string name="delete_all_data_2">Eliminare tutti i dati?</string>
     <string name="every_save_collection_tag_and_copied_f">Ogni salvataggio, collezione, tag e file copiato verrà cancellato da questo dispositivo. L\'operazione non si può annullare.</string>
+    <string name="every_save_collection_drive_stays">Ogni salvataggio, collezione, tag e file copiato verrà cancellato da questo dispositivo. La copia su Google Drive resta: alla prossima sincronizzazione tornano.</string>
     <string name="delete_everything">Elimina tutto</string>
     <string name="your_library">La tua libreria</string>
     <string name="everything_is_free">Tutto è gratuito</string>
@@ -175,6 +178,7 @@
     <string name="remembered_for">Ordine ricordato per %1$s</string>
     <string name="delete_named">Eliminare %1$s?</string>
     <string name="delete_collection_message">La collezione e i suoi %1$s verranno rimossi da questo dispositivo.</string>
+    <string name="delete_collection_message_everywhere">La collezione e il suo contenuto (%1$s) verranno eliminati anche da Google Drive e dagli altri tuoi dispositivi.</string>
     <string name="count_incl_sub">%1$s\n(incl. sotto-collezioni)</string>
     <string name="save_to_collection">Salva in \"%1$s\"</string>
     <string name="pin_this">Fissa questo salvataggio</string>
@@ -296,15 +300,19 @@
     <string name="largest_file">File più grande da caricare</string>
     <string name="largest_file_hint">I file più grandi restano solo su questo telefono. Quelli già su Drive non vengono tolti.</string>
     <string name="largest_file_hint_none">Vanno su Drive i file di qualsiasi dimensione.</string>
+    <string name="google_space">Spazio su Google</string>
+    <string name="google_space_used_free">%1$s usati · %2$s liberi</string>
+    <string name="google_space_used">%1$s usati</string>
+    <string name="google_space_free_now">Liberi adesso: %1$s.</string>
     <string name="megabytes">%1$d MB</string>
     <string name="no_limit">Illimitato</string>
     <string name="no_limit_title">Sei sicuro?</string>
     <string name="no_limit_message">Senza limite vanno sul tuo Google Drive anche i video lunghi.</string>
-    <string name="no_limit_reasons">• Occupano il tuo spazio (15 GB gratis, condivisi con Gmail e Foto): quando è pieno potresti non ricevere più email.\n• Caricarli richiede tempo: tieni l\'app aperta. Se si interrompe, riprende dopo.\n• Li scaricano anche gli altri tuoi telefoni.</string>
+    <string name="no_limit_reasons">• Occupano il tuo spazio (condiviso con Gmail e Foto): quando è pieno potresti non ricevere più email.\n• Caricarli richiede tempo: tieni l\'app aperta. Se si interrompe, riprende dopo.\n• Li scaricano anche gli altri tuoi telefoni.</string>
     <string name="no_limit_confirm">Sì, illimitato</string>
     <string name="sync_files_failed">%1$d file non trasferiti: si riprova alla prossima.</string>
     <string name="sync_drive_full">Google Drive è pieno: libera spazio per caricare gli altri file.</string>
-    <string name="cloud_guide_files">In Cloud Sync scegli la dimensione massima dei file da caricare e se chiedere prima di usare i giga.</string>
+    <string name="cloud_guide_files">In Cloud Sync vedi quanto spazio ti resta su Google (Drive, Gmail e Foto insieme): scegli in base a quello il file più grande da caricare. Lì decidi anche se chiedere prima di usare i giga.</string>
     <string name="cloud_guide_title">Sincronizza con Google Drive</string>
     <string name="cloud_guide_summary">Tieni la libreria su tutti i tuoi dispositivi</string>
     <string name="photos">Foto</string>
@@ -449,4 +457,35 @@
     <string name="models_guide_turn">il tasto di rotazione lo gira di 90° se è stato salvato storto.</string>
     <string name="models_guide_preview_name">Scegli l’anteprima</string>
     <string name="models_guide_preview">«Usa come anteprima» salva ciò che sta tra le due righe, e il modello riparte da quella vista.</string>
+    <string name="save_to_phone">Scarica</string>
+    <string name="download_started">Salvataggio sul telefono…</string>
+    <string name="download_skipped">Link saltati.</string>
+    <string name="download_needs_permission">Senza il permesso non si può salvare il file sul telefono.</string>
+    <plurals name="saved_to_gallery">
+        <item quantity="one">Salvato in galleria, album «Mind Me».</item>
+        <item quantity="other">%d file in galleria, «Mind Me».</item>
+    </plurals>
+    <plurals name="saved_to_downloads">
+        <item quantity="one">Salvato in Download/Mind Me.</item>
+        <item quantity="other">%d file in Download/Mind Me.</item>
+    </plurals>
+    <plurals name="saved_to_both">
+        <item quantity="one">%d file in galleria e Download, «Mind Me».</item>
+        <item quantity="other">%d file in galleria e Download, «Mind Me».</item>
+    </plurals>
+    <plurals name="download_failed">
+        <item quantity="one">%d file non salvato.</item>
+        <item quantity="other">%d file non salvati.</item>
+    </plurals>
+    <string name="transfer_waiting">In attesa</string>
+    <string name="transfer_uploading">Carico su Drive: %1$s di %2$s</string>
+    <string name="transfer_downloading">Scarico da Drive: %1$s di %2$s</string>
+    <string name="transfer_waiting_up">In attesa di essere caricato su Drive.</string>
+    <string name="transfer_waiting_down">In attesa di essere scaricato da Drive.</string>
+    <string name="transfer_on_drive">Al sicuro su Drive.</string>
+    <string name="transfer_not_yet">Non ancora su Drive.</string>
+    <string name="transfer_over_limit">Solo su questo telefono: supera il limite di Cloud Sync.</string>
+    <string name="transfer_total_up">Caricati %1$d di %2$d file: %3$s di %4$s</string>
+    <string name="transfer_total_down">Scaricati %1$d di %2$d file: %3$s di %4$s</string>
+    <string name="transfer_total_both">Trasferiti %1$d di %2$d file: %3$s di %4$s</string>
 </resources>

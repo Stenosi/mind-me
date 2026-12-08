@@ -3,6 +3,11 @@ package com.saveforlater.app.ui.item
 import com.saveforlater.app.util.viewableModelType
 import com.saveforlater.app.util.MODEL_AUTO_PREVIEW_MAX_BYTES
 import androidx.compose.material.icons.outlined.ViewInAr
+import com.saveforlater.app.ui.components.driveConnected
+import com.saveforlater.app.ui.components.ItemDriveStatus
+import com.saveforlater.app.ui.components.transferOf
+import com.saveforlater.app.ui.components.rememberDownloader
+import androidx.compose.material.icons.outlined.Download
 import com.saveforlater.app.ui.components.FLAT_PRESS_SHIFT
 import com.saveforlater.app.ui.components.rememberTapPress
 import com.saveforlater.app.ui.components.LocalPrivacy
@@ -162,6 +167,7 @@ fun ItemScreen(viewModel: ItemViewModel, onBack: () -> Unit) {
     // Tag being deleted: the label flies from the page into a confirmation dialog (see TagFlight).
     val tagDelete = rememberTagDeleteState()
     val scope = rememberCoroutineScope()
+    val download = rememberDownloader()
 
     val privacy = LocalPrivacy.current
     val privateHere = state.collection?.isPrivate == true
@@ -284,9 +290,11 @@ fun ItemScreen(viewModel: ItemViewModel, onBack: () -> Unit) {
                 }
 
                 // A file that was saved on another device and is not here (too big to sync, or not yet received).
-                if (item.filePath == null && item.kind != ItemKind.LINK && item.kind != ItemKind.TEXT) {
+                if (item.filePath == null && item.kind != ItemKind.LINK && item.kind != ItemKind.TEXT && transferOf(item.id) == null) {
                     Text(s(R.string.file_is_on_another_device), style = MaterialTheme.typography.bodyMedium, color = c.inkMuted)
                 }
+
+                if (item.kind != ItemKind.LINK && item.kind != ItemKind.TEXT) ItemDriveStatus(item)
 
                 // A picture is opened by tapping it (full screen), so it has no "Open" button.
                 if (item.filePath != null && item.kind != ItemKind.IMAGE) {
@@ -333,6 +341,7 @@ fun ItemScreen(viewModel: ItemViewModel, onBack: () -> Unit) {
 
                 ActionRow(
                     onShare = { shareItem(context, viewModel, item) },
+                    onDownload = if (item.filePath != null) { { download(listOf(item)) } } else null,
                     onMove = { showMove = true },
                     onDelete = { showDelete = true },
                 )
@@ -440,7 +449,7 @@ fun ItemScreen(viewModel: ItemViewModel, onBack: () -> Unit) {
     if (showDelete) {
         NeoDialog(
             title = s(R.string.delete_this_save),
-            message = s(R.string.it_will_be_removed_from_this_device),
+            message = s(if (driveConnected()) R.string.it_will_be_deleted_everywhere else R.string.it_will_be_removed_from_this_device),
             icon = Icons.Outlined.DeleteOutline,
             iconTint = c.danger,
             confirmLabel = s(R.string.delete),
@@ -507,12 +516,16 @@ internal fun CollectionChip(collection: CollectionEntity) {
 }
 
 @Composable
-internal fun ActionRow(onShare: () -> Unit, onMove: () -> Unit, onDelete: () -> Unit) {
+internal fun ActionRow(onShare: () -> Unit, onMove: () -> Unit, onDelete: () -> Unit, onDownload: (() -> Unit)? = null) {
     val c = Neo.colors
     NeoCard(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
             ActionCell(s(R.string.share), Icons.Outlined.Share, c.ink, onShare, Modifier.weight(1f))
             Box(Modifier.divider().background(c.border))
+            if (onDownload != null) {
+                ActionCell(s(R.string.save_to_phone), Icons.Outlined.Download, c.ink, onDownload, Modifier.weight(1f))
+                Box(Modifier.divider().background(c.border))
+            }
             ActionCell(s(R.string.move), Icons.AutoMirrored.Outlined.DriveFileMove, c.ink, onMove, Modifier.weight(1f))
             Box(Modifier.divider().background(c.border))
             ActionCell(s(R.string.delete), Icons.Outlined.Delete, c.danger, onDelete, Modifier.weight(1f))

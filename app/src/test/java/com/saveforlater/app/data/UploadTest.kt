@@ -96,6 +96,14 @@ class UploadTest {
     }
 
     @Test
+    fun saysHowFarItIs() {
+        val told = mutableListOf<Long>()
+        runBlocking { DriveApi(sessions, base, pieceSize = 1000).uploadFile("token", "f_x", file, onProgress = { told += it }) }
+        assertEquals(told.sorted(), told)
+        assertEquals(2500L, told.last())
+    }
+
+    @Test
     fun goesOnFromWhereItStopped() {
         breakAt = 1000
         assertTrue(runCatching { send() }.isFailure)

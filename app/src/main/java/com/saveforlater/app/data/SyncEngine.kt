@@ -55,6 +55,7 @@ class SyncEngine(
     private val api: DriveApi,
     private val context: android.content.Context,
     private val preferences: AppPreferences,
+    private val progress: Transfers,
 ) {
     private val filesDir: File = context.filesDir
 
@@ -178,7 +179,13 @@ class SyncEngine(
     }
 
     /** One transfer of a file or preview, with its size, so the whole amount is known before anything starts. */
-    private class Transfer(val bytes: Long, val up: Boolean, val run: suspend () -> Unit)
+    private class Transfer(
+        val bytes: Long,
+        val up: Boolean,
+        /** The save whose file this is, to show how it goes; null for preview pictures, which are tiny. */
+        val item: String? = null,
+        val run: suspend (onProgress: (Long) -> Unit) -> Unit,
+    )
 
     /**
      * The copied files and previews of saves. A file within the size chosen by the user is uploaded once (as
@@ -191,6 +198,7 @@ class SyncEngine(
         var skipped = 0
         val fileByItem = remote.values.filter { it.name.startsWith("f_") && it.name.length > 38 }.associateBy { it.name.substring(2, 38) }
         val previewByItem = remote.values.filter { it.name.startsWith("p_") && it.name.length >= 38 }.associateBy { it.name.substring(2, 38) }
+        progress.seen(fileByItem.keys)
         val items = db.items().allOnce()
         val aliveIds = items.map { it.id }.toSet()
         val transfers = ArrayList<Transfer>()
@@ -199,8 +207,8 @@ class SyncEngine(
             val file = item.filePath?.let(::File)?.takeIf { it.isFile }
             // upload the file
             if (file != null && item.id !in fileByItem) {
-                if (!FileLimit.allows(file.length(), preferences.fileLimitMb.value)) skipped++ else transfers += Transfer(file.length(), true) {
-                    api.uploadFile(token, "f_${item.id}_${file.name}", file, mime = item.mime ?: "application/octet-stream")
+                if (!FileLimit.allows(file.length(), preferences.fileLimitMb.value)) skipped++ else transfers += Transfer(file.length(), true, item.id) { onProgress ->
+                    api.uploadFile(token, "f_${item.id}_${file.name}", file, mime = item.mime ?: "application/octet-stream", onProgress = onProgress)
                 }
             }
             // upload the preview picture (when it is not the file itself)
@@ -214,10 +222,10 @@ class SyncEngine(
             // fetch what this device is missing
             val remoteFile = fileByItem[item.id]
             if (item.kind != ItemKind.LINK && item.kind != ItemKind.TEXT && file == null && remoteFile != null) {
-                transfers += Transfer(remoteFile.size, false) {
+                transfers += Transfer(remoteFile.size, false, item.id) { onProgress ->
                     val name = remoteFile.name.substring(39)
                     val target = File(File(filesDir, "items/${item.id}"), name.ifBlank { "file" })
-                    api.downloadTo(token, remoteFile.id, target)
+                    api.downloadTo(token, remoteFile.id, target, onProgress)
                     db.items().setFilePath(item.id, target.absolutePath)
                     if (item.kind == ItemKind.IMAGE && (item.thumbnailLocal == null || !File(item.thumbnailLocal).isFile)) {
                         db.items().setThumbnailLocal(item.id, target.absolutePath)
@@ -235,6 +243,8 @@ class SyncEngine(
             }
         }
 
+        progress.plan(transfers.mapNotNull { t -> t.item?.let { it to FileTransfer(t.up, t.bytes) } }.toMap())
+
         // On mobile data nothing big moves without the user's word.
         val total = transfers.sumOf { it.bytes }
         if (transfers.isNotEmpty() && !allowMetered && preferences.askMobileData.value && onMeteredNetwork() && total > ASK_ABOVE) {
@@ -245,12 +255,14 @@ class SyncEngine(
         val down = AtomicInteger()
         val failed = AtomicInteger()
         val full = AtomicBoolean()
-        coroutineScope {
+        try { coroutineScope {
             for (t in transfers) {
                 launch {
                     gate.withPermit {
                         try {
-                            t.run()
+                            t.item?.let { progress.progress(it, 0L) }
+                            t.run { done -> t.item?.let { progress.progress(it, done) } }
+                            t.item?.let(progress::finished)
                             if (t.up) up.incrementAndGet() else down.incrementAndGet()
                         } catch (e: CancellationException) {
                             throw e
@@ -258,6 +270,7 @@ class SyncEngine(
                             // An expired token is not this file's fault: the whole run is tried again with a new one.
                             if (e is DriveException && e.code == 401) throw e
                             if (e is DriveException && e.message.orEmpty().contains("quota", ignoreCase = true)) full.set(true)
+                            t.item?.let(progress::failed)
                             failed.incrementAndGet()
                         }
                     }
@@ -275,6 +288,8 @@ class SyncEngine(
                 // Only when this device knows the save was deleted, never just because it has not arrived yet.
                 if (meta?.deleted == true) launch { gate.withPermit { api.delete(token, orphan.id) } }
             }
+        } } finally {
+            progress.settle()
         }
         return FileCounts(up.get(), down.get(), skipped, failed = failed.get(), full = full.get())
     }

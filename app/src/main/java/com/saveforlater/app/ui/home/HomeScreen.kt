@@ -1,5 +1,6 @@
 package com.saveforlater.app.ui.home
 
+import com.saveforlater.app.ui.components.driveConnected
 import com.saveforlater.app.ui.components.LocalPrivacy
 import com.saveforlater.app.ui.components.withNameFmt
 
@@ -297,7 +298,7 @@ isPinned = col.isPinned,
         NeoDialog(
             title = "",
             titleText = withNameFmt(R.string.delete_named, target.collection.name, androidx.compose.ui.graphics.Color(target.collection.color)),
-            message = s(R.string.delete_collection_message, plural(R.plurals.saves_count, target.itemCount)),
+            message = s(if (driveConnected()) R.string.delete_collection_message_everywhere else R.string.delete_collection_message, plural(R.plurals.saves_count, target.itemCount)),
             icon = Icons.Outlined.DeleteOutline,
             iconTint = c.danger,
             confirmLabel = s(R.string.delete),

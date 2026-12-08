@@ -49,6 +49,7 @@ import com.saveforlater.app.data.DriveAccess
 import com.saveforlater.app.data.DriveApi
 import com.saveforlater.app.data.DriveAuth
 import com.saveforlater.app.data.DriveException
+import com.saveforlater.app.data.DriveSpace
 import com.saveforlater.app.data.SyncEngine
 import com.saveforlater.app.data.SyncOutcome
 import com.saveforlater.app.data.SyncSummary
@@ -56,9 +57,12 @@ import com.saveforlater.app.ui.components.NeoButton
 import com.saveforlater.app.ui.components.NeoCard
 import com.saveforlater.app.ui.components.NeoDialog
 import com.saveforlater.app.ui.components.NeoIconButton
+import com.saveforlater.app.ui.components.NeoProgressBar
 import com.saveforlater.app.ui.components.NeoStepSlider
 import com.saveforlater.app.ui.components.NeoToggle
 import com.saveforlater.app.ui.theme.Neo
+import com.saveforlater.app.ui.theme.NeoPalette
+import com.saveforlater.app.util.spaceText
 import com.saveforlater.app.util.s
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -85,6 +89,8 @@ data class CloudUiState(
     val lastSync: Long = 0L,
     /** Bytes of files waiting for the user's word to use mobile data, or 0. */
     val askMobileBytes: Long = 0L,
+    /** How full the Google account is, once Drive has said so. */
+    val space: DriveSpace? = null,
 )
 
 class CloudSyncViewModel(
@@ -137,12 +143,21 @@ class CloudSyncViewModel(
             is DriveAccess.Granted -> {
                 val who = runCatching { api.account(access.token) }.getOrNull()
                 _state.update { it.copy(connected = true, account = who, busy = false) }
+                readSpace(access.token)
+                // Just connected: bring the library over at once, without waiting to be asked.
+                if (!quiet) syncNow()
             }
             is DriveAccess.NeedsConsent -> _state.update { it.copy(consent = access.intent, busy = true) }
             is DriveAccess.Failed -> _state.update {
                 it.copy(busy = false, outcome = if (quiet) it.outcome else CloudOutcome.Error(access.reason))
             }
         }
+    }
+
+    /** Not essential: when Drive does not answer, the bar keeps what it showed, or is not there. */
+    private suspend fun readSpace(token: String) {
+        val space = runCatching { api.space(token) }.getOrNull() ?: return
+        _state.update { it.copy(space = space) }
     }
 
     /** Brings this device and the Drive folder up to date with each other. */
@@ -157,6 +172,7 @@ class CloudSyncViewModel(
                     _state.update {
                         it.copy(busy = false, outcome = CloudOutcome.Synced(result.summary), lastSync = now, askMobileBytes = result.summary.waitingMobileBytes)
                     }
+                    (auth.authorize() as? DriveAccess.Granted)?.let { readSpace(it.token) }
                 }
                 is SyncOutcome.NeedsConsent -> _state.update { it.copy(consent = result.access.intent) }
                 is SyncOutcome.Failed -> _state.update { it.copy(busy = false, outcome = CloudOutcome.Error(result.reason)) }
@@ -196,9 +212,30 @@ class CloudSyncViewModel(
     }
 }
 
+/** How full the Google account is: the bar turns orange from 80% and red from 95%. */
+@Composable
+private fun SpaceBar(space: DriveSpace) {
+    val c = Neo.colors
+    val full = space.full
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(s(R.string.google_space), style = MaterialTheme.typography.bodyLarge, color = c.ink)
+            if (full != null) Text("${(full * 100).toInt()}%", style = MaterialTheme.typography.bodyLarge, color = c.ink)
+        }
+        if (full != null) {
+            NeoProgressBar(full, color = if (full >= 0.95f) c.danger else if (full >= 0.8f) NeoPalette.Orange else c.accent)
+        }
+        Text(
+            space.free?.let { s(R.string.google_space_used_free, spaceText(space.used), spaceText(it)) } ?: s(R.string.google_space_used, spaceText(space.used)),
+            style = MaterialTheme.typography.bodyMedium,
+            color = c.inkMuted,
+        )
+    }
+}
+
 /** What may go to Drive: whether mobile data is asked about, and the largest file sent. */
 @Composable
-private fun FileSettings(viewModel: CloudSyncViewModel) {
+private fun FileSettings(viewModel: CloudSyncViewModel, space: DriveSpace?) {
     val c = Neo.colors
     val ask by viewModel.askMobileData.collectAsStateWithLifecycle()
     val limit by viewModel.fileLimitMb.collectAsStateWithLifecycle()
@@ -214,6 +251,7 @@ private fun FileSettings(viewModel: CloudSyncViewModel) {
                 }
                 NeoToggle(ask, viewModel::setAskMobileData)
             }
+            if (space != null) SpaceBar(space)
             Text(s(R.string.largest_file), style = MaterialTheme.typography.titleMedium, color = c.ink)
             NeoStepSlider(
                 labels = labels,
@@ -242,6 +280,7 @@ private fun FileSettings(viewModel: CloudSyncViewModel) {
             onDismiss = { confirmNoLimit = false },
         ) {
             Text(s(R.string.no_limit_reasons), style = MaterialTheme.typography.bodyMedium, color = c.ink)
+            space?.free?.let { Text(s(R.string.google_space_free_now, spaceText(it)), style = MaterialTheme.typography.labelLarge, color = c.ink) }
         }
     }
 }
@@ -334,12 +373,13 @@ fun CloudSyncScreen(viewModel: CloudSyncViewModel, onBack: () -> Unit) {
                     Text(s(R.string.connect_google_drive), style = MaterialTheme.typography.labelLarge)
                 }
                 // Can be chosen before the first synchronisation.
-                FileSettings(viewModel)
+                FileSettings(viewModel, null)
             } else {
+                com.saveforlater.app.ui.components.TransferTotalsBox()
                 NeoButton(onClick = viewModel::syncNow, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) {
                     Text(s(R.string.sync_now), style = MaterialTheme.typography.labelLarge)
                 }
-                FileSettings(viewModel)
+                FileSettings(viewModel, state.space)
                 NeoButton(
                     onClick = viewModel::test,
                     enabled = !state.busy,

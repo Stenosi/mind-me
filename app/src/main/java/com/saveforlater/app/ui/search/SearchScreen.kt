@@ -35,6 +35,7 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.items as gridItems
+import com.saveforlater.app.ui.components.driveConnected
 import com.saveforlater.app.ui.components.PairedHeights
 import com.saveforlater.app.ui.components.ReorderSpec
 import com.saveforlater.app.ui.components.rememberPairedHeights
@@ -45,6 +46,8 @@ import com.saveforlater.app.ui.collection.openItem
 import com.saveforlater.app.ui.collection.MoveSheet
 import com.saveforlater.app.ui.components.RadialMenu
 import com.saveforlater.app.ui.components.RadialAction
+import com.saveforlater.app.ui.components.rememberDownloader
+import androidx.compose.material.icons.outlined.Download
 import com.saveforlater.app.ui.components.NeoDialog
 import com.saveforlater.app.data.ItemEntity
 import androidx.compose.material.icons.outlined.Share
@@ -142,6 +145,7 @@ fun SearchScreen(viewModel: SearchViewModel, onBack: () -> Unit, onOpenCollectio
     val moveTargets by viewModel.moveTargets.collectAsStateWithLifecycle()
     var moving by remember { mutableStateOf<ItemEntity?>(null) }
     var deleting by remember { mutableStateOf<ItemEntity?>(null) }
+    val download = rememberDownloader()
     val menu = remember(viewModel) {
         ItemMenu(
             onOpenItem = onOpenItem,
@@ -150,6 +154,7 @@ fun SearchScreen(viewModel: SearchViewModel, onBack: () -> Unit, onOpenCollectio
             togglePin = viewModel::togglePin,
             share = { shareItems(context, listOf(it), viewModel::fileUri) },
             delete = { deleting = it },
+            download = { download(listOf(it)) },
         )
     }
 
@@ -227,7 +232,7 @@ fun SearchScreen(viewModel: SearchViewModel, onBack: () -> Unit, onOpenCollectio
     deleting?.let { target ->
         NeoDialog(
             title = s(R.string.delete_this_save),
-            message = s(R.string.it_will_be_removed_from_this_device),
+            message = s(if (driveConnected()) R.string.it_will_be_deleted_everywhere else R.string.it_will_be_removed_from_this_device),
             icon = Icons.Outlined.DeleteOutline,
             iconTint = c.danger,
             confirmLabel = s(R.string.delete),
@@ -250,6 +255,7 @@ private class ItemMenu(
     val move: (ItemEntity) -> Unit,
     val togglePin: (ItemEntity) -> Unit,
     val share: (ItemEntity) -> Unit,
+    val download: (ItemEntity) -> Unit,
     val delete: (ItemEntity) -> Unit,
 )
 
@@ -260,7 +266,8 @@ private fun MenuCard(entry: SearchItem, menu: ItemMenu, modifier: Modifier) {
     val badge = entry.collectionName.takeIf { it.isNotBlank() }?.let { it to Color(entry.collectionColor) }
     RadialMenu(
         actions = listOf(
-            RadialAction(Icons.AutoMirrored.Outlined.OpenInNew, s(R.string.open)) { menu.open(item) },
+            if (item.filePath != null) RadialAction(Icons.Outlined.Download, s(R.string.save_to_phone)) { menu.download(item) }
+            else RadialAction(Icons.AutoMirrored.Outlined.OpenInNew, s(R.string.open)) { menu.open(item) },
             RadialAction(Icons.AutoMirrored.Outlined.DriveFileMove, s(R.string.move)) { menu.move(item) },
             RadialAction(if (item.isPinned) Icons.Filled.PushPin else Icons.Outlined.PushPin, if (item.isPinned) s(R.string.unpin) else s(R.string.pin)) { menu.togglePin(item) },
             RadialAction(Icons.Outlined.Share, s(R.string.share)) { menu.share(item) },

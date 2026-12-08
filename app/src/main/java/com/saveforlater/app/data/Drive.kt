@@ -124,6 +124,23 @@ data class DriveFile(
     val props: Map<String, String> = emptyMap(),
 )
 
+/** The space of the whole Google account, in bytes (Drive, Gmail and Photos together). [limit] is null when there is none. */
+data class DriveSpace(val used: Long, val limit: Long?) {
+    val free: Long? get() = limit?.let { (it - used).coerceAtLeast(0) }
+
+    /** How full it is, from 0 to 1, or null without a limit. */
+    val full: Float? get() = limit?.takeIf { it > 0 }?.let { (used.toDouble() / it).coerceIn(0.0, 1.0).toFloat() }
+
+    companion object {
+        /** From the answer of Drive's "about" call; null when it does not say how much is used. */
+        fun parse(answer: JSONObject): DriveSpace? {
+            val quota = answer.optJSONObject("storageQuota") ?: return null
+            val used = quota.optString("usage").toLongOrNull() ?: return null
+            return DriveSpace(used, quota.optString("limit").toLongOrNull())
+        }
+    }
+}
+
 class DriveException(val code: Int, message: String) : Exception(message)
 
 /** Where the uploads left halfway are remembered, so that a big file goes on from where it was. */
@@ -150,6 +167,10 @@ class DriveApi(
         val json = JSONObject(String(call("GET", "$API/about?fields=user(emailAddress,displayName)", token)))
         val user = json.optJSONObject("user")
         user?.optString("emailAddress")?.takeIf { it.isNotBlank() } ?: user?.optString("displayName")
+    }
+
+    suspend fun space(token: String): DriveSpace? = withContext(Dispatchers.IO) {
+        DriveSpace.parse(JSONObject(String(call("GET", "$API/about?fields=storageQuota", token))))
     }
 
     suspend fun list(token: String): List<DriveFile> = withContext(Dispatchers.IO) {
@@ -209,12 +230,14 @@ class DriveApi(
         existingId: String? = null,
         mime: String = "application/octet-stream",
         props: Map<String, String> = emptyMap(),
+        /** Told how many bytes of the file have gone, as they go. */
+        onProgress: (Long) -> Unit = {},
     ): String = withContext(Dispatchers.IO) {
         val meta = JSONObject().put("name", name)
         if (props.isNotEmpty()) meta.put("appProperties", JSONObject(props))
         if (existingId == null) meta.put("parents", JSONArray().put("appDataFolder"))
         // A big file goes in pieces, so that a lost connection or a closed app does not send it all again.
-        if (existingId == null && file.length() > pieceSize) return@withContext uploadInPieces(token, name, file, mime, meta)
+        if (existingId == null && file.length() > pieceSize) return@withContext uploadInPieces(token, name, file, mime, meta, onProgress)
         val boundary = "mindme" + System.nanoTime()
         val head = "--$boundary\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n$meta\r\n--$boundary\r\nContent-Type: $mime\r\n\r\n".toByteArray()
         val tail = "\r\n--$boundary--".toByteArray()
@@ -231,7 +254,7 @@ class DriveApi(
             connection.setFixedLengthStreamingMode(head.size + file.length() + tail.size)
             connection.outputStream.use { out ->
                 out.write(head)
-                file.inputStream().use { it.copyTo(out) }
+                file.inputStream().use { copyCounting(it, out, onProgress) }
                 out.write(tail)
             }
             val code = connection.responseCode
@@ -247,7 +270,7 @@ class DriveApi(
     private class Answer(val code: Int, val range: String?, val location: String?, val body: String)
 
     /** One request of a resumable upload. The content is [length] bytes of [file] from [from], or none. */
-    private fun send(method: String, url: String, token: String, headers: Map<String, String>, content: ByteArray? = null, file: java.io.File? = null, from: Long = 0, length: Long = 0): Answer {
+    private fun send(method: String, url: String, token: String, headers: Map<String, String>, content: ByteArray? = null, file: java.io.File? = null, from: Long = 0, length: Long = 0, onSent: (Long) -> Unit = {}): Answer {
         val connection = URL(url).openConnection() as HttpURLConnection
         try {
             connection.requestMethod = method
@@ -270,6 +293,7 @@ class DriveApi(
                             if (read < 0) throw java.io.IOException("The file became shorter while it was being sent")
                             out.write(buffer, 0, read)
                             left -= read
+                            onSent(from + length - left)
                         }
                     }
                 }
@@ -289,7 +313,7 @@ class DriveApi(
     private fun failure(answer: Answer) = DriveException(answer.code, answer.body.take(600).ifBlank { "HTTP ${answer.code}" })
 
     /** Drive's resumable upload: first an address for this file is asked, then the pieces are sent to it in order. */
-    private fun uploadInPieces(token: String, name: String, file: java.io.File, mime: String, meta: JSONObject): String {
+    private fun uploadInPieces(token: String, name: String, file: java.io.File, mime: String, meta: JSONObject, onProgress: (Long) -> Unit): String {
         val total = file.length()
         val key = "$name|$total|${file.lastModified()}"
         var address = sessions?.get(key)
@@ -313,9 +337,10 @@ class DriveApi(
             address = start.location ?: throw DriveException(start.code, "No upload address")
             sessions?.set(key, address)
         }
+        onProgress(offset)
         while (offset < total) {
             val length = minOf(pieceSize, total - offset)
-            val answer = send("PUT", address, token, mapOf("Content-Range" to "bytes $offset-${offset + length - 1}/$total"), file = file, from = offset, length = length)
+            val answer = send("PUT", address, token, mapOf("Content-Range" to "bytes $offset-${offset + length - 1}/$total"), file = file, from = offset, length = length, onSent = onProgress)
             when (answer.code) {
                 200, 201 -> return JSONObject(answer.body).getString("id").also { sessions?.set(key, null) }
                 308 -> {
@@ -330,7 +355,7 @@ class DriveApi(
     }
 
     /** Streams a Drive file into [target]. */
-    suspend fun downloadTo(token: String, id: String, target: java.io.File) = withContext(Dispatchers.IO) {
+    suspend fun downloadTo(token: String, id: String, target: java.io.File, onProgress: (Long) -> Unit = {}) = withContext(Dispatchers.IO) {
         val connection = URL("$API/files/$id?alt=media").openConnection() as HttpURLConnection
         try {
             connection.setRequestProperty("Authorization", "Bearer $token")
@@ -341,7 +366,7 @@ class DriveApi(
             target.parentFile?.mkdirs()
             val partial = java.io.File(target.path + ".part")
             try {
-                connection.inputStream.use { input -> partial.outputStream().use { input.copyTo(it) } }
+                connection.inputStream.use { input -> partial.outputStream().use { copyCounting(input, it, onProgress) } }
             } catch (e: Exception) {
                 partial.delete()
                 throw e
@@ -352,6 +377,18 @@ class DriveApi(
             }
         } finally {
             connection.errorStream?.close()
+        }
+    }
+
+    private fun copyCounting(input: java.io.InputStream, output: java.io.OutputStream, onProgress: (Long) -> Unit) {
+        val buffer = ByteArray(64 * 1024)
+        var done = 0L
+        while (true) {
+            val read = input.read(buffer)
+            if (read < 0) return
+            output.write(buffer, 0, read)
+            done += read
+            onProgress(done)
         }
     }
 
