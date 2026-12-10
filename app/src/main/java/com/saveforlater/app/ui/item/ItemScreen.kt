@@ -122,6 +122,7 @@ import com.saveforlater.app.ui.displayTitle
 import com.saveforlater.app.ui.icon
 import com.saveforlater.app.ui.isVideo
 import com.saveforlater.app.ui.placeholderIcon
+import com.saveforlater.app.ui.isDrawablePicture
 import com.saveforlater.app.ui.previewModel
 import com.saveforlater.app.ui.subtitle
 import com.saveforlater.app.ui.usesLetterPlaceholder
@@ -194,7 +195,7 @@ fun ItemScreen(viewModel: ItemViewModel, onBack: () -> Unit) {
     // Pictures and video files get their own bordered media box instead of the colored header.
     // So do 3D models the app can show.
     val modelType = viewableModelType(item.filePath)
-    val mediaItem = item.kind == ItemKind.IMAGE || item.kind == ItemKind.VIDEO || modelType != null
+    val mediaItem = item.isDrawablePicture || item.kind == ItemKind.VIDEO || modelType != null
 
     Box(Modifier.fillMaxSize()) {
     Column(

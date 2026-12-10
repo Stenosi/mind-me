@@ -19,12 +19,16 @@ private val DOCUMENT_MIMES = setOf(
     "application/xml",
 )
 
+/** Called images by their type, but Android cannot draw them: they are kept as plain files. */
+private val UNDRAWABLE_IMAGES = setOf("image/svg+xml", "image/vnd.adobe.photoshop", "image/x-photoshop")
+
 /** Maps a MIME type (or, failing that, the file extension) to the kind of item it becomes. */
 fun kindFor(mime: String?, fileName: String?): ItemKind {
     val type = (mime?.takeIf { it.isNotBlank() && it != "application/octet-stream" && it != "*/*" }
         ?: mimeFromName(fileName)
         ?: mime.orEmpty()).lowercase()
     return when {
+        type in UNDRAWABLE_IMAGES -> ItemKind.FILE
         type.startsWith("image/") -> ItemKind.IMAGE
         type.startsWith("video/") -> ItemKind.VIDEO
         type.startsWith("audio/") -> ItemKind.AUDIO

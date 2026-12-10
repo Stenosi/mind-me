@@ -43,7 +43,6 @@ import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.MenuBook
-import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Vibration
 import androidx.compose.material.icons.outlined.DeleteOutline
@@ -178,12 +177,6 @@ fun SettingsScreen(
                     Icons.Outlined.Public, s(R.string.language), AppLanguage.byCode(state.language).name,
                     trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = c.inkMuted) },
                     onClick = onOpenLanguage,
-                )
-                Divider()
-                SettingsRow(
-                    Icons.Outlined.Notifications, s(R.string.new_save_reminders), s(R.string.gentle_reminders_to_review_unseen_save),
-                    trailing = { NeoToggle(state.reminders, viewModel::setReminders) },
-                    onClick = { viewModel.setReminders(!state.reminders) },
                 )
             }
 

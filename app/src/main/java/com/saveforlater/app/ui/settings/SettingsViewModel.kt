@@ -16,7 +16,6 @@ import kotlinx.coroutines.launch
 data class SettingsUiState(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val haptics: Boolean = true,
-    val reminders: Boolean = true,
     val language: String = "en",
     val appLock: Boolean = false,
     val collections: Int = 0,
@@ -31,13 +30,13 @@ class SettingsViewModel(
 ) : ViewModel() {
 
     private val prefsState = combine(
-        combine(preferences.themeMode, preferences.haptics, preferences.reminders) { theme, haptics, reminders ->
-            Triple(theme, haptics, reminders)
+        combine(preferences.themeMode, preferences.haptics) { theme, haptics ->
+            theme to haptics
         },
         preferences.language,
         preferences.appLock,
-    ) { (theme, haptics, reminders), language, appLock ->
-        SettingsUiState(theme, haptics, reminders, language, appLock)
+    ) { (theme, haptics), language, appLock ->
+        SettingsUiState(theme, haptics, language, appLock)
     }
 
     val uiState: StateFlow<SettingsUiState> = combine(
@@ -51,7 +50,6 @@ class SettingsViewModel(
 
     fun setTheme(mode: ThemeMode) = preferences.setThemeMode(mode)
     fun setHaptics(enabled: Boolean) = preferences.setHaptics(enabled)
-    fun setReminders(enabled: Boolean) = preferences.setReminders(enabled)
     fun setLanguage(code: String) = preferences.setLanguage(code)
 
     /** What the backup screen shows: nothing, working, or the outcome of the last export / restore. */

@@ -124,8 +124,6 @@
     <string name="preferences">Preferences</string>
     <string name="haptic_feedback">Haptic Feedback</string>
     <string name="vibrate_for_actions_and_selections">Vibrate for actions and selections</string>
-    <string name="new_save_reminders">New Save Reminders</string>
-    <string name="gentle_reminders_to_review_unseen_save">Gentle reminders to review unseen saves</string>
     <string name="security">Security</string>
     <string name="app_lock">App Lock</string>
     <string name="ask_for_your_fingerprint_or_screen_loc">Ask for your fingerprint or screen lock to open the app. Sharing links and files into the app still works</string>

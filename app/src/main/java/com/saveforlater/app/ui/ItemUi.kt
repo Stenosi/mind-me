@@ -22,7 +22,7 @@ import androidx.compose.material.icons.outlined.CoPresent
 import androidx.compose.material.icons.outlined.FontDownload
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material.icons.outlined.PlayLesson
+import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.Polyline
 import androidx.compose.material.icons.outlined.TableView
 import androidx.compose.material.icons.outlined.ViewInAr
@@ -55,9 +55,18 @@ fun ItemEntity.stillPreview(): Any? {
     }
 }
 
-/** The icon shown in place of a missing preview: a 3D model has its own. */
-fun ItemEntity.placeholderIcon(): ImageVector =
-    if (viewableModelType(filePath) != null) Icons.Outlined.ViewInAr else kind.icon()
+/** Families recognisable enough to put their own icon in place of the generic one of the kind. */
+private val OWN_PLACEHOLDER = setOf(
+    FileGroup.SPREADSHEETS, FileGroup.PRESENTATIONS, FileGroup.ARCHIVES, FileGroup.MODELS_3D, FileGroup.EBOOKS,
+    FileGroup.CODE_DATA, FileGroup.FONTS, FileGroup.VECTOR_DESIGN, FileGroup.CALENDAR, FileGroup.CONTACTS, FileGroup.APPS,
+)
+
+/** The icon shown in place of a missing preview: the one of the file's family when it has a telling one. */
+fun ItemEntity.placeholderIcon(): ImageVector {
+    if (viewableModelType(filePath) != null) return Icons.Outlined.ViewInAr
+    if (kind == ItemKind.LINK || kind == ItemKind.TEXT) return kind.icon()
+    return fileGroup().takeIf { it in OWN_PLACEHOLDER }?.icon ?: kind.icon()
+}
 
 fun ItemKind.icon(): ImageVector = when (this) {
     ItemKind.LINK -> Icons.Outlined.Link
@@ -92,6 +101,10 @@ val ItemEntity.usesSiteCover: Boolean
 val ItemEntity.isVideo: Boolean
     get() = kind == ItemKind.VIDEO || mime == Repository.MIME_VIDEO_LINK
 
+/** A picture the app can show. Drawings saved as images before they became plain files are not. */
+val ItemEntity.isDrawablePicture: Boolean
+    get() = kind == ItemKind.IMAGE && fileGroup() != FileGroup.VECTOR_DESIGN
+
 val ItemEntity.isGif: Boolean
     get() = kind == ItemKind.IMAGE && mime.equals("image/gif", ignoreCase = true)
 
@@ -120,7 +133,7 @@ enum class FileGroup(val icon: ImageVector?, @StringRes private val labelRes: In
     AUDIO(Icons.Outlined.MusicNote, R.string.audio),
     ARCHIVES(Icons.Outlined.FolderZip, R.string.archive),
     MODELS_3D(Icons.Outlined.ViewInAr, R.string.t_3d_model),
-    EBOOKS(Icons.Outlined.PlayLesson, R.string.e_book),
+    EBOOKS(Icons.Outlined.AutoStories, R.string.e_book),
     CODE_DATA(Icons.Outlined.Code, R.string.code),
     FONTS(Icons.Outlined.FontDownload, R.string.font),
     VECTOR_DESIGN(Icons.Outlined.Polyline, R.string.design),

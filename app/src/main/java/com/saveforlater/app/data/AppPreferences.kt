@@ -34,9 +34,6 @@ class AppPreferences(context: Context) {
     private val _haptics = MutableStateFlow(store.getBoolean(KEY_HAPTICS, true))
     val haptics: StateFlow<Boolean> = _haptics
 
-    private val _reminders = MutableStateFlow(store.getBoolean(KEY_REMINDERS, true))
-    val reminders: StateFlow<Boolean> = _reminders
-
     private val _language = MutableStateFlow(AppText.savedLanguage(context))
 
     /** Language code of the chosen app language ("en" or "it"); the phone's language when none was chosen. */
@@ -91,11 +88,6 @@ class AppPreferences(context: Context) {
         _haptics.value = enabled
     }
 
-    fun setReminders(enabled: Boolean) {
-        store.edit().putBoolean(KEY_REMINDERS, enabled).apply()
-        _reminders.value = enabled
-    }
-
     fun setLanguage(code: String) {
         store.edit().putString(KEY_LANGUAGE, code).apply()
         _language.value = code
@@ -109,7 +101,6 @@ class AppPreferences(context: Context) {
     private companion object {
         const val KEY_THEME = "theme"
         const val KEY_HAPTICS = "haptics"
-        const val KEY_REMINDERS = "reminders"
         const val KEY_LANGUAGE = "language"
         const val KEY_APP_LOCK = "app_lock"
         const val KEY_ASK_MOBILE = "ask_mobile_data"

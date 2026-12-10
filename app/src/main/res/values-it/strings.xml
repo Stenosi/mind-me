@@ -123,8 +123,6 @@
     <string name="preferences">Preferenze</string>
     <string name="haptic_feedback">Vibrazione</string>
     <string name="vibrate_for_actions_and_selections">Vibra per azioni e selezioni</string>
-    <string name="new_save_reminders">Promemoria nuovi salvataggi</string>
-    <string name="gentle_reminders_to_review_unseen_save">Ti ricordiamo di rivedere i salvataggi non ancora visti</string>
     <string name="security">Sicurezza</string>
     <string name="app_lock">Blocco app</string>
     <string name="ask_for_your_fingerprint_or_screen_loc">Chiedi l\'impronta o il blocco schermo per aprire l\'app. Condividere link e file verso l\'app continua a funzionare</string>
