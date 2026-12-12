@@ -13,20 +13,36 @@
 
 ## Cosa puoi fare
 
-- 📥 **Salva da qualsiasi app** con il menu Condividi di Android: link, più link insieme, testi, foto, video e file
+### Salvare
+
+- 📥 **Salva da qualsiasi app** con il menu Condividi di Android: link, più link insieme, testi, foto, video e file. Puoi fissare il salvataggio già mentre lo salvi
+- 📄 **Qualsiasi file**, copiato nell'app: documenti, fogli di calcolo, presentazioni, archivi, e-book, codice, font, grafica, calendari, contatti, APK. Ognuno si riconosce dalla sua icona
+- 🖼️ **Anteprime dei link** salvate nel telefono, così restano anche offline
+
+### Organizzare e ritrovare
+
 - 🗂️ **Collezioni** con 27 colori e tante icone, ordinabili e fissabili in cima
 - 👆 **Menu rapido**: tieni premuto un salvataggio o una collezione per aprire, spostare, fissare, condividere o eliminare
+- ↕️ **Ordina** i salvataggi per data, titolo o sito, e le collezioni per data, nome o uso recente
 - 🏷️ **Tag e note** per ritrovare le cose con le tue parole; i tag si danno anche a più salvataggi insieme
 - 📌 **Pin** e badge **NEW** sui salvataggi non ancora aperti
 - 🔎 **Ricerca** in titoli, indirizzi, descrizioni, note, siti, autori e tag, con filtri per tipo
-- 🔒 **Collezioni private** e blocco dell'app con impronta o blocco schermo
-- 💾 **Backup e ripristino** in un unico file `.zip`
-- ⬇️ **Scarica** sul telefono i file salvati, anche più insieme: foto e video nella galleria (album «Mind Me»), gli altri in `Download/Mind Me`
-- ☁️ **Sincronizzazione** facoltativa con il tuo Google Drive, in una cartella nascosta che solo l'app può aprire; vedi l'avanzamento di ogni file e quando è al sicuro, quanto spazio Google ti resta, scegli la dimensione massima dei file (25, 50, 100 MB o illimitata) e se chiedere prima di usare i dati mobili
-- 🖼️ **Anteprime dei link** salvate nel telefono, così restano anche offline
+
+### Guardare e ascoltare
+
 - 🎧 **Lettore audio e video** nell'app, anche per i vocali di WhatsApp: forma d'onda, barra trascinabile, velocità 1× / 1,5× / 2× e tasto per togliere l'audio ai video
 - ⏱️ **Durata** di video e brani, per i file salvati e per i link di YouTube, Vimeo, TikTok e Spotify
 - 🧊 **Modelli 3D** (GLB, GLTF, STL, OBJ, FBX, BBMODEL di Blockbench): li ruoti e ingrandisci nell'app, senza rete, e scegli tu la vista da usare come anteprima. Per ora le parti in file separati (texture, materiali) e la compressione Draco/KTX2 non sono supportate
+
+### Proteggere e non perdere nulla
+
+- 🔒 **Collezioni private** e blocco dell'app con impronta o blocco schermo
+- ☁️ **Sincronizzazione** facoltativa con il tuo Google Drive, in una cartella nascosta che solo l'app può aprire. Vedi l'avanzamento di ogni file e quando è al sicuro; scegli la dimensione massima (25, 50, 100 MB o illimitata) e se chiedere prima di usare i dati mobili
+- 💾 **Backup e ripristino** in un unico file `.zip`
+- ⬇️ **Scarica** sul telefono i file salvati, anche più insieme: foto e video nella galleria (album «Mind Me»), gli altri in `Download/Mind Me`
+
+### E poi
+
 - 🧩 **Widget** per la schermata Home: salva al volo, collezioni fissate, da rivedere, riscopri
 - 🔄 **Aggiornamenti dall'app**: l'app ti avvisa quando c'è una versione nuova, e la scarichi e installi da lì
 - 🎬 **Guide animate** dentro l'app (How To)

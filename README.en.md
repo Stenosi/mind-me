@@ -13,20 +13,36 @@
 
 ## Features
 
-- 📥 **Save from any app** with the Android Share menu: links, several links at once, text, photos, videos and files
+### Saving
+
+- 📥 **Save from any app** with the Android Share menu: links, several links at once, text, photos, videos and files. You can pin a save while you are saving it
+- 📄 **Any file**, copied into the app: documents, spreadsheets, presentations, archives, e-books, code, fonts, design files, calendars, contacts, APKs. Each kind has its own icon
+- 🖼️ **Link previews** stored on the phone, so they stay available offline
+
+### Organising and finding
+
 - 🗂️ **Collections** with 27 colours and many icons, sortable and pinnable to the top
 - 👆 **Quick menu**: press and hold a save or a collection to open, move, pin, share or delete it
+- ↕️ **Sort** saves by date, title or website, and collections by date, name or recent use
 - 🏷️ **Tags and notes** to find things with your own words; tags can be given to several saves at once
 - 📌 **Pins** and a **NEW** badge on saves you haven't opened yet
 - 🔎 **Search** across titles, addresses, descriptions, notes, sites, authors and tags, with filters by type
-- 🔒 **Private collections** and an app lock with fingerprint or screen lock
-- 💾 **Backup and restore** in a single `.zip` file
-- ⬇️ **Download** saved files to your phone, several at once too: photos and videos to the gallery (album “Mind Me”), the rest to `Download/Mind Me`
-- ☁️ Optional **sync** with your own Google Drive, in a hidden folder only the app can open; you see how much Google storage is left, choose the largest file to upload (25, 50, 100 MB or no limit) and whether to be asked before using mobile data. You see each file's progress and when it is safe
-- 🖼️ **Link previews** stored on the phone, so they stay available offline
+
+### Watching and listening
+
 - 🎧 **Audio and video player** in the app, WhatsApp voice messages included: waveform, draggable bar, 1× / 1.5× / 2× speed and a mute button on videos
 - ⏱️ **Length** of videos and songs, for saved files and for YouTube, Vimeo, TikTok and Spotify links
 - 🧊 **3D models** (GLB, GLTF, STL, OBJ, FBX, Blockbench BBMODEL): rotate and zoom them in the app, offline, and pick the view used as preview. Parts kept in separate files (textures, materials) and Draco/KTX2 compression are not supported yet
+
+### Keeping things safe
+
+- 🔒 **Private collections** and an app lock with fingerprint or screen lock
+- ☁️ Optional **sync** with your own Google Drive, in a hidden folder only the app can open. You see each file's progress and when it is safe; choose the largest file to upload (25, 50, 100 MB or no limit) and whether to be asked before using mobile data
+- 💾 **Backup and restore** in a single `.zip` file
+- ⬇️ **Download** saved files to your phone, several at once too: photos and videos to the gallery (album “Mind Me”), the rest to `Download/Mind Me`
+
+### And more
+
 - 🧩 **Home screen widgets**: quick save, pinned collections, to review, rediscover
 - 🔄 **In-app updates**: the app tells you when there is a new version; download and install it from there
 - 🎬 **Animated guides** inside the app (How To)
