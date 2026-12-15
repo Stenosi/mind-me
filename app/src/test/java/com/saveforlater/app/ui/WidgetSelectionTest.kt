@@ -5,6 +5,7 @@ import com.saveforlater.app.data.ItemEntity
 import com.saveforlater.app.data.ItemKind
 import com.saveforlater.app.util.formatPlayTime
 import com.saveforlater.app.widget.collectionTileHeight
+import com.saveforlater.app.widget.collectionsShown
 import com.saveforlater.app.widget.pinnedCollections
 import com.saveforlater.app.widget.rediscover
 import com.saveforlater.app.widget.reviewList
@@ -60,8 +61,20 @@ class WidgetSelectionTest {
         assertNull(rediscover(emptyList(), collections, now, 5))
     }
 
-    @Test fun oneCellTallShowsOneRowThatFillsTheCard() {
-        for (collections in listOf(1, 2, 4, 8)) assertEquals(70, collectionTileHeight(100, collections))
+    @Test fun oneCellTallShowsOneRowThatFillsTheCardWithoutScrolling() {
+        for (collections in listOf(1, 2, 4, 8)) assertEquals(69, collectionTileHeight(100, collections))
+        // never taller than the room, even in the smallest one-cell widget
+        for (height in 56..139) assertTrue("$height", collectionTileHeight(height, 4) <= height - 30)
+    }
+
+    @Test fun oneCellTallOffersOnlyTheRowThatFits() {
+        assertEquals(1, collectionsShown(80, 1))
+        assertEquals(2, collectionsShown(80, 2))
+        assertEquals(2, collectionsShown(80, 7))
+        assertEquals(0, collectionsShown(80, 0))
+        // taller widgets, and a height the home screen did not tell, show them all
+        assertEquals(7, collectionsShown(200, 7))
+        assertEquals(7, collectionsShown(0, 7))
     }
 
     @Test fun upToThreeRowsFitATallerWidgetWithoutScrolling() {

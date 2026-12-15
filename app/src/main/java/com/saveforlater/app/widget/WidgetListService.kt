@@ -74,11 +74,13 @@ private class Collections(context: Context, private val widget: Int) : Rows<Pair
         return pinnedCollections(container.repository.allCollections.first()).map { it to (counts[it.id] ?: 0) }
     }
 
+    private fun widgetHeight() = AppWidgetManager.getInstance(context).getAppWidgetOptions(widget).getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
+
     /** Tall enough to fill the widget with the rows there are, so a widget with room for all of them never scrolls. */
-    private fun tileHeight(): Int {
-        val height = AppWidgetManager.getInstance(context).getAppWidgetOptions(widget).getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
-        return collectionTileHeight(height, rows.size)
-    }
+    private fun tileHeight() = collectionTileHeight(widgetHeight(), rows.size)
+
+    /** One cell tall, only the row that fits is offered, so there is nothing to scroll to. */
+    override fun getCount() = collectionsShown(widgetHeight(), rows.size)
 
     override fun view(row: Pair<CollectionEntity, Int>): RemoteViews {
         val (collection, count) = row
