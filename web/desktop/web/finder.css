@@ -1,0 +1,11 @@
+/* A search box with its results under it. */
+.results { position: relative; flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+.results > p { margin: auto; padding: 16px; text-align: center; }
+.row { flex: none; display: flex; align-items: center; gap: 12px; width: 100%; padding: 7px 8px; border: var(--bw-thin) solid transparent; border-radius: var(--r-s); background: none; color: var(--ink); font: 700 14px var(--font); text-align: left; cursor: pointer; }
+.row[aria-selected="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--border); }
+.row .tile { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border: var(--bw-thin) solid var(--border); border-radius: 8px; }
+.row .tile svg { width: 19px; height: 19px; fill: currentColor; }
+.row .words { min-width: 0; display: flex; flex-direction: column; }
+.row .words > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .words span { font-weight: 400; font-size: 12px; opacity: 0.75; }
+.keys-hint { font-size: 12px; text-align: center; }

@@ -1,0 +1,64 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "Mind Me",
+  "version": "0.2.3",
+  "identifier": "com.mindme.desktop",
+  "build": {
+    "frontendDist": "../web",
+    "beforeDevCommand": "node tools/copy-shared.mjs",
+    "beforeBuildCommand": "node tools/copy-shared.mjs"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "create": false,
+        "title": "Mind Me",
+        "width": 1200,
+        "height": 760,
+        "minWidth": 940,
+        "minHeight": 560,
+        "center": true,
+        "visible": false,
+        "dragDropEnabled": false
+      },
+      {
+        "label": "quick",
+        "create": false,
+        "url": "quick.html",
+        "title": "Mind Me",
+        "width": 640,
+        "height": 440,
+        "center": true,
+        "decorations": false,
+        "resizable": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "transparent": true,
+        "shadow": false,
+        "visible": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' data: https:; style-src 'self'; script-src 'self'; connect-src 'self' ipc: http://ipc.localhost"
+    },
+    "withGlobalTauri": true
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "nsis": {
+        "installerHooks": "./installer-hooks.nsh"
+      }
+    }
+  }
+}

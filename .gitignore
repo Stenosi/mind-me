@@ -11,3 +11,11 @@ captures/
 shots/
 *.keystore
 *.jks
+
+# The web projects (Windows app and Chrome extension) keep their own ignore rules, and the Google client of the
+# Windows app is never published: the release build gets it from a secret of the repository.
+web/**/node_modules/
+web/desktop/google-client.json
+web/desktop/web/shared/
+web/desktop/src-tauri/target/
+web/desktop/src-tauri/gen/

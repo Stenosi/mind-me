@@ -1,0 +1,10 @@
+{
+  "name": "mindme-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Mind Me for the browser: the Chrome extension (plain JavaScript, no build step, no dependencies).",
+  "scripts": {
+    "test": "node desktop/tools/copy-shared.mjs && node --test \"tests/**/*.test.js\""
+  }
+}

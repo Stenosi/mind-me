@@ -1,0 +1,84 @@
+/* The window Chrome opens from the toolbar button. Chrome sizes it to the page (up to 800 x 600) and decides the shape
+   of its own corners: a page cannot change them. Only the list of collections (and the settings) scrolls: the page itself never does. */
+html, body { margin: 0; overflow: hidden; background: var(--bg); }
+
+/* Every block of the window (header, link box, page card, banner, "Unsorted", the grid) keeps the same side margins, so
+   they all have the same width: 2 px on the left, and 6 px on the right where the hard shadows fall. */
+:root { --inset-l: 2px; --inset-r: 6px; }
+body { width: 420px; max-height: 600px; }
+
+.frame { padding: 14px; display: flex; flex-direction: column; max-height: 600px; }
+.view { display: flex; flex-direction: column; gap: 12px; min-height: 0; flex: 1 1 auto; }
+.view[hidden] { display: none; }
+
+/* Slots of equal width on both sides keep the title in the middle. */
+header { display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; gap: 8px; margin: 0 var(--inset-r) 0 var(--inset-l); }
+header h1 { text-align: center; }
+/* Over the window, under the header: it appears and goes without moving anything. */
+#note { position: absolute; top: 66px; left: 14px; right: 14px; z-index: 5; }
+.frame { position: relative; }
+/* The wheel turns while the missing info is being recovered. */
+.spinning .ico svg { animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinning .ico svg { animation-duration: 3s; } }
+.small { font-size: 12px; line-height: 17px; }
+.card { padding: 12px; display: grid; gap: 8px; margin: 0 var(--inset-r) 0 var(--inset-l); }
+
+/* What is about to be saved. */
+#preview { grid-template-columns: auto 1fr; align-items: center; gap: 12px; }
+#preview.plain { grid-template-columns: 1fr; }
+#preview img { width: 56px; height: 56px; object-fit: cover; border: var(--bw) solid var(--border); border-radius: var(--r-s); background: var(--surface-muted); }
+#preview .title { font-weight: 700; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
+#preview .site { color: var(--ink-muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#preview.problem { background: var(--surface-muted); font-weight: 600; }
+
+#banner, #updateNotice, #already { display: grid; gap: 8px; margin: 0 var(--inset-r) 0 var(--inset-l); }
+#banner .btn, #updateNotice .btn { justify-self: start; padding: 6px 12px; font-size: 13px; }
+
+/* "Unsorted" right under the link / page block, then the collections in two columns. */
+#unsorted { margin: 0 var(--inset-r) 0 var(--inset-l); }
+#list {
+  list-style: none;
+  margin: 0;
+  padding: 2px var(--inset-r) 6px var(--inset-l);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  align-content: start;
+}
+.row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  padding: 7px 8px;
+  font-size: 13px;
+}
+.row .swatch { width: 28px; height: 28px; display: grid; place-items: center; color: #111111; border: var(--bw-thin) solid var(--border); border-radius: 8px; }
+.row .swatch svg { width: 18px; height: 18px; fill: currentColor; }
+.row .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row.unsorted { background: var(--surface-muted); }
+.row kbd.key { min-width: 24px; height: 24px; padding: 0 5px; }
+
+#hint { flex: none; }
+
+#settingsBody { min-height: 0; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; padding: 2px var(--inset-r) 6px var(--inset-l); }
+
+/* The lists still scroll (wheel, touch, keys), but no scrollbar is drawn. */
+#list, #settingsBody { scrollbar-width: none; }
+#list::-webkit-scrollbar, #settingsBody::-webkit-scrollbar { display: none; }
+
+.done {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  font: 800 26px/32px var(--font);
+}
+.done span { padding: 10px 22px; background: var(--accent); color: var(--on-accent); border: var(--bw) solid var(--border); border-radius: var(--r-l); box-shadow: var(--so) var(--so) 0 var(--shadow); }

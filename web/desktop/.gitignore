@@ -1,0 +1,7 @@
+node_modules/
+web/shared/
+src-tauri/target/
+src-tauri/gen/
+# The Google client of the desktop app is never published.
+*client_secret*.json
+google-client.json

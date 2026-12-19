@@ -1,0 +1,53 @@
+{
+  "manifest_version": 3,
+  "name": "Mind Me",
+  "version": "0.5.0",
+  "description": "Save links, images, videos and text to your Mind Me library with one shortcut.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3a20eY5H+0lnToAJIWRaVL4iIzs7oOUCIJkmNiBR6zx7B9rrC6A8SQix/CZXBXN8ZfKGcVE+hE9NtX56YcIOfMvR6A6TyJP+fBjVkH0Ifbxale6dU3rSAH+V2taNbaha6B1Bwaha3qj2zGTmZZ2pknBdoFtw/7WTHGQNmFpoV0zC/+WDIw/iO6/wpKim0YwRfAg4QFke5lFOCNR9wYqj4Aji3xzO3x5ouQZdwks5nYCNbmoI2KKB4c7jkt2PIVZTTuZWoUPzmk0Fl/yWD7IHGIJRHGzr9NZMAPDikF2fzuusVhSAInTWhKym1XDkvqYvAamGhXDQ+YACf7KbnI/VhwIDAQAB",
+  "minimum_chrome_version": "127",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Mind Me",
+    "default_popup": "src/popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "background": {
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+  "options_page": "src/options/options.html",
+  "permissions": [
+    "identity",
+    "storage",
+    "activeTab",
+    "scripting",
+    "contextMenus",
+    "alarms"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "commands": {
+    "save-page": {
+      "suggested_key": {
+        "default": "Alt+Shift+S"
+      },
+      "description": "Save the current page to Mind Me"
+    }
+  },
+  "oauth2": {
+    "client_id": "159340984228-qp7mj5dirnf7b0aiculiqb5bvc3hk4oo.apps.googleusercontent.com",
+    "scopes": [
+      "https://www.googleapis.com/auth/drive.appdata"
+    ]
+  }
+}

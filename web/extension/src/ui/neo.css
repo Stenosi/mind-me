@@ -1,0 +1,109 @@
+/* Neo-brutalist components, the web twin of the Android app's NeoButton / NeoCard / NeoDialog. */
+@import url("tokens.css");
+
+* { box-sizing: border-box; }
+
+html { color-scheme: light dark; }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 14px/20px var(--font);
+}
+
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 22px; line-height: 28px; font-weight: 700; }
+h2 { font-size: 17px; line-height: 22px; font-weight: 700; }
+.muted { color: var(--ink-muted); }
+.label { font-size: 12px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--ink-muted); }
+
+/* Any surface: thick border and a hard shadow that is gone while pressed (no ripples anywhere). */
+.neo {
+  background: var(--surface);
+  color: var(--ink);
+  border: var(--bw) solid var(--border);
+  border-radius: var(--r);
+  box-shadow: var(--so) var(--so) 0 var(--shadow);
+}
+.neo.large { border-radius: var(--r-l); }
+
+.btn {
+  font: 700 15px/20px var(--font);
+  color: var(--ink);
+  background: var(--surface);
+  border: var(--bw) solid var(--border);
+  border-radius: var(--r);
+  box-shadow: var(--so) var(--so) 0 var(--shadow);
+  padding: 10px 14px;
+  cursor: pointer;
+  transition: transform 70ms ease-out, box-shadow 70ms ease-out;
+}
+.btn:active:not(:disabled) { transform: translate(var(--so), var(--so)); box-shadow: 0 0 0 var(--shadow); }
+.btn:disabled { opacity: 0.55; cursor: default; }
+.btn.accent { background: var(--accent); color: var(--on-accent); }
+.btn.danger { background: var(--danger); color: #ffffff; }
+.btn.icon { width: 40px; height: 40px; padding: 0; display: inline-grid; place-items: center; }
+.btn.icon.small { width: 36px; height: 36px; border-radius: var(--r-s); }
+/* The keyboard's outline: the button goes down onto its shadow, so that the outline runs against the border all round. */
+.btn:focus-visible { outline: 3px solid var(--blue); outline-offset: 0; transform: translate(var(--so), var(--so)); box-shadow: 0 0 0 var(--shadow); }
+.field:focus, .field:focus-visible { outline: none; }
+
+.field {
+  width: 100%;
+  font: 400 14px/20px var(--font);
+  color: var(--ink);
+  background: var(--field);
+  border: var(--bw) solid var(--border);
+  border-radius: var(--r);
+  padding: 10px 12px;
+}
+.field::placeholder { color: var(--ink-muted); }
+
+/* A keyboard key drawn like a small neo tile. */
+kbd.key {
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
+  display: inline-grid;
+  place-items: center;
+  font: 800 12px/1 var(--font);
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--surface-muted);
+  border: var(--bw-thin) solid var(--border);
+  border-radius: 8px;
+}
+
+/* A choice among a few (language, theme): buttons like the others; the chosen one is yellow and stays pressed. */
+.choices { display: grid; gap: 12px; padding: 0 var(--so) var(--so) 0; }
+.choices.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.choices.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.choices .btn { padding: 9px 8px; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.choices .btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+  transform: translate(var(--so), var(--so));
+  box-shadow: 0 0 0 var(--shadow);
+}
+
+/* A flag, drawn like in the app: 3:2, thin border, slightly rounded corners. */
+.flags { display: inline-flex; gap: 4px; }
+.flag { display: inline-block; width: 30px; height: 20px; overflow: hidden; border: var(--bw-thin) solid var(--border); border-radius: 3px; }
+.flag svg { display: block; width: 100%; height: 100%; }
+
+.ico { display: inline-grid; place-items: center; }
+.ico svg { width: 22px; height: 22px; fill: currentColor; }
+
+.banner {
+  padding: 10px 12px;
+  background: var(--accent);
+  color: var(--on-accent);
+  border: var(--bw) solid var(--border);
+  border-radius: var(--r);
+  font-weight: 600;
+}
+.banner.error { background: var(--danger); color: #ffffff; }
+[hidden] { display: none !important; }

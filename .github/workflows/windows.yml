@@ -1,0 +1,60 @@
+name: Windows
+
+# Pushing a tag such as windows-v0.2.3 tests and builds the Windows app, then publishes it as a release with the installer
+# attached. It is marked "not the latest" on purpose: the phone's app asks GitHub for the latest release, and that must
+# stay the phone's. The Windows app looks for the newest release whose tag starts with windows-v (web/desktop/web/updates.js).
+on:
+  push:
+    tags: ["windows-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: web/desktop/src-tauri
+      - name: Check that the tag matches the version of the app
+        if: github.ref_type == 'tag'
+        run: |
+          version="${GITHUB_REF_NAME#windows-v}"
+          grep -q "\"version\": \"$version\"" web/desktop/src-tauri/tauri.conf.json
+          grep -m1 '^version = ' web/desktop/src-tauri/Cargo.toml | grep -qx "version = \"$version\""
+      - name: Test
+        working-directory: web
+        run: npm test
+      # The Google client of the app is not in the repository: it comes from a secret, and goes into the program.
+      - name: Put the Google client in place
+        env:
+          GOOGLE_CLIENT_JSON: ${{ secrets.GOOGLE_CLIENT_JSON }}
+        run: |
+          test -n "$GOOGLE_CLIENT_JSON"
+          printf '%s' "$GOOGLE_CLIENT_JSON" > web/desktop/google-client.json
+      - name: Build
+        working-directory: web/desktop
+        run: |
+          npm ci
+          npx tauri build
+      - name: Publish the release
+        if: github.ref_type == 'tag'
+        working-directory: web/desktop/src-tauri/target/release/bundle/nsis
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#windows-v}"
+          cp "Mind Me_${version}_x64-setup.exe" "MindMe-Windows-v${version}-setup.exe"
+          gh release create "$GITHUB_REF_NAME" "MindMe-Windows-v${version}-setup.exe" \
+            --repo "$GITHUB_REPOSITORY" --title "Mind Me for Windows v${version}" --latest=false \
+            --notes "Installer for Windows: MindMe-Windows-v${version}-setup.exe"

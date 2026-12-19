@@ -50,7 +50,7 @@
 
 ## Privacy
 
-Your saves stay on your phone. If you turn sync on, they go to a hidden folder of **your** Google Drive: the app cannot see your other files. When you open it (at most once a day), pull down or ask from Settings, the app asks GitHub for the latest version, sending nothing about you or your saves. Previews use only the public data of pages, and the app always identifies itself as what it is. Policy: [privacy](https://stenosi.github.io/mind-me-site/privacy.html).
+Your saves stay on your phone. If you turn sync on, they go to a hidden folder of **your** Google Drive: the app cannot see your other files. When you open it (at most once a day), pull down or ask from Settings, the app asks GitHub for the latest version, sending nothing about you or your saves. The Windows app does the same once a day. Previews use only the public data of pages, and the app always identifies itself as what it is. Policy: [privacy](https://stenosi.github.io/mind-me-site/privacy.html).
 
 ## Installation
 
@@ -59,6 +59,13 @@ Your saves stay on your phone. If you turn sync on, they go to a hidden folder o
 3. From version 0.5.0, later ones come through the app: when it offers one (or you pull down, or tap **Check for updates** in Settings), tap **Update** and confirm. The first time, Android asks you to allow Mind Me to install apps. Your data stays.
 
 Android 8.0 or newer is required.
+
+## On the computer
+
+Mind Me also has a **Windows 11 app** and a **Chrome extension**. They read and write the same library as the phone through your Google Drive (sync has to be on).
+
+- **Windows app:** on the [releases](https://github.com/Stenosi/mind-me/releases) page pick the one titled "Mind Me for Windows" (tag `windows-v…`; the phone's have a `v…` tag), download `MindMe-Windows-vX.Y.Z-setup.exe` and run it. After that the app tells you by itself when there is a new version, and updates from there. Collections, search (Ctrl+K), tags, notes, order of the saves, previews, opening and downloading files.
+- **Chrome extension:** it is not on the Chrome Web Store. Load it from the `web/extension` folder (Developer mode, "Load unpacked"); the steps are in [web/README.md](web/README.md).
 
 ## Tech stack
 
@@ -89,6 +96,8 @@ Unit tests:
 ```
 
 Drive sync only works in a build signed with a key registered in your own Google Cloud project.
+
+Windows app and extension (`web/`): they need Node and, for the app, Rust; see [web/README.md](web/README.md). The Windows app's Google client is not in the repository: to build it yourself put one in `web/desktop/google-client.json` (a "Desktop app" client of your own Google Cloud project); the official releases get it from a GitHub secret.
 
 ## Inspiration
 

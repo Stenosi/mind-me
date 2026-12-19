@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mind Me</title>
+  <link rel="stylesheet" href="shared/neo.css">
+  <link rel="stylesheet" href="finder.css">
+  <link rel="stylesheet" href="motion.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header>
+    <h1>Mind Me</h1>
+    <input class="field search" id="search" type="search" spellcheck="false" autocomplete="off">
+    <button class="btn accent icon" id="add"></button>
+    <button class="btn icon" id="lock" hidden></button>
+    <button class="btn icon" id="sync"></button>
+    <button class="btn" id="language"></button>
+    <button class="btn icon" id="theme"></button>
+    <button class="btn icon" id="settings"></button>
+  </header>
+  <div class="banner error" id="problem" role="alert" hidden></div>
+  <main>
+    <section class="column" id="collections"></section>
+    <section class="column wide" id="saves"></section>
+    <section class="column" id="details"></section>
+    <div id="splitter" role="separator" aria-orientation="vertical" tabindex="0"></div>
+  </main>
+  <dialog id="dialog" class="neo large" tabindex="-1" autofocus></dialog>
+  <dialog id="palette" class="neo large">
+    <input class="field" id="palette-search" type="search" spellcheck="false" autocomplete="off">
+    <div class="results" id="palette-results" role="listbox"></div>
+    <p class="muted keys-hint" id="palette-keys"></p>
+  </dialog>
+  <dialog id="save" class="neo large">
+    <form id="save-form" method="dialog" novalidate>
+      <h1 id="save-heading"></h1>
+      <label class="label" for="save-link" id="save-link-label"></label>
+      <input class="field" id="save-link" type="url" spellcheck="false" autocomplete="off">
+      <p class="muted small" id="save-note" role="status"></p>
+      <label class="label" for="save-title" id="save-title-label"></label>
+      <input class="field" id="save-title" type="text" autocomplete="off">
+      <label class="label" for="save-notes" id="save-notes-label"></label>
+      <textarea class="field" id="save-notes" rows="3"></textarea>
+      <label class="label" for="save-collection" id="save-collection-label"></label>
+      <select class="field" id="save-collection"></select>
+      <div class="choices cols-2">
+        <button class="btn" type="button" id="save-cancel"></button>
+        <button class="btn accent" type="submit" id="save-ok"></button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="confirm" class="neo large" tabindex="-1" autofocus></dialog>
+  <div id="menu" class="neo" role="menu" hidden></div>
+  <div id="update" class="neo large" role="status" hidden></div>
+  <div id="toast" class="neo" role="status" hidden></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

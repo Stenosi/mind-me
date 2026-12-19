@@ -50,7 +50,7 @@
 
 ## Privacy
 
-I salvataggi restano sul tuo telefono. Se attivi la sincronizzazione, vanno nella cartella nascosta del **tuo** Google Drive: l'app non vede gli altri tuoi file. All'apertura (al massimo una volta al giorno), quando trascini verso il basso o da Impostazioni, l'app chiede a GitHub qual è l'ultima versione, senza inviare nulla di te o dei tuoi salvataggi. Le anteprime usano solo i dati pubblici delle pagine, e l'app si presenta sempre con la propria identità. Informativa: [privacy](https://stenosi.github.io/mind-me-site/privacy.html).
+I salvataggi restano sul tuo telefono. Se attivi la sincronizzazione, vanno nella cartella nascosta del **tuo** Google Drive: l'app non vede gli altri tuoi file. All'apertura (al massimo una volta al giorno), quando trascini verso il basso o da Impostazioni, l'app chiede a GitHub qual è l'ultima versione, senza inviare nulla di te o dei tuoi salvataggi. L'app Windows fa lo stesso una volta al giorno. Le anteprime usano solo i dati pubblici delle pagine, e l'app si presenta sempre con la propria identità. Informativa: [privacy](https://stenosi.github.io/mind-me-site/privacy.html).
 
 ## Installazione
 
@@ -59,6 +59,13 @@ I salvataggi restano sul tuo telefono. Se attivi la sincronizzazione, vanno nell
 3. Dalla versione 0.5.0 le successive arrivano dall'app: quando te la propone (oppure trascinando verso il basso, o con **Cerca aggiornamenti** nelle Impostazioni), tocca **Aggiorna** e conferma. La prima volta Android chiede di consentire a Mind Me di installare app. I dati restano.
 
 Serve Android 8.0 o successivo.
+
+## Sul computer
+
+Mind Me ha anche un'**app per Windows 11** e un'**estensione per Chrome**. Leggono e scrivono la stessa libreria del telefono tramite il tuo Google Drive (serve la sincronizzazione attiva).
+
+- **App Windows:** dalla pagina delle [release](https://github.com/Stenosi/mind-me/releases) scegli quella intitolata «Mind Me for Windows» (tag `windows-v…`; quelle del telefono hanno il tag `v…`), scarica `MindMe-Windows-vX.Y.Z-setup.exe` ed eseguilo. Poi l'app avvisa da sola quando c'è una versione nuova, e si aggiorna da lì. Collezioni, ricerca (Ctrl+K), tag, note, ordine dei salvataggi, anteprime, apertura e download dei file.
+- **Estensione Chrome:** non è sul Chrome Web Store. Si carica dalla cartella `web/extension` (Modalità sviluppatore, «Carica estensione non pacchettizzata»); i passi sono in [web/README.md](web/README.md).
 
 ## Stack tecnologico
 
@@ -89,6 +96,8 @@ Test unitari:
 ```
 
 La sincronizzazione con Drive funziona solo con una build firmata con una chiave registrata nel proprio progetto Google Cloud.
+
+Windows ed estensione (`web/`): servono Node e, per l'app, Rust; vedi [web/README.md](web/README.md). Il client Google dell'app Windows non è nel repository: per compilarla in proprio va messo in `web/desktop/google-client.json` (un client «App desktop» del proprio progetto Google Cloud); le release ufficiali lo ricevono da un segreto di GitHub.
 
 ## Ispirazione
 

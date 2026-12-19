@@ -1,0 +1,68 @@
+/* Style tokens, copied from the Android app (ui/theme/Theme.kt). Light is full neo-brutalism (thick black border,
+   hard offset shadow); dark is flat with a thin border. Keep this file in step with the app. */
+
+@font-face { font-family: "Sora"; font-weight: 400; src: url("fonts/sora_regular.ttf") format("truetype"); }
+@font-face { font-family: "Sora"; font-weight: 600; src: url("fonts/sora_semibold.ttf") format("truetype"); }
+@font-face { font-family: "Sora"; font-weight: 700; src: url("fonts/sora_bold.ttf") format("truetype"); }
+@font-face { font-family: "Sora"; font-weight: 800; src: url("fonts/sora_extrabold.ttf") format("truetype"); }
+
+:root {
+  --bg: #f9f9f9;
+  --surface: #ffffff;
+  --surface-muted: #f1f1f3;
+  --field: #fafafa;
+  --ink: #111111;
+  --ink-muted: #5f5f66;
+  --border: #111111;
+  --shadow: #111111;
+  --on-accent: #111111;
+  --accent: #ffd166;
+  --danger: #e5405e;
+  --bw: 2.5px;
+  --bw-thin: 1.5px;
+  --so: 4px;
+
+  --green: #06d6a0;
+  --pink: #ff5c8a;
+  --blue: #4a90e2;
+  --purple: #b07fff;
+  --orange: #ff7a1a;
+  --lime: #b5e04a;
+
+  --r-s: 10px;
+  --r: 14px;
+  --r-l: 18px;
+  --font: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121316;
+    --surface: #2d3037;
+    --surface-muted: #3a3e45;
+    --field: #121316;
+    --ink: #f4f4f5;
+    --ink-muted: #9a9da3;
+    --border: #454952;
+    --shadow: transparent;
+    --danger: #ff6b88;
+    --bw: 1px;
+    --bw-thin: 1px;
+    --so: 0px;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #121316;
+  --surface: #2d3037;
+  --surface-muted: #3a3e45;
+  --field: #121316;
+  --ink: #f4f4f5;
+  --ink-muted: #9a9da3;
+  --border: #454952;
+  --shadow: transparent;
+  --danger: #ff6b88;
+  --bw: 1px;
+  --bw-thin: 1px;
+  --so: 0px;
+}
